@@ -94,7 +94,7 @@ keybind = ctrl+shift+arrow_left=unbind
 # TODO 1. 确认一下发
 # macOS 的 Option 事件作为终端 Alt/Meta 发送。
 # 物理 Option/Command 的互换由 macOS 系统键盘映射负责，Ghostty 不再重复映射。
-# macos-option-as-alt = true
+macos-option-as-alt = true
 #
 # 2.
 # Force Ctrl-T to be sent to the PTY as the traditional control byte.

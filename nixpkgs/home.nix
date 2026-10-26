@@ -1,4 +1,4 @@
-{ config, pkgs, stdenv, lib, ... }:
+{ config, pkgs, lib, ... }:
 
 let
 
@@ -10,7 +10,7 @@ in
   imports = [
     ./home/cli.nix
   ] ++ (
-  if opt.isGui then [
+  if opt.isGui && pkgs.stdenv.isLinux then [
       ./home/gui.nix
     ] else [ ]
   );

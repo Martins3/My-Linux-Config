@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  lib,
   ...
 }:
 
@@ -8,7 +9,7 @@ let
 in
 {
   home.stateVersion = "23.11";
-  home.username = "martins3";
+  home.username = builtins.getEnv "USER";
   home.homeDirectory = builtins.getEnv "HOME";
 
 
@@ -20,6 +21,7 @@ in
 
   programs.zsh = {
     enable = true;
+    dotDir = config.home.homeDirectory;
     shellAliases = { };
     initContent = "
     source ${config.home.homeDirectory}/.dotfiles/config/zsh
@@ -28,11 +30,8 @@ in
     plugins = [
       {
         name = "zsh-autosuggestions";
-        file = "zsh-autosuggestions.plugin.zsh";
-        src = builtins.fetchGit {
-          url = "https://github.com/zsh-users/zsh-autosuggestions";
-          rev = "a411ef3e0992d4839f0732ebeb9823024afaaaa8";
-        };
+        file = "zsh-autosuggestions.zsh";
+        src = "${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions";
       }
     ];
 
@@ -48,7 +47,7 @@ in
     target = ".gitconfig";
   };
 
-  home.file.gdbinit = {
+  home.file.gdbinit = lib.mkIf pkgs.stdenv.isLinux {
     source = pkgs.fetchurl {
       url = "https://raw.githubusercontent.com/cyrus-and/gdb-dashboard/7b9b1260a8b3e9dd57b6cbf302bdfba71cec4014/.gdbinit";
       hash = "sha256-U83w4tm6FJRtLbeBb+GH/JP9DY+uhWyPUQv19cY5XpI=";
@@ -57,7 +56,7 @@ in
     target = ".gdbinit";
   };
 
-  home.file.gdb_dashboard_init = {
+  home.file.gdb_dashboard_init = lib.mkIf pkgs.stdenv.isLinux {
     source = ../../config/gdbinit;
     target = ".gdbinit.d/init";
   };
@@ -71,6 +70,12 @@ in
     source = ../../config/npmrc;
     target = ".npmrc";
   };
+
+  xdg.configFile."nix/nix.conf" = lib.mkIf pkgs.stdenv.isDarwin {
+    text = "experimental-features = nix-command flakes\n";
+  };
+
+  fonts.fontconfig.enable = pkgs.stdenv.isLinux;
 
   programs.direnv.enable = true;
   programs.direnv.nix-direnv.enable = true;

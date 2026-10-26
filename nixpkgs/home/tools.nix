@@ -1,4 +1,3 @@
-# ~/.dotfiles/nixpkgs/home/packages.nix
 { pkgs }:
 
 let
@@ -29,17 +28,15 @@ with pkgs;
   eza # more powerful ls
   git
   tig
-  gcc
   include-what-you-use
   libclang # 各种 clang 基本工具，例如 clang-doc
   libllvm
   lld
-  valgrind
   # gnuplot
   ccache
   opam
   moreutils # jq 无法本地修改，提供 sponge
-  unstable.yazi
+  (if stdenv.isDarwin then yazi else unstable.yazi)
   # mold
   spin
   swarm # 形式化验证工具
@@ -95,6 +92,12 @@ with pkgs;
   lsof
 ]
 ++ pkgs.lib.optionals (stdenv.isLinux) [
+  gcc
+  valgrind
+  nerdctl
+  nbd
+  procps
+  pciutils
   # ceph
   # 真的奇怪，ceph 和 bcc 居然用冲突
   bcc
@@ -273,7 +276,6 @@ with pkgs;
   gping # better ping
   fping # 更高性能的 ping
   # frp # 反向代理
-  nbd
   stress-ng
   # OVMFFull # 存储在 /run/libvirt/nix-ovmf/ 下
   hexyl # 分析二进制
@@ -303,7 +305,6 @@ with pkgs;
   # 其实也不能用
   # ERROR: kernel release isn't found in "/nix/store/n3nrix9pc0m1ywzg8dq71bh2xr82c7l5-linux-6.3.5-dev"
   # 还是在虚拟机勉强维持生活吧
-  procps
 ]
 ++ pkgs.lib.optionals (builtins.currentSystem == "x86_64-linux") [
   auto-cpufreq
@@ -357,7 +358,6 @@ with pkgs;
   progress # 展示 cp dd 之类的进度条
   viddy # A modern watch command.
   # mcfly # better ctrl-r for shell
-  pciutils
   # bat # better cat
   # procs # better ps ，但是 ps 才是 yyds
   tokei # 代码统计工具，比 cloc 性能好
@@ -375,7 +375,6 @@ with pkgs;
   git-review
 
   # containerd # @todo 测试下，按道理 containerd 不是一个服务吗?
-  nerdctl
 
   calcure # 日历，@todo 可以定制化的，有趣
 
@@ -424,3 +423,18 @@ with pkgs;
   # typos-lsp
   # pyright
 ]
+
+++ pkgs.lib.optionals (stdenv.isDarwin) (with pkgs; [
+  git-lfs
+  curl
+  wget
+  zip
+  gnupg
+  openssh
+  pkg-config
+  clang
+  efm-langserver 
+  lua-language-server
+  nerd-fonts.fira-code
+  rustc
+])
