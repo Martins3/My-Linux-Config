@@ -1,0 +1,152 @@
+-- Cycle standard, visible windows in the focused macOS Space without a picker.
+-- Ctrl+L intentionally replaces the application shortcut (including shell clear).
+
+local windowFilter = hs.window.filter.defaultCurrentSpace
+local log = hs.logger.new("space-window-cycle", "warning")
+
+local cycleSpace = nil
+local cycleIds = {}
+local cycleIndex = nil
+local lastFocusedId = nil
+
+local function sameWindowSet(windows)
+    if #windows ~= #cycleIds then
+        return false
+    end
+    local ids = {}
+    for _, window in ipairs(windows) do
+        ids[window:id()] = true
+    end
+    for _, id in ipairs(cycleIds) do
+        if not ids[id] then
+            return false
+        end
+    end
+    return true
+end
+
+local function windowsInFocusedSpace(spaceId)
+    local ids, err = hs.spaces.windowsForSpace(spaceId)
+    if not ids then
+        log.e("Cannot read focused Space windows: " .. tostring(err))
+        return nil
+    end
+
+    local inSpace = {}
+    for _, id in ipairs(ids) do
+        inSpace[id] = true
+    end
+
+    local windows = {}
+    for _, window in ipairs(windowFilter:getWindows(hs.window.filter.sortByFocusedLast)) do
+        local id = window:id()
+        if id and inSpace[id] and window:isVisible() and window:isStandard() then
+            table.insert(windows, window)
+        end
+    end
+    return windows
+end
+
+local function cycleCurrentSpace()
+    local spaceId = hs.spaces.focusedSpace()
+    if not spaceId then
+        return
+    end
+
+    local windows = windowsInFocusedSpace(spaceId)
+    if not windows or #windows < 2 then
+        return
+    end
+
+    local focused = hs.window.focusedWindow()
+    local focusedId = focused and focused:id() or nil
+    if cycleSpace ~= spaceId or not sameWindowSet(windows) or focusedId ~= lastFocusedId then
+        cycleSpace = spaceId
+        cycleIds = {}
+        cycleIndex = 0
+        for index, window in ipairs(windows) do
+            local id = window:id()
+            cycleIds[index] = id
+            if id == focusedId then
+                cycleIndex = index
+            end
+        end
+    end
+
+    cycleIndex = cycleIndex % #cycleIds + 1
+    local targetId = cycleIds[cycleIndex]
+    for _, window in ipairs(windows) do
+        if window:id() == targetId then
+            window:focus()
+            lastFocusedId = targetId
+            return
+        end
+    end
+end
+
+hs.hotkey.bind({ "ctrl" }, "l", cycleCurrentSpace)
+
+
+-- Linux clipboard shortcuts in GUI apps; terminal Control keys pass through.
+local terminalApps = {
+    ["com.mitchellh.ghostty"] = true,
+    ["com.apple.Terminal"] = true,
+    ["com.googlecode.iterm2"] = true,
+    ["net.kovidgoyal.kitty"] = true,
+    ["org.alacritty"] = true,
+    ["com.github.wez.wezterm"] = true,
+}
+
+-- Keep the tap alive and remap both down/up events, including key repeats.
+linuxClipboardKeys = hs.eventtap.new({
+    hs.eventtap.event.types.keyDown,
+    hs.eventtap.event.types.keyUp,
+}, function(event)
+    local flags = event:getFlags()
+    if not flags.ctrl or flags.cmd or flags.alt or flags.shift then
+        return false
+    end
+    local key = event:getKeyCode()
+    if key ~= hs.keycodes.map.c and key ~= hs.keycodes.map.v then
+        return false
+    end
+    local app = hs.application.frontmostApplication()
+    if not app or terminalApps[app:bundleID()] then
+        return false
+    end
+    flags.ctrl = nil
+    flags.cmd = true
+    event:setFlags(flags)
+    return false
+end):start()
+
+
+-- Linux-style Ctrl+click in Edge: send Command+click to open links in tabs.
+-- Track the whole gesture so releasing Control before mouse-up is safe.
+local edgeClickActive = false
+edgeControlClick = hs.eventtap.new({
+    hs.eventtap.event.types.leftMouseDown,
+    hs.eventtap.event.types.leftMouseDragged,
+    hs.eventtap.event.types.leftMouseUp,
+}, function(event)
+    local eventType = event:getType()
+    local flags = event:getFlags()
+    if eventType == hs.eventtap.event.types.leftMouseDown then
+        local app = hs.application.frontmostApplication()
+        edgeClickActive = app ~= nil
+            and app:bundleID() == "com.microsoft.edgemac"
+            and flags.ctrl == true
+            and not flags.cmd
+            and not flags.alt
+    end
+    if not edgeClickActive then
+        return false
+    end
+    flags.ctrl = nil
+    flags.cmd = true
+    event:setFlags(flags)
+    if eventType == hs.eventtap.event.types.leftMouseUp then
+        edgeClickActive = false
+    end
+    return false
+end):start()

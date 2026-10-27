@@ -60,13 +60,17 @@ font-family = FiraCode Nerd Font
 # font-family = LXGW WenKai
 
 # Increase the default terminal font size slightly from Ghostty's default 12.
-font-size = 15
+font-size = 18
 
 # Use Ctrl+K to switch to the next tab.
 keybind = ctrl+k=next_tab
 
 keybind = alt+left=unbind
 keybind = alt+right=unbind
+
+# Linux clipboard shortcuts; leave Ctrl+C available for interrupting commands.
+keybind = ctrl+shift+c=copy_to_clipboard
+keybind = ctrl+shift+v=paste_from_clipboard
 
 # Disable copy notification toast.
 app-notifications = no-clipboard-copy,config-reload
@@ -89,24 +93,18 @@ keybind = ctrl+shift+minus=decrease_font_size:1
 keybind = ctrl+shift+arrow_right=unbind
 keybind = ctrl+shift+arrow_left=unbind
 
-# 在 ghostty 里按 Ctrl+Shift+逗号 即可热重载配置
-#
-# TODO 1. 确认一下发
-# macOS 的 Option 事件作为终端 Alt/Meta 发送。
-# 物理 Option/Command 的互换由 macOS 系统键盘映射负责，Ghostty 不再重复映射。
+# 下面是 macos 特殊考虑
+
+# 1. 在 ghostty 里按 Ctrl+Shift+逗号 即可热重载配置
+# macos 默认是 cmd+shift+comma ，显示的写出来从而保持一致
+keybind = ctrl+shift+comma=reload_config
+
+# 2. macOS 的 Option 事件作为终端 Alt/Meta 发送，这是必需的
 macos-option-as-alt = true
-#
-# 2.
-# Force Ctrl-T to be sent to the PTY as the traditional control byte.
-# keybind = ctrl+t=text:\x14
-#
-# 3. 这个需要我来额外的设置吗?
-# Match the common Linux terminal shortcut for opening a new tab.
-# keybind = ctrl+shift+t=new_tab
-#
-# 4. macos 必须要求有 window 才可以有多个 termianl 的
-# macOS native tabs require window decorations. Keep the default transparent
-# titlebar so Ctrl+Shift+T can create tabs.
-# window-decoration = auto
-#
-# 配合 .dotfiles/config/zsh 中的 stty status undef 使用
+
+# 3. macos 必须要求有 window 才可以有多个 termianl 的
+# 这是让代码最简洁的方法了
+keybind = ctrl+shift+t=new_tab
+window-decoration = auto
+macos-titlebar-style = tabs
+macos-window-buttons = hidden

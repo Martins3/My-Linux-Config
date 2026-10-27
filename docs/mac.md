@@ -1,0 +1,212 @@
+# Mac
+
+## 我的确尝试用过
+
+不得不承认，Mac 有一些优点的:
+
+- 使用 ARM 指令集，我感觉 x86
+  为了兼容历史，指令集太恶心了，难学，难用，难以实现。（2025-12-23 更新，是我年轻了，arm 也不容易，手册一万多页）
+- 续航时间长，去公司上班实际上是可以不用带充电器的，也就是大约 10
+  小时，而小米的笔记本最多只有 4 ~ 5 小时。
+- 安装 Slack ，WeChat 非常容易。
+
+还有一些优点，但是对于我没有什么意义:
+
+- 性能更好，编译更快，但是我主要编译 Linux 和
+  QEMU，前者编译不出来，后者编译的选项有问题，而且在 server 上编译速度更快。
+- 屏幕是 4k 的，但是屏幕太小了，不连外接显示器没法用。
+
+但是也存在很多问题或者我难以习惯的地方:
+
+- 合上盖子，必须插上电源。
+- 无线鼠标，和无线键盘非常卡，几乎没有办法用[^1][^2]，我花了 20
+  块钱买了一个有线的鼠标。
+- 没有原生的 nfs 支持，所以没有 sshfs，我只好使用 syncthing 来同步。
+- Ctrl Win Alt 键的重新定义，目前只会在外接键盘上使用电脑。
+
+## 价格昂贵
+
+在 2024 年，Apple 居然还在售卖 8G 内存 + 256 SSD 的笔记本电脑，并且说得益于
+MacOS 和统一内存，8G 内存可以当作 16G 内存使用。 但是你要知道，1w
+的价位，你很容易地可以购买到 64G 内存 + 2T 固态 + 13900HX 。不得不说，Only Apple
+can do 。
+
+
+太可恶了:
+https://github.com/flameshot-org/homebrew-flameshot
+
+## 难以个性化
+
+似乎 Apple 从 iPhone 的成功中得到一个经验，那就是用户不知道自己想要什么。
+现在其将这种想法放到其他的产品，认为用户不知道如何使用电脑，按照它的方式去使用就好了。
+
+Apple 想要构建一个封闭的生态，他在在这个生态是神一样的存在，让其他厂商连喝汤的机会都没有。对此，我想说，得道多助，失道寡助。
+相似的，还有一个公司，叫做英伟达，虽然英伟达的确如日中天。
+
+由于在社交媒体上见过太多鼓吹 Mac 的人，以至于 Mac 的用户已经给我留下了一个刻板印象: 精致，干净但是缺乏对于问题的深入理解的乖宝宝。
+
+## 无法玩游戏
+
+[^2]: 不过对于 Apple 的鼠标应该是没有问题的，那将是另外的一笔巨款。
+[^3]: https://stackoverflow.com/questions/52801814/this-syntax-requires-an-imported-helper-but-module-tslib-cannot-be-found-wit
+
+## 折腾过的地方
+
+### bash 版本过低
+- 似乎必须使用 homebrew 中的 bash https://github.com/jitterbit/get-changed-files/issues/15
+- 使用这个方法切换: https://johndjameson.com/blog/updating-your-shell-with-homebrew
+
+### 获取 ip addr
+- 打开 https://superuser.com/questions/104929/how-do-you-run-a-ssh-server-on-mac-os-x
+- https://www.hellotech.com/guide/for/how-to-find-ip-address-on-mac
+
+### 安装 nerdfont
+- https://gist.github.com/davidteren/898f2dcccd42d9f8680ec69a3a5d350e
+
+### 安装 Linux 虚拟机
+虽然各种发行版的 server 版本都可以安装，但是只有 Ubuntu 桌面版支持的比较好 [^4]
+
+首先安装 Ubuntu Server，然后手动安装桌面环境:
+```sh
+sudo apt update && sudo apt upgrade
+sudo apt install ubuntu-desktop
+```
+
+### 目前为未解决的问题
+- 应该是环境变量的问题，kitty 必须从 iterm 中启动， 可以使用 open $(which kitty) 来测试
+- kitty 中文渲染不正常，可以确认不是软件的问题，因为插上外接显示器之后，字体就渲染不正常了。
+- 暂时没有安装上 nixpkgs；
+
+
+### 使用 kitty 作为 terminal 是更好的
+https://unix.stackexchange.com/questions/500072/how-do-i-copy-and-paste-with-kitty
+
+因为 kitty 可以自动处理掉 copy and paste 的问题
+
+### 快捷键修改
+
+#### 三个关键修饰键的修改
+当前用下方的 `hidutil` 脚本交换 Option 与 Command 的位置。
+在通常按键映射下，Windows 键盘的 Win 键因此作为 Option，Alt 键作为 Command；
+Mac 键盘则是原 Command 键作为 Option，原 Option 键作为 Command。
+Command+C / Command+V 仍可复制粘贴；另通过下方 Hammerspoon 配置提供 Linux 风格快捷键。
+
+若要把 Fn 改为 Control，可在「系统设置 → 键盘 → 键盘快捷键 → 修饰键」中单独设置。
+
+#### Linux 风格复制粘贴
+
+Hammerspoon 将普通应用中的 `Ctrl+C / Ctrl+V` 转为 `Command+C / Command+V`。
+只处理这两个组合键，不交换整个 Control 与 Command，也不影响 `Ctrl+L` 或桌面切换。
+Ghostty、Terminal、iTerm2、kitty、Alacritty、WezTerm 排除在这个映射之外，
+保留终端的 Control 按键语义。
+
+Ghostty 配置显式绑定 `Ctrl+Shift+C / Ctrl+Shift+V` 为复制、粘贴，
+`Ctrl+C` 仍用于中断当前前台命令，`Ctrl+V` 保留终端原有语义。
+其他终端需要在各自配置中设置复制粘贴快捷键。
+编辑器内置终端不属于独立终端应用；若使用它，需要另外处理对应应用的映射。
+
+修改后，在 Hammerspoon 菜单选择 Reload Config，并从 Ghostty 菜单重新加载配置。
+Hammerspoon 需要辅助功能权限，并应启用登录时启动。
+
+#### Edge 中使用 Ctrl 点击链接
+
+Hammerspoon 在 Microsoft Edge 前台时，将 `Ctrl+鼠标左键` 转为 `Command+鼠标左键`，
+用于在新标签页打开链接；`Ctrl+Shift+鼠标左键` 对应 `Command+Shift+鼠标左键`。
+映射覆盖鼠标按下、拖动和释放，仅作用于 Edge 的左键操作。
+Edge 中原来的 `Ctrl+左键` 上下文菜单操作因此被替代，需要菜单时使用鼠标右键。
+其他应用和 Edge 的键盘快捷键不受此映射影响。
+
+配置源文件为 `config/hammerspoon/init.lua`，`~/.hammerspoon` 由
+`scripts/macos-workspaces.sh` 链接到该目录。修改后在 Hammerspoon 菜单选择 Reload Config。
+验证时，在 Edge 打开任意带链接的页面，按住 Ctrl 左键点击链接，确认新标签页打开；
+再检查普通左键和右键菜单正常。
+
+#### 加快按键重复
+
+`~/.dotfiles/scripts/macos-keymap.sh` 还把按键重复间隔设为约 33 毫秒，
+按住约 200 毫秒后开始重复。脚本同时保存 macOS 偏好并立即更新当前键盘服务；
+登录后可手动运行脚本。若要按个人手感微调，也可以在「系统设置 → 键盘」中调整
+「按键重复速率」和「重复前延迟」。
+
+#### 交换 Caps/Esc 和 Option/Command
+
+当前 Mac 使用 `~/.dotfiles/scripts/macos-keymap.sh` 将 Caps Lock 与 Escape 双向对调，
+同时交换左右两侧的 Option 与 Command：原 Option 位置变成 Command，
+原 Command 位置变成 Option（终端内的 Alt）。
+它通过 `hidutil` 设置，重启后会失效；登录后手动运行：
+
+```sh
+~/.dotfiles/scripts/macos-keymap.sh
+```
+
+若外接键盘重新连接后映射失效，也可以再次运行该脚本。
+https://stackoverflow.com/a/40254864
+
+#### Ghostty 中使用 Alt 切换 tmux 窗口
+
+`~/.config/ghostty/config` 启用了 `macos-option-as-alt = true`，
+让 macOS 的 Option 键在终端内作为 Alt/Meta 发送。
+`~/.tmux.conf` 已设置 `M-1` 至 `M-9` 切换 tmux 窗口 1 至 9。
+修改配置后，从菜单栏的「Ghostty → Quit Ghostty」完整退出并重新打开，
+再在 tmux 中测试交换后位于原 Command 位置的 `Option+1` 至 `Option+9`。
+只关闭窗口不一定会退出 Ghostty 进程。
+
+#### 四个桌面与窗口切换
+
+- 桌面 1：Microsoft Edge、Ghostty。
+- 桌面 2：Microsoft Outlook、Slack。
+- 桌面 3、4：按需要放置其他应用。
+
+在调度中心（Mission Control，`Ctrl+↑`）顶部点击 `+`，直到有四个普通桌面。
+在「系统设置 → 键盘 → 键盘快捷键 → 调度中心（Mission Control）」中展开列表，
+启用「切换到桌面 1 / 2 / 3 / 4」（Switch to Desktop 1 / 2 / 3 / 4），
+分别设置为 `Ctrl+1 / 2 / 3 / 4`。新增桌面后若列表尚未显示对应项目，
+关闭并重新打开键盘快捷键设置。
+在「系统设置 → 桌面与程序坞 → 调度中心」中关闭
+「根据最近使用情况自动重新排列空间」，使桌面编号固定。
+进入对应桌面后，右键点击应用在 Dock 中的图标，选择
+「选项 → 分配给 → 此桌面」。
+
+dotfiles 中的 `scripts/macos-workspaces.sh` 提供重复设置与检查：
+
+```sh
+~/.dotfiles/scripts/macos-workspaces.sh check
+~/.dotfiles/scripts/macos-workspaces.sh apply
+```
+
+`check` 读取已保存的系统快捷键、桌面自动排序偏好，以及 Hammerspoon 配置链接。
+`apply` 创建缺失的 Hammerspoon 配置链接，保存 `Ctrl+1` 至 `Ctrl+4` 为 macOS 原生桌面快捷键，
+并关闭桌面自动排序。它不会自动创建桌面；先在调度中心创建四个桌面。
+系统偏好文件有时晚于当前会话更新，因此 `check` 的结果还需结合实际按键测试；
+若快捷键设置后无反应，先确认上述四项已勾选，再注销并重新登录。
+
+使用 `~/.dotfiles/config/hammerspoon/init.lua` 将 `Ctrl+L` 绑定为无弹窗窗口切换。
+每次按键只枚举当前焦点 Space 中可见的普通窗口，按窗口顺序循环；
+切换到其他桌面后只枚举该桌面的窗口。Hammerspoon 首次运行需要授予辅助功能权限，
+并启用登录时启动。该全局快捷键会占用终端等应用原有的 `Ctrl+L`。
+桌面切换由 macOS 原生快捷键处理，Hammerspoon 只处理当前桌面内的窗口轮换。
+
+之前我用的
+https://github.com/ianyh/Amethyst ，效果不好，这次算是解决的效果很好
+就是这样了，暂时不需要其他的东西了
+
+## 配置
+- 减弱动态效果
+
+- 似乎打开前台任务可以解决 ctrl l 失效的问题
+
+## 安装 nix
+
+[^4]: https://askubuntu.com/questions/1405124/install-ubuntu-desktop-22-04-arm64-on-macos-apple-silicon-m1-pro-max-in-parall
+[^5]: https://github.com/noah-nuebling/mac-mouse-fix
+
+## 向日葵无法启动
+sunlogin
+https://yanyunfeng.com/article/8
+
+此外，这个人的 blog 也挺有意思的
+
+## 暂时无法解决的问题
+1. suspend 之后，快捷键消失
+
+## 没想到 logic tune 是救星，蓝牙鼠标还是不错的
