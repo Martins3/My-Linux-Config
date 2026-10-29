@@ -1,8 +1,32 @@
 #!/bin/sh
 # Swap Caps Lock/Escape and both Option/Command pairs on macOS.
-# Run manually after login or restart: macOS clears hidutil mappings after a restart.
+# A LaunchAgent installed with --install reapplies mappings at login.
 # HID key code = (usage page << 32) | usage ID; page 0x07 means keyboard.
 # https://developer.apple.com/library/archive/technotes/tn2450/
+set -eu
+
+if [ "${1-}" = --install ]; then
+  dotfiles_dir=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
+  agent="$HOME/Library/LaunchAgents/local.dotfiles.keymap.plist"
+  source_agent="$dotfiles_dir/config/launchagents/local.dotfiles.keymap.plist"
+  if [ -e "$agent" ] || [ -L "$agent" ]; then
+    if [ ! -L "$agent" ] || [ "$(readlink "$agent")" != "$source_agent" ]; then
+      echo "Already exists; check manually: $agent" >&2
+      exit 1
+    fi
+  else
+    mkdir -p "$HOME/Library/LaunchAgents"
+    ln -s "$source_agent" "$agent"
+  fi
+  domain="gui/$(id -u)"
+  if ! /bin/launchctl print "$domain/local.dotfiles.keymap" >/dev/null 2>&1; then
+    /bin/launchctl bootstrap "$domain" "$agent"
+  else
+    /bin/launchctl kickstart "$domain/local.dotfiles.keymap"
+  fi
+  exit 0
+fi
+
 caps_lock=0x700000039
 escape=0x700000029
 left_option=0x7000000E2

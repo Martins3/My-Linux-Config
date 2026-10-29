@@ -129,7 +129,7 @@ Edge 中原来的 `Ctrl+左键` 上下文菜单操作因此被替代，需要菜
 
 `~/.dotfiles/scripts/macos-keymap.sh` 还把按键重复间隔设为约 33 毫秒，
 按住约 200 毫秒后开始重复。脚本同时保存 macOS 偏好并立即更新当前键盘服务；
-登录后可手动运行脚本。若要按个人手感微调，也可以在「系统设置 → 键盘」中调整
+可通过下方 LaunchAgent 在登录时自动运行。若要按个人手感微调，也可以在「系统设置 → 键盘」中调整
 「按键重复速率」和「重复前延迟」。
 
 #### 交换 Caps/Esc 和 Option/Command
@@ -137,13 +137,15 @@ Edge 中原来的 `Ctrl+左键` 上下文菜单操作因此被替代，需要菜
 当前 Mac 使用 `~/.dotfiles/scripts/macos-keymap.sh` 将 Caps Lock 与 Escape 双向对调，
 同时交换左右两侧的 Option 与 Command：原 Option 位置变成 Command，
 原 Command 位置变成 Option（终端内的 Alt）。
-它通过 `hidutil` 设置，重启后会失效；登录后手动运行：
+它通过 `hidutil` 设置，重启会清空映射。安装登录时自动恢复的 LaunchAgent（同时立即应用）：
 
 ```sh
-~/.dotfiles/scripts/macos-keymap.sh
+~/.dotfiles/scripts/macos-keymap.sh --install
 ```
 
-若外接键盘重新连接后映射失效，也可以再次运行该脚本。
+LaunchAgent 源文件位于 `config/launchagents/local.dotfiles.keymap.plist`，
+链接到 `~/Library/LaunchAgents/`。若外接键盘重新连接后映射失效，
+可运行 `~/.dotfiles/scripts/macos-keymap.sh` 手动恢复。
 https://stackoverflow.com/a/40254864
 
 #### Ghostty 中使用 Alt 切换 tmux 窗口
