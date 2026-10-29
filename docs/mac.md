@@ -19,8 +19,7 @@
 但是也存在很多问题或者我难以习惯的地方:
 
 - 合上盖子，必须插上电源。
-- 无线鼠标，和无线键盘非常卡，几乎没有办法用[^1][^2]，我花了 20
-  块钱买了一个有线的鼠标。
+- 无线鼠标，和无线键盘非常卡，几乎没有办法用[^1][^2]，我花了 20 块钱买了一个有线的鼠标。
 - 没有原生的 nfs 支持，所以没有 sshfs，我只好使用 syncthing 来同步。
 - Ctrl Win Alt 键的重新定义，目前只会在外接键盘上使用电脑。
 
@@ -40,8 +39,8 @@ https://github.com/flameshot-org/homebrew-flameshot
 似乎 Apple 从 iPhone 的成功中得到一个经验，那就是用户不知道自己想要什么。
 现在其将这种想法放到其他的产品，认为用户不知道如何使用电脑，按照它的方式去使用就好了。
 
-Apple 想要构建一个封闭的生态，他在在这个生态是神一样的存在，让其他厂商连喝汤的机会都没有。对此，我想说，得道多助，失道寡助。
-相似的，还有一个公司，叫做英伟达，虽然英伟达的确如日中天。
+Apple 想要构建一个封闭的生态，他在在这个生态是神一样的存在，让其他厂商连喝汤的机会都没有。
+对此，我想说，得道多助，失道寡助。 相似的，还有一个公司，叫做英伟达，虽然英伟达的确如日中天。
 
 由于在社交媒体上见过太多鼓吹 Mac 的人，以至于 Mac 的用户已经给我留下了一个刻板印象: 精致，干净但是缺乏对于问题的深入理解的乖宝宝。
 
@@ -53,8 +52,12 @@ Apple 想要构建一个封闭的生态，他在在这个生态是神一样的�
 ## 折腾过的地方
 
 ### bash 版本过低
-- 似乎必须使用 homebrew 中的 bash https://github.com/jitterbit/get-changed-files/issues/15
-- 使用这个方法切换: https://johndjameson.com/blog/updating-your-shell-with-homebrew
+https://github.com/jitterbit/get-changed-files/issues/15
+
+例如 mapfile 之类的功能不存在:
+```txt
+brew install bash
+```
 
 ### 获取 ip addr
 - 打开 https://superuser.com/questions/104929/how-do-you-run-a-ssh-server-on-mac-os-x
@@ -95,8 +98,9 @@ Command+C / Command+V 仍可复制粘贴；另通过下方 Hammerspoon 配置提
 
 #### Linux 风格复制粘贴
 
-Hammerspoon 将普通应用中的 `Ctrl+C / Ctrl+V` 转为 `Command+C / Command+V`。
-只处理这两个组合键，不交换整个 Control 与 Command，也不影响 `Ctrl+L` 或桌面切换。
+Hammerspoon 将普通应用中的 `Ctrl+C / Ctrl+V / Ctrl+X / Ctrl+F`
+转为对应的 `Command+C / Command+V / Command+X / Command+F`，用于复制、粘贴、剪切、查找。
+只处理这四个组合键，不交换整个 Control 与 Command，也不影响 `Ctrl+L` 或桌面切换。
 Ghostty、Terminal、iTerm2、kitty、Alacritty、WezTerm 排除在这个映射之外，
 保留终端的 Control 按键语义。
 
@@ -210,3 +214,4 @@ https://yanyunfeng.com/article/8
 1. suspend 之后，快捷键消失
 
 ## 没想到 logic tune 是救星，蓝牙鼠标还是不错的
+将加速度调低， 用起来很丝滑了，

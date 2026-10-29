@@ -87,7 +87,7 @@ end
 hs.hotkey.bind({ "ctrl" }, "l", cycleCurrentSpace)
 
 
--- Linux clipboard shortcuts in GUI apps; terminal Control keys pass through.
+-- Linux copy/paste/cut/find shortcuts in GUI apps; terminal Control keys pass through.
 local terminalApps = {
     ["com.mitchellh.ghostty"] = true,
     ["com.apple.Terminal"] = true,
@@ -107,7 +107,8 @@ linuxClipboardKeys = hs.eventtap.new({
         return false
     end
     local key = event:getKeyCode()
-    if key ~= hs.keycodes.map.c and key ~= hs.keycodes.map.v then
+    if key ~= hs.keycodes.map.c and key ~= hs.keycodes.map.v
+        and key ~= hs.keycodes.map.x and key ~= hs.keycodes.map.f then
         return false
     end
     local app = hs.application.frontmostApplication()
