@@ -1,6 +1,12 @@
+# 多用户安装的初始化脚本位于系统 profile；Home Manager 的用户 profile
+# 不一定包含 nix.sh。显式加载，避免依赖系统 shell 配置或父进程的 PATH。
+if [[ -r /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
+  source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+elif [[ -r $HOME/.nix-profile/etc/profile.d/nix.sh ]]; then
+  source "$HOME/.nix-profile/etc/profile.d/nix.sh"
+fi
+
 if [[ -d $HOME/.nix-profile/bin ]];then
-  # 如果在 fedora 中安装 nix ，需要首先加载环境变量
-  if [ -e $HOME/.nix-profile/etc/profile.d/nix.sh ]; then . $HOME/.nix-profile/etc/profile.d/nix.sh; fi # added by Nix installer
 
   eval "$(direnv hook zsh)"
 
