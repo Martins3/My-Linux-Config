@@ -100,7 +100,9 @@ Command+C / Command+V 仍可复制粘贴；另通过下方 Hammerspoon 配置提
 
 Hammerspoon 将普通应用中的 `Ctrl+C / Ctrl+V / Ctrl+X / Ctrl+F`
 转为对应的 `Command+C / Command+V / Command+X / Command+F`，用于复制、粘贴、剪切、查找。
-只处理这四个组合键，不交换整个 Control 与 Command，也不影响 `Ctrl+L` 或桌面切换。
+另外，仅在 Edge 和微信中将 `Ctrl+W` 转为 `Command+W`：Edge 关闭当前标签页
+（最后一个标签页关闭时通常关闭窗口），微信关闭当前窗口。其他应用的 `Ctrl+W` 保持原样。
+不交换整个 Control 与 Command，也不影响 `Ctrl+L` 或桌面切换。
 Ghostty、Terminal、iTerm2、kitty、Alacritty、WezTerm 排除在这个映射之外，
 保留终端的 Control 按键语义。
 
@@ -214,6 +216,29 @@ https://yanyunfeng.com/article/8
 
 ## 暂时无法解决的问题
 1. suspend 之后，快捷键消失
+
+### Hammerspoon Reload Config 卡顿（2026-10-29，待排查）
+
+现象：从 Hammerspoon 菜单执行 Reload Config 时，会卡住很长时间。
+尚未记录具体耗时，也未定位到具体应用；暂缓调查。
+
+初步怀疑是 `config/hammerspoon/init.lua` 顶部的
+`hs.window.filter.defaultCurrentSpace` 初始化。重载会重新创建窗口过滤器；
+本机 Hammerspoon 实现中，窗口监听初始化会遍历运行中的应用，通过 macOS
+辅助功能接口查询窗口并注册监听，应用响应慢或接口超时可能拖慢重载。
+这是待验证的推测，尚未确认是本次卡顿的原因。新增的 Edge / 微信 `Ctrl+W`
+映射没有主动枚举窗口。
+
+后续排查：
+
+- 在窗口过滤器初始化前后记录耗时，并查看 Hammerspoon Console 日志。
+- 若卡顿重现，采集 Hammerspoon 进程调用栈，确认是否阻塞在辅助功能调用，并定位相关应用。
+- 确认瓶颈后，再考虑将 `Ctrl+L` 窗口切换改为按需查询，减少重载时的全量扫描；
+  同时检查当前桌面窗口筛选和切换顺序是否仍符合预期。
+
+参考：[hs.window.filter 官方文档](https://www.hammerspoon.org/docs/hs.window.filter.html)
+提示，涉及 Space 的窗口过滤器可能因重新查询窗口列表而出现显著延迟。
+该说明不能单独证明本次重载卡顿的原因。
 
 ## 没想到 logic tune 是救星，蓝牙鼠标还是不错的
 将加速度调低， 用起来很丝滑了，

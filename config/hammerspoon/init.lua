@@ -97,6 +97,12 @@ local terminalApps = {
     ["com.github.wez.wezterm"] = true,
 }
 
+-- Ctrl+W closes the active Edge tab or WeChat window via the native shortcut.
+local closeShortcutApps = {
+    ["com.microsoft.edgemac"] = true,
+    ["com.tencent.xinWeChat"] = true,
+}
+
 -- Keep the tap alive and remap both down/up events, including key repeats.
 linuxClipboardKeys = hs.eventtap.new({
     hs.eventtap.event.types.keyDown,
@@ -107,12 +113,16 @@ linuxClipboardKeys = hs.eventtap.new({
         return false
     end
     local key = event:getKeyCode()
-    if key ~= hs.keycodes.map.c and key ~= hs.keycodes.map.v
-        and key ~= hs.keycodes.map.x and key ~= hs.keycodes.map.f then
+    local isClipboardKey = key == hs.keycodes.map.c or key == hs.keycodes.map.v
+        or key == hs.keycodes.map.x or key == hs.keycodes.map.f
+    if not isClipboardKey and key ~= hs.keycodes.map.w then
         return false
     end
     local app = hs.application.frontmostApplication()
     if not app or terminalApps[app:bundleID()] then
+        return false
+    end
+    if not isClipboardKey and not closeShortcutApps[app:bundleID()] then
         return false
     end
     flags.ctrl = nil
