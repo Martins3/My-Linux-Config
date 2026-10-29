@@ -100,8 +100,12 @@ Command+C / Command+V 仍可复制粘贴；另通过下方 Hammerspoon 配置提
 
 Hammerspoon 将普通应用中的 `Ctrl+C / Ctrl+V / Ctrl+X / Ctrl+F`
 转为对应的 `Command+C / Command+V / Command+X / Command+F`，用于复制、粘贴、剪切、查找。
-另外，仅在 Edge 和微信中将 `Ctrl+W` 转为 `Command+W`：Edge 关闭当前标签页
-（最后一个标签页关闭时通常关闭窗口），微信关闭当前窗口。其他应用的 `Ctrl+W` 保持原样。
+另外，仅在微信中将 `Ctrl+W` 转为 `Command+W`，关闭当前窗口。
+Edge 的 `Ctrl+W` 由 `scripts/macos-edge-shortcuts.sh` 配置的原生 App Shortcuts
+直接关闭当前标签页（最后一个标签页关闭时通常关闭窗口）。可运行该脚本的 `check`
+查看配置，或运行 `apply` 后完全退出并重新打开 Edge 以应用配置。
+Hammerspoon 不转换 Edge 的 `Ctrl+W`：原生“Close Tab”已绑定 `Ctrl+W`，
+再次转换成 `Command+W` 会导致关闭标签页快捷键失效。其他应用的 `Ctrl+W` 保持原样。
 不交换整个 Control 与 Command，也不影响 `Ctrl+L` 或桌面切换。
 Ghostty、Terminal、iTerm2、kitty、Alacritty、WezTerm 排除在这个映射之外，
 保留终端的 Control 按键语义。
@@ -226,7 +230,7 @@ https://yanyunfeng.com/article/8
 `hs.window.filter.defaultCurrentSpace` 初始化。重载会重新创建窗口过滤器；
 本机 Hammerspoon 实现中，窗口监听初始化会遍历运行中的应用，通过 macOS
 辅助功能接口查询窗口并注册监听，应用响应慢或接口超时可能拖慢重载。
-这是待验证的推测，尚未确认是本次卡顿的原因。新增的 Edge / 微信 `Ctrl+W`
+这是待验证的推测，尚未确认是本次卡顿的原因。微信 `Ctrl+W`
 映射没有主动枚举窗口。
 
 后续排查：
@@ -261,3 +265,7 @@ https://yanyunfeng.com/article/8
 | 把窗口最小化到 Dock    | ⌘ M，或点击黄色 −          |
 
 从 Windows 迁移过来，最实用的习惯就是：不用这个窗口了按 ⌘ W，不用这个程序了按 ⌘ Q。
+
+## 2026-10-29 为什么我感觉现在可以讲 cmd 的所有的功能全部都移动到 ctrl 中去
+
+但是其实没必要，我一共就使用几个键而已

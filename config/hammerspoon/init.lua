@@ -97,9 +97,9 @@ local terminalApps = {
     ["com.github.wez.wezterm"] = true,
 }
 
--- Ctrl+W closes the active Edge tab or WeChat window via the native shortcut.
+-- Edge already binds Ctrl+W natively via scripts/macos-edge-shortcuts.sh.
+-- Only WeChat needs Ctrl+W translated to Command+W.
 local closeShortcutApps = {
-    ["com.microsoft.edgemac"] = true,
     ["com.tencent.xinWeChat"] = true,
 }
 
