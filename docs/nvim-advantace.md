@@ -464,3 +464,17 @@ reddit 上的一些老哥目前[认为 coc.nvim 的自动补全做的更好，�
 2. 正在使用 [cscope](http://cscope.sourceforge.net/) / [ctags](https://github.com/universal-ctags/ctags) / [gtags](https://github.com/SpaceVim/SpaceVim/issues/4389) / [nerdtree](https://github.com/preservim/nerdtree) / [YCM](https://github.com/ycm-core/YouCompleteMe) 的 vimer
 3. 不了解 [Language Server Protocal](https://microsoft.github.io/language-server-protocol/) (下简称 lsp ) 等新特性的 vimer
 4. [Treesitter](https://github.com/nvim-treesitter/nvim-treesitter)
+
+## remote ssh 功能
+
+才意识到原来 remote ssh 功能是一个这么 nb 的功能:
+数据是存储在 remote 的，本地是编辑功能，所以可以使用
+remote 中的 lsp 索引的结果。
+
+这个插件是做什么的:
+https://github.com/inhesrom/remote-ssh.nvim
+
+是计划在 1.3 实现，不过似乎是有点难度了:
+https://neovim.io/roadmap
+
+这里的细节到时候可以继续调查下。

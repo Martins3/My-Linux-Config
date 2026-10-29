@@ -135,8 +135,8 @@ Edge 中原来的 `Ctrl+左键` 上下文菜单操作因此被替代，需要菜
 #### 交换 Caps/Esc 和 Option/Command
 
 当前 Mac 使用 `~/.dotfiles/scripts/macos-keymap.sh` 将 Caps Lock 与 Escape 双向对调，
-同时交换左右两侧的 Option 与 Command：原 Option 位置变成 Command，
-原 Command 位置变成 Option（终端内的 Alt）。
+左侧 Option 与 Command 双向交换；右侧实体 Option 键直接打开 Mission Control，
+右侧原 Command 位置仍为 Option（终端内的 Alt）。
 它通过 `hidutil` 设置，重启会清空映射。安装登录时自动恢复的 LaunchAgent（同时立即应用）：
 
 ```sh
@@ -163,7 +163,7 @@ https://stackoverflow.com/a/40254864
 - 桌面 2：Microsoft Outlook、Slack。
 - 桌面 3、4：按需要放置其他应用。
 
-在调度中心（Mission Control，`Ctrl+↑`）顶部点击 `+`，直到有四个普通桌面。
+在调度中心（Mission Control，右 Option 或 `Ctrl+↑`）顶部点击 `+`，直到有四个普通桌面。
 在「系统设置 → 键盘 → 键盘快捷键 → 调度中心（Mission Control）」中展开列表，
 启用「切换到桌面 1 / 2 / 3 / 4」（Switch to Desktop 1 / 2 / 3 / 4），
 分别设置为 `Ctrl+1 / 2 / 3 / 4`。新增桌面后若列表尚未显示对应项目，
