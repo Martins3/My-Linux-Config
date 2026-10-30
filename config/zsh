@@ -70,6 +70,10 @@ zellij_tab_name_update
 chpwd_functions+=(zellij_tab_name_update)
 
 
+if [ -e $HOME/data/nv/env/zsh  ]; then
+  . $HOME/data/nv/env/zsh
+fi
+
 if [ -e $HOME/data/vn/code/zsh  ]; then
   . $HOME/data/vn/code/zsh
 fi
