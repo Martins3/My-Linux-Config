@@ -1,0 +1,36 @@
+{
+  "remote.SSH.defaultExtensions": [
+    "llvm-vs-code-extensions.vscode-clangd"
+  ],
+  "remote.SSH.remotePlatform": {
+    "xueshih@ipp1-2161": "linux"
+  },
+  "editor.lineNumbers": "on",
+  "editor.wordWrap": "off",
+  "editor.renderLineHighlight": "line",
+  "workbench.editor.enablePreview": false,
+  "workbench.editor.closeEmptyGroups": false,
+  "files.autoSave": "onFocusChange",
+  "vscode-neovim.ctrlKeysForInsertMode": [],
+  "vscode-neovim.neovimExecutablePaths.darwin": "/Users/xueshih/.nix-profile/bin/nvim",
+  "vscode-neovim.neovimInitVimPaths.darwin": "/Users/xueshih/.dotfiles/vscode/init.lua",
+  "workbench.sideBar.location": "right",
+  "explorer.compactFolders": false,
+  "explorer.excludeGitIgnore": true,
+  "editor.tabCompletion": "onlySnippets",
+  "editor.acceptSuggestionOnEnter": "on",
+  "window.zoomLevel": 1.8,
+  "editor.fontSize": 18,
+  "editor.fontFamily": "'FiraCode Nerd Font', monospace",
+  "terminal.integrated.fontSize": 18,
+  "terminal.integrated.fontFamily": "FiraCode Nerd Font",
+  "chat.disableAIFeatures": true,
+  "editor.minimap.enabled": false,
+  "workbench.colorTheme": "Catppuccin Frappé",
+  "extensions.experimental.affinity": {
+    "asvetliakov.vscode-neovim": 1
+  },
+  "terminal.integrated.commandsToSkipShell": [
+    "workbench.action.terminal.toggleTerminal"
+  ]
+}

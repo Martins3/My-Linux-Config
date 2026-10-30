@@ -1,0 +1,169 @@
+-- Run: nvim --headless -u NONE -l vscode/check.lua
+local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
+local calls = {}
+local evaluations = {}
+local remote = false
+local clipboard = { {}, "v" }
+local messages = {}
+vim.g.vscode = true
+local function copy(lines, kind) clipboard = { lines, kind } end
+local function paste() return clipboard end
+vim.g.vscode_clipboard = {
+  name = "check", copy = { ["+"] = copy, ["*"] = copy },
+  paste = { ["+"] = paste, ["*"] = paste }, cache_enabled = 0,
+}
+package.preload.vscode = function()
+  return { action = function(command, opts)
+    calls[#calls + 1] = { command, opts }
+  end,
+    call = function(command) calls[#calls + 1] = { command } end,
+    eval = function(script)
+      if script:find("uri.scheme", 1, true) then return remote end
+      if script:find("document.isDirty", 1, true) then return false end
+      return vim.fn.getcwd()
+    end,
+    eval_async = function(script, opts) evaluations[#evaluations + 1] = { script, opts } end,
+    notify = function(message) messages[#messages + 1] = message end,
+  }
+end
+dofile(root .. "/init.lua")
+vim.cmd("runtime plugin/nvim-surround.lua")
+local function keys(input)
+  vim.api.nvim_feedkeys(vim.keycode(input), "xt", false)
+end
+local function reset(text)
+  keys("<Esc>")
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { text })
+  vim.api.nvim_win_set_cursor(0, { 1, 0 })
+end
+local function equal(actual, expected)
+  assert(vim.deep_equal(actual, expected), vim.inspect({ actual = actual, expected = expected }))
+end
+reset("hello world")
+keys("diw")
+equal(vim.api.nvim_get_current_line(), " world")
+reset("hello world")
+keys("ysiw\"")
+equal(vim.api.nvim_get_current_line(), '"hello" world')
+reset("hello world")
+keys("@j")
+equal(vim.api.nvim_get_current_line(), "`hello` world")
+reset("hello world")
+keys("@k")
+equal(vim.api.nvim_get_current_line(), '"hello" world')
+reset("abc X def X")
+keys("fX")
+equal(vim.api.nvim_win_get_cursor(0), { 1, 4 })
+reset("abc X def X")
+keys("dfX")
+equal(vim.api.nvim_get_current_line(), " def X")
+reset("abc X def X")
+keys("vfXy")
+equal(vim.fn.getreg('"'), "abc X")
+reset("abc X def X")
+keys("tX")
+equal(vim.api.nvim_win_get_cursor(0), { 1, 3 })
+for _, item in ipairs({
+  { "gd", "editor.action.revealDefinition" },
+  { "gn", "editor.action.marker.next" },
+  { "gN", "editor.action.marker.prev" },
+  { ",f", "workbench.action.quickOpen" },
+  { ",k", "workbench.action.selectTheme" },
+  { "cg", "workbench.action.splitEditorRight" },
+  { "q", "workbench.action.closeGroup" },
+  { "<space>8", "workbench.action.focusEighthEditorGroup" },
+  { "<Tab>", "workbench.action.focusNextGroup" },
+  { "<space>lf", "editor.action.formatDocument" },
+  { "<space>ga", "git.stageAll" },
+  { "<space>ad", "editor.action.trimTrailingWhitespace" },
+  { "<space>lR", "workbench.action.tasks.runTask" },
+  { "gx", "editor.action.openLink" },
+}) do
+  keys(item[1])
+  equal(calls[#calls][1], item[2])
+end
+keys("cm")
+equal(calls[#calls], { "runCommands", { args = { commands = {
+  "workbench.action.joinAllGroups",
+  "workbench.action.closeSidebar",
+  "workbench.action.closeAuxiliaryBar",
+  "workbench.action.focusActiveEditorGroup",
+} } } })
+equal(vim.fn.maparg(",y", "n"), '"+y')
+equal(vim.fn.maparg(",p", "x"), '"+p')
+vim.fn.setreg("+", "#0 0x123 in leaf (a=1)\n#1 root (\n a=2)")
+keys(",a")
+equal(vim.fn.getreg("+"), "- root\n  - leaf")
+equal(messages[#messages], "Backtrace 已整理到系统剪贴板")
+keys("viw<space>lf")
+equal(calls[#calls][1], "editor.action.formatSelection")
+keys("<Esc>viw<space>lc")
+equal(calls[#calls][1], "editor.action.commentLine")
+keys("<Esc>")
+keys(",1")
+equal(evaluations[#evaluations][2].args.index, 0)
+keys(",0")
+equal(evaluations[#evaluations][2].args.index, 9)
+keys("<space>bd")
+equal(evaluations[#evaluations][2].args.close, true)
+keys("<space>cc")
+assert(evaluations[#evaluations][2].args.split == nil)
+keys("<space>cv")
+equal(evaluations[#evaluations][2].args.split, "workbench.action.splitEditorRight")
+keys("<space>ch")
+equal(evaluations[#evaluations][2].args.split, "workbench.action.splitEditorDown")
+keys("<space>9")
+equal(evaluations[#evaluations][2].args.index, 8)
+keys("<space>0")
+equal(evaluations[#evaluations][2].args.index, 9)
+local count = #calls
+keys("cahjq")
+equal(#calls, count + 2)
+equal(calls[count + 1][1], "workbench.action.increaseViewWidth")
+equal(calls[count + 2][1], "workbench.action.increaseViewHeight")
+vim.api.nvim_buf_set_name(0, vim.fn.getcwd() .. "/a file's test.py")
+keys("<space>lt")
+assert(evaluations[#evaluations][2].args.command:find("pytest", 1, true))
+assert(evaluations[#evaluations][2].args.command:find(vim.fn.shellescape(vim.api.nvim_buf_get_name(0)), 1, true))
+equal(evaluations[#evaluations][2].args.name, "pytest file")
+keys("<space>gc")
+assert(evaluations[#evaluations][2].args.command:find("commit --signoff", 1, true))
+vim.bo.filetype = "markdown"
+keys(",x")
+equal(calls[#calls][1], "markdown.showPreviewToSide")
+vim.bo.filetype = "python"
+keys(",x")
+assert(evaluations[#evaluations][2].args.command:find("chmod +x", 1, true))
+assert(evaluations[#evaluations][2].args.command:find(vim.fn.shellescape(vim.api.nvim_buf_get_name(0)), 1, true))
+remote = true
+keys("<space>lt")
+equal(evaluations[#evaluations][2].args.key, "lt")
+equal(evaluations[#evaluations][2].args.save, true)
+assert(evaluations[#evaluations][2].args.command == nil)
+remote = false
+keys("<space>q")
+assert(evaluations[#evaluations][1]:find("vscode.window.terminals.length", 1, true))
+equal(vim.lsp.get_clients(), {})
+for _, module in ipairs({ "lazy", "usr", "cmp", "mason", "nvim-tree", "telescope" }) do
+  assert(not package.loaded[module], "Unexpected module: " .. module)
+end
+-- Prevent new space mappings from silently disappearing in the migration.
+local groups = { a = true, b = true, c = true, f = true, g = true, l = true, s = true, t = true }
+local pending = {
+  at = true,
+  tb = true, tg = true, tm = true, tr = true, ts = true, tt = true,
+}
+local seen, migrated, missing = {}, 0, 0
+for _, name in ipairs({ "which-key.lua", "toggleterm.lua", "util.lua" }) do
+  local content = table.concat(vim.fn.readfile(root .. "/../nvim/lua/usr/" .. name), "\n")
+  for suffix in content:gmatch('"<space>([^"\n]+)"') do
+    if not seen[suffix] and not groups[suffix] then
+      seen[suffix] = true
+      local exists = vim.fn.maparg(" " .. suffix, "n") ~= ""
+      assert(exists or pending[suffix], "Unclassified migration omission: <space>" .. suffix)
+      if exists then migrated = migrated + 1 else missing = missing + 1 end
+    end
+  end
+end
+print("PASS: editing, macros, Leap n/x/o, bridge, isolation; space mappings: " .. migrated .. " migrated, " .. missing .. " documented pending")
+vim.cmd("qa!")

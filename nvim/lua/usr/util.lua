@@ -83,44 +83,11 @@ function ProcessClipboard(input)
     clipboard_content = content
   end
 
-  -- 检查剪贴板内容是否为空
-  if clipboard_content == "" then
-    print("Clipboard is empty!")
+  local output, err = require("usr.backtrace").format(clipboard_content)
+  if not output then
+    print(err)
     return
   end
-
-  -- 1. 合并所有行，再按 #数字 重新分割，处理 gdb backtrace 的折行
-  local joined = clipboard_content:gsub("\n", " ")
-  local frames = {}
-  for frame in joined:gmatch("#%d+%s*([^#]*)") do
-    -- 2. 去掉 "0xffffffff812e6b58 in " 这类地址前缀
-    frame = frame:gsub("^%s*0x%x+%s*in%s*", "")
-    -- 3. 去掉前导空格
-    frame = frame:gsub("^%s*", "")
-    -- 4. 提取函数名，遇到 ( 为止
-    frame = frame:match("^[^%(]+")
-    if frame then
-      frame = frame:gsub("%s*$", "")
-      if frame ~= "" then
-        table.insert(frames, frame)
-      end
-    end
-  end
-
-  if #frames == 0 then
-    print("No gdb backtrace frames found in clipboard.")
-    return
-  end
-
-  -- 5. 反转调用栈，并生成缩进列表
-  local indent = "- "
-  local result = {}
-  for i = #frames, 1, -1 do
-    table.insert(result, indent .. frames[i])
-    indent = "  " .. indent
-  end
-
-  local output = table.concat(result, "\n")
 
   if input then
     return output

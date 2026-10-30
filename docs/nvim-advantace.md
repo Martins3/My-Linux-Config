@@ -478,3 +478,7 @@ https://github.com/inhesrom/remote-ssh.nvim
 https://neovim.io/roadmap
 
 这里的细节到时候可以继续调查下。
+
+https://code.visualstudio.com/docs/remote/tunnels
+
+vscode cli 就是用于 remote 的吗?

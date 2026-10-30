@@ -10,3 +10,4 @@ perf.data.old
 *.qcow2
 .nvim
 .codex
+*.pyc

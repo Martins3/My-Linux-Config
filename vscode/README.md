@@ -1,0 +1,142 @@
+# VS Code 中的 Neovim
+
+配置源在本目录；终端 Neovim 的入口和插件配置保持原样。VS Code 使用独立 `init.lua`，只加载固定版本的 Leap 和 nvim-surround，并复用 `nvim/lua/usr/ft.lua`。
+
+## 安装与更新
+
+在 macOS 仓库根目录运行 `python3 vscode/install.py`，然后在 VS Code 命令面板执行 **Developer: Reload Window**。
+
+安装器备份用户配置、本目录配置和扩展版本，合并设置及快捷键到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json` 软链接到本目录同名文件。安装 VSCode Neovim 和 Catppuccin，再卸载存在冲突的 VSCodeVim。插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立。优先从现有本地仓库克隆，否则从上游克隆，并检出 `plugins.json` 固定版本。
+
+链接建立后，编辑本目录的设置或快捷键即可由 VS Code 自动读取，无需再次运行安装器；在 VS Code 设置界面中的修改也会写入仓库。Lua/JS 修改仍需重载窗口。新机器或恢复断开的链接时再运行安装器；绝对路径会按当前机器更新。已有 JSONC 注释时安装器拒绝写入，需要手工合并。首次链接保留用户独有设置，冲突项以仓库为准；快捷键按相同按键/条件合并。
+
+安装器还会从 `nvim/snippets/` 的 C、C++、Markdown 文件生成 18 个原生 snippets，链接用户目录的 `snippets/dotfiles.code-snippets` 到 `vscode/generated/snippets.code-snippets`。片段内容请编辑原 SnipMate 文件，然后重新运行安装器并重载窗口；生成目录不提交到 Git。保留 `import/qpr` 等触发词、数字占位符和镜像，补全候选排序由 VS Code 负责。按当前文件的 VS Code 语言标识匹配，可以从补全列表或 Insert Snippet 选择，Tab/Shift-Tab 保留既有候选切换和片段跳转习惯。
+
+首轮安装前的备份是：
+
+`~/Library/Application Support/Code/User/dotfiles-backup-20261030-152939-437641/`
+
+## Remote 使用方式
+
+当前验收目标为 `ssh xueshih@ipp1-2161`，项目 `/home/xueshih/data/nv`，Linux/GCC 13.3。Remote-SSH 已安装，安装器也包含它。通过 Remote-SSH 打开该目录，选择任意当前 C++ 文件，在普通模式按空格 `lr`：先保存，再在远端执行 `g++ -std=c++20 -g <当前文件> -o <同名.out> -lpthread`，编译成功后在源码目录运行。编译和程序输出显示在集成终端，Ctrl-t 收起后保留输出/任务。计算在远端完成，本机负责编辑与操作。
+
+Remote-SSH 的默认扩展列表包含官方 clangd 扩展。Linux x86_64 主机可在本机运行 `python3 vscode/setup-remote.py user@host`，安装固定版本的 clangd 23.1.0（官方发布包并校验 SHA-256），合并 `remote-settings.json` 到远端 Machine 设置，已有设置先备份。该脚本不改系统软件；远端用户目录需要 Python 3。它保留已有 clangd 配置，只在缺失时复制仓库的 `config/clangd/config.yaml`。当前 ipp1-2161 已完成安装和实际语言服务验证；更换主机后执行脚本并重载对应 Remote 窗口即可。
+
+脚本还会根据远端 `g++ -print-libgcc-file-name` 为 `clangd.fallbackFlags` 设置 `--gcc-install-dir`，用于没有 `compile_commands.json` 的单文件。ipp1-2161 同时存在 GCC 13/14 的目录，但只有 GCC 13 的 C++ 头文件；clangd 自动选到 14 会报 `'iostream' file not found`，并连带报大量 `std` 未定义。此设置让单文件诊断与实际 g++ 工具链一致；已有显式工具链参数会保留，项目编译数据库仍优先使用。
+
+单文件运行器保持原 Neovim 编译参数；需要多个源文件、Vulkan 等额外库或项目构建步骤的文件仍需空格 `lR` 选择项目 Task，不把整个项目当成每个文件都能单独链接。
+
+采用 VSCode Neovim 官方默认架构：本机 Neovim 处理按键和文本，Remote SSH/Dev Containers 处理文件、语言服务及集成终端。无需在远端复制整套 Neovim 配置，也无需把 `remote.extensionKind` 改为 workspace；当前 macOS 的 Neovim 路径用于本机扩展宿主。连接扩展和所需语言扩展需按实际远端环境安装。
+
+远程文件的空格 `gc/gb/gB/gm/gs/gl/x/lt/lT/lp/y/lr` 通过 `remote-terminal.js` 访问 VS Code 的远程 URI 和文件接口，使用远端集成终端执行；不会用本机文件系统寻找远端 `.venv`。Python 优先使用最近项目的 `.venv/bin/python`，其次在有 uv 项目标记时使用 `uv run`，否则使用远端 python3。uv/tig/IPython/pytest/Yazi/编译器需安装在远端，Python 选择不读取 VS Code Python 扩展的解释器设置，保持与原 Neovim 规则接近。
+
+当前远端命令生成适配 Linux/POSIX shell。CUDA 支持普通单文件 nvcc 运行；特殊目录 Makefile、额外 CUDA flags，以及远程 HTML 预览请用空格 `lR` 的项目 Task。Windows 远端、复杂构建和远程桌面工具不增加大量兼容代码。交互终端按远端主机、项目及必要的文件名区分，避免跨项目复用旧会话。
+
+实施约束：优先复用 Neovim 的纯编辑逻辑、VS Code 原生命令和 Remote 文件接口；单项功能若需要超过约 300 行额外兼容代码，先保留差异并讨论取舍，不继续堆补丁。
+
+## 快捷键对照
+
+以下编辑器映射在普通模式生效；带“选区”的条目也支持可视模式。插入模式保留 VS Code 原生补全、片段和快捷键。
+
+`,f / ,c / ,b / ,g` 也可在欢迎页、文件树等没有编辑器焦点的区域使用，通过 VS Code 原生快捷键处理；输入框和终端除外。编辑器内仍交给 Neovim，避免截断其他逗号前缀映射。普通模式依次按逗号、`f`，中间不输入空格；编辑器内按键间隔需小于原配置的 300ms。
+
+| 按键 | 行为 | 还原程度 |
+| --- | --- | --- |
+| Vim 动作、文本对象、寄存器、宏 | 真实 Neovim 编辑 | 原生；插入模式和 `.` 有扩展固有差异 |
+| `,q`、`@j`、`@k` | 录制宏；给单词添加反引号、双引号 | 已测试 |
+| `,y / ,p / ,d` | 系统剪贴板复制、粘贴、删除；支持选区 | 接 VS Code 剪贴板 provider，保留普通寄存器 |
+| `ys / ds / yss` 等 | surround | 已测试；`cs` 留给水平分屏，与原配置一致 |
+| `f / F / t / T` | Leap 增强查找和重复遍历 | 复用原逻辑；已测试 `f/t` 和 `df`、`vf` |
+| `s / S` | Leap 当前窗口、其他 Neovim 窗口跳转 | 保留原映射；用户已确认 `S` 跨分屏可正常使用 |
+| `,f / ,c / ,b` | 快速打开、最近文件、带编号的全局文件列表 | `,b` 与数字切换使用同一列表；无 frecency 数据库 |
+| `,g / ,G` | 项目搜索、搜索当前单词 | 底部 Search 面板；遵循 VS Code 排除规则 |
+| `,o / ,s` | 当前文件符号、工作区符号 | 依赖对应语言扩展 |
+| `,k` | 选择配色主题 | 使用 VS Code 主题选择器 |
+| `,a` | 整理系统剪贴板中的 GDB backtrace | 与终端 Neovim 共用 `usr/backtrace.lua`，写回系统剪贴板 |
+| `,x` | Markdown 预览、Python/shell 加执行权限、C++ Insights | 跟随文件类型，本地及 Linux 远端均适配；Typst 分支仍需配置 |
+| `,1…9 / ,0` | 在当前组显示全局第 1–10 个文件 | 跨编辑组按标签顺序收集并去重，排除欢迎页等特殊标签；可用 `,b` 查看编号 |
+| 空格 `1…9/0`、Tab | 指定第 1–10 个编辑组、下一编辑组 | VS Code 编辑组顺序；不存在的编号不操作 |
+| `cg / cs / cm / cn` | 向右分屏、向下分屏、只保留编辑区、大纲 | `cm` 合并组、收起两侧栏并保留标签；文件树和 Outline 内也可使用 |
+| `ca` 后按 `hjkl` | 连续调整当前分屏，Esc/q/Enter 退出 | 使用 VS Code 原生调整步长；其他键退出后继续按原映射执行 |
+| `q`、空格 `bd` | 关闭当前分屏、删除当前文件 buffer 的全部视图 | `q` 将该组标签保留到另一组，也可关闭空分屏；树内 `q` 收起文件树。`bd` 关闭所有组中同一 URI 的文本标签，保留空分屏及未保存内容确认；退出使用空格 `q` |
+| 空格 `fs / fo / ft` | 保存、文件树定位、打开或聚焦文件树 | 文件树内空格 `ft` 关闭侧边栏；编辑器内 `ft` 打开或聚焦文件树 |
+| `gd / gD / gi / gr / K` | 定义、声明、实现、引用、悬浮文档 | 使用 VS Code 语言服务 |
+| 空格 `la / ln / ls` | 代码操作、重命名、参数提示 | 使用 VS Code 语言服务 |
+| 空格 `lf / lc` | 格式化、注释；支持选区 | 普通模式格式化文件，可视模式格式化选区 |
+| `gn / gN`、空格 `lj / lk` | 当前文件诊断前后 | 对齐 Neovim `goto_next/goto_prev` 的当前 buffer 语义 |
+| `gw`、空格 `lq` | Problems 面板 | 替代 Telescope/loclist |
+| 空格 `sb / sp / sP` | 文件内查找、项目替换、替换当前单词 | `sp` 也支持选区；无 Telescope 模糊逐行列表 |
+| Ctrl-o、Ctrl-i、空格 `i` | 返回、前进 | VS Code 历史；Ctrl-i 直接由 VS Code 处理 |
+| 空格 `tw / th` | 切换折行、清除 Vim 搜索高亮 | `th` 不清除 VS Code 查找框的匹配 |
+
+默认绝对行号、不折行、当前行高亮、取消预览标签，右侧文件树逐层显示目录，并与 nvim-tree 一样隐藏 Git 忽略文件。补全列表打开时 Tab/Shift-Tab 切换候选，Enter 确认；没有候选时保留片段跳转和缩进。离开编辑器或窗口失焦时自动保存；无文件名的新文档仍需手动选择保存位置。
+
+Outline 单独放在左侧 Secondary Side Bar，文件树留在右侧 Primary Side Bar。`cn` 聚焦 Outline，树中 Tab 返回编辑区，`q` 收起左栏。视图位置由 VS Code 的用户布局状态保存，不在 settings.json 中；新机器需对 Outline 执行一次 Move View → New Secondary Side Bar。
+
+Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 内按 `Esc` 收起面板并返回编辑区；结果列表内还可按 `q` 退出，或按 Tab 返回编辑区并保留搜索面板（输入框内的 `q` / Tab 保持原有输入和导航行为）。此位置同样由用户布局状态保存；新机器对 Search 执行 Move View → New Panel，并将 Panel 位置设为 Bottom。
+
+### 第二轮补齐的空格映射
+
+| 按键（均以空格开头） | 行为及差异 |
+| --- | --- |
+| `aa / ad` | 插入 UUID HTML 注释、去除行尾空白 |
+| `bc` | 关闭不可见且未修改的文本标签；保留可见文件和特殊标签 |
+| `ga / gp` | Git stage all、push；使用 VS Code Git 的当前仓库上下文 |
+| `gc` | 终端执行 `git commit --signoff`，保持原签署语义 |
+| `gb / gB / gm` | 终端查看全文件 blame、当前行 blame；替代原浮窗或分屏 |
+| `gx` | 切换 VS Code 行尾 blame 装饰 |
+| `cc / ch / cv` | 头/源文件切换，分别在当前组/下方分屏/右侧分屏打开；委托 clangd 或 Microsoft C/C++ 扩展 |
+| `gg / gh / sg` | SCM 面板、全部变更 diff、SCM 面板；替代 quickfix/Telescope 列表 |
+| `gs / gl` | tig status、当前文件 tig 历史；使用独立终端 |
+| `lt / lT / lp` | pytest 当前文件、最近测试、项目；复用原 `.venv`/uv 解释器选择逻辑，先保存当前文件 |
+| `x` | 项目环境中的 IPython |
+| `lr` | 运行当前文件，支持原有 Python/C/C++/CUDA/sh/Lua/R/Nix/HTML 路线；编译参数复用原 runner |
+| `lR` | 选择 VS Code Task；项目命令需要配置 tasks.json，不再读取 code_runner 的项目表 |
+| `y` | 终端 Yazi；不具有原插件打开文件后自动接回编辑器的能力 |
+| `t7 / t8` | 切换第 75/81 列标尺；不修改文本折行 |
+| `q` | 有终端时阻止退出；无终端时保存全部并关闭 VS Code 窗口。VS Code API 无法完全复用原终端前台进程判断 |
+
+另补齐 `gx` 打开链接。Ctrl-t 通过 VS Code 原生快捷键显示/隐藏终端，在编辑器和终端获得焦点时均生效，收起后保留任务；该命令设置为不传给 shell。交互工具重复调用会聚焦已有终端，不会向运行中的工具重复输入启动命令；运行/测试命令每次创建新终端，避免混入已有任务。
+
+文件树内保留扩展自带 `h/j/k/l`、`a/d/r`；补齐 `o` 打开文件/切换目录、`p` 打开文件且保留树焦点、`yn/yy/yp` 复制文件名/绝对/相对路径、Ctrl-r 刷新、`R` 收起全部目录、Tab 返回编辑器。`I` 切换 Git 忽略过滤（通过用户设置，跨窗口和重启保留）；`?` 打开筛选后的 VS Code 文件树快捷键列表。扩展自带 `y/x/p` 的复制剪切粘贴与原文件树不同，其中 `p` 已改为原习惯，粘贴文件请用原生菜单或 Cmd-v。
+
+## 差异和下一轮
+
+仍未迁移的空格命令：`at`（翻译）、`tb`（textwidth 硬折行）、`tg`（休息提醒）、`tm`（表格模式）、`tr`（rsync）、`ts`（拼写检查）、`tt`（透明背景）。原配置中 `e` 只出现在 lazy 加载键列表，没有实际映射，不计作可迁移功能。
+
+此外仍未迁移：`,F` Git 文件专用搜索、`,h/i/j/m` 等 Telescope 列表，which-key 提示、书签、undo tree、Shell snippets、Typst 的 `,x` 预览、输入法切换、`gj` 的 Tree-sitter 函数边界跳转。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
+
+视觉/编辑差异：已安装并启用 Catppuccin Frappé，与 Neovim 使用同一配色分支；语法高亮仍由 VS Code 语言支持决定，不保证逐 token 相同。编辑器与集成终端使用 FiraCode Nerd Font，当前编辑器字号 22，集成终端字号 18；如果曾用快捷键临时缩放终端，实际观感可能仍有差异。`formatoptions` 对 VS Code 插入模式的自动续写注释不生效。原 `undofile` 的跨进程撤销不能当作 VS Code hot-exit/本地历史的同义功能，仍需单独选择方案。
+
+已为 ipp1-2161 的 C/C++ 安装并验证 clangd 扩展与服务；本机 macOS 及其他语言仍需对应扩展，例如 Python 的语言服务和格式化器。没有 provider 时 VS Code 会提示或不返回结果。tig、IPython、pytest、Yazi、编译器也需在终端环境中可用。Neovim 内部不重复启动 LSP。
+
+用户已确认 `S` 跨分屏可正常使用，保留原映射。已在真实 Remote 窗口验证 C++ 语言服务、头/源文件切换，以及分屏关闭、全局 buffer 删除和布局保留。Leap 标签颜色、跨应用剪贴板、未保存文档提示和失焦保存等细节仍可能与终端 Vim 有观感差异；这些细节未逐项进行 GUI 人工验收，后续按实际使用反馈调整，不宣称完全等价。
+
+## 验证
+
+仓库根目录运行 `nvim --headless -u NONE -l vscode/check.lua`。它实际执行文本编辑、surround、预定义宏、Leap 的普通/可视/操作符跳转，并用桥接替身核对 VS Code 命令和选区映射，确认没有加载终端插件或 LSP。
+
+`node vscode/check-files.mjs` 验证跨组文件选择、去重、特殊标签过滤、目标编辑组和越界编号。当前编号基于所有组的标签顺序；移动或关闭标签会改变编号。
+
+`node vscode/check-language.mjs` 验证头/源切换的语言服务选择与分屏方向；缺少服务时不创建空分屏。
+
+`python3 vscode/check-snippets.py` 验证 C/C++/Markdown 全部 18 个片段的覆盖率、语言作用域、数字占位符、Markdown 反引号和 C 字符串转义；这是转换与文件内容检查，不代替在编辑器中试用补全排序和片段展开。
+
+`node vscode/check-remote.mjs` 用模拟远端文件接口验证 `.venv`/uv 选择、嵌套项目、带空格/引号路径、最近测试目标、保存取消、跨主机会话隔离和编译命令。这些检查不建立实际 SSH/容器连接；真实 Remote 连接、远端工具及语言服务仍需在目标环境验收。
+
+2026-10-30 已在 `xueshih@ipp1-2161:/home/xueshih/data/nv` 完成实际验收：SSH 运行器编译并运行 `decltype.cpp`、`fold-expression.cpp` 的受控副本（包含带空格/引号路径）；随后在真实 VS Code Remote 窗口打开 `cpp/template/fold-expression.cpp`，输入空格 `lr`，从集成终端确认 `sum = 10`、左折叠 `5`、右折叠 `9`。临时测试副本已清理。该记录证明单文件运行主流程，尚不涵盖各语言扩展的导航/补全能力。
+
+同日 C++ 语言服务验收：`decltype.cpp` 的定义查询返回 1 个位置、引用及重命名预览各 4 处，符号列表与格式化 provider 正常；实际按 `gd` 从调用处跳到第 62 行定义。受控 `.h/.cpp` 文件对用于验证实际 `cc/cv/ch`、`cg`、`q`、`bd`：删除文件 buffer 后其 3 个视图全部关闭，3 个分屏仍保留，随后可逐个关闭空分屏。重命名和格式化仅查询预览，未修改项目源文件。
+
+2026-10-30 用户实际反馈：`S` 可以正常使用；该项验收依据为用户操作确认，而非自动化探测。
+
+终端启动回归可运行 `nvim --headless '+qa!'`。VS Code 中遇到问题，可查看 Output 的 vscode-neovim 日志，或运行 **Neovim: Restart Extension**。
+
+## 回退
+
+1. 在 VS Code 扩展页卸载 VSCode Neovim，安装 VSCodeVim（首次备份记录版本为 1.32.4）。
+2. 先将用户目录的 `settings.json` 和 `keybindings.json` 软链接移除（只移除链接，保留仓库源文件），再从备份恢复普通文件，避免沿链接写回仓库。从上述首次备份将 `settings.json` 复制回 `~/Library/Application Support/Code/User/`。如果安装后新增了设置，先另存当前文件，再合并保留。
+3. 首次安装前没有 `keybindings.json`，删除本目录 `keybindings.json` 对应的迁移条目；若没有自行新增条目，可删除整个用户快捷键文件。其他时间的备份若有该文件，则恢复对应备份。
+4. 执行 **Developer: Reload Window**。独立插件目录可以保留，不影响终端 Neovim。
+
+参考：[VSCode Neovim 官方说明](https://github.com/vscode-neovim/vscode-neovim#readme)。
