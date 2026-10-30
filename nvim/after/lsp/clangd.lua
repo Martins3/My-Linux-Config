@@ -13,7 +13,7 @@ return {
       on_dir(root)
     end
   end,
-  filetypes = { "c", "cpp" },
+  filetypes = { "c", "cpp", "cuda" },
   init_options = {
     fallbackFlags = nix_cflags,
   },

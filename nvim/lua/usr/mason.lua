@@ -33,7 +33,11 @@ require("mason-lspconfig").setup {
 
 -- ccls 不能支持
 -- clangd 在 aarch64 安装有问题
-vim.lsp.enable({ 'ccls', 'clangd', 'nixd' })
+for _, server in ipairs({ 'ccls', 'clangd', 'nixd' }) do
+  if vim.fn.executable(server) == 1 then
+    vim.lsp.enable(server)
+  end
+end
 -- 虽然打开这个会让
 -- 打开这个选项会让 telescope ui 不正常
 -- vim.o.winborder = 'rounded'
