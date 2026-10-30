@@ -94,7 +94,8 @@ https://unix.stackexchange.com/questions/500072/how-do-i-copy-and-paste-with-kit
 Mac 键盘则是原 Command 键作为 Option，原 Option 键作为 Command。
 Command+C / Command+V 仍可复制粘贴；另通过下方 Hammerspoon 配置提供 Linux 风格快捷键。
 
-若要把 Fn 改为 Control，可在「系统设置 → 键盘 → 键盘快捷键 → 修饰键」中单独设置。
+Fn（地球键）通过同一脚本映射为左 Control，方便用左手掌按下。
+原 Control 键仍可正常使用；Fn 原有的地球键和功能键组合行为会被替代。
 
 #### Linux 风格复制粘贴
 
@@ -142,7 +143,7 @@ Edge 中原来的 `Ctrl+左键` 上下文菜单操作因此被替代，需要菜
 
 当前 Mac 使用 `~/.dotfiles/scripts/macos-keymap.sh` 将 Caps Lock 与 Escape 双向对调，
 左侧 Option 与 Command 双向交换；右侧实体 Option 键直接打开 Mission Control，
-右侧原 Command 位置仍为 Option（终端内的 Alt）。
+右侧原 Command 位置仍为 Option（终端内的 Alt），Fn 映射为左 Control。
 它通过 `hidutil` 设置，重启会清空映射。安装登录时自动恢复的 LaunchAgent（同时立即应用）：
 
 ```sh

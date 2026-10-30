@@ -1,12 +1,13 @@
 #!/bin/sh
 # Swap Caps Lock/Escape and left Option/Command; right Option opens Mission Control.
+# Map Fn to left Control for easier palm access.
 # A LaunchAgent installed with --install reapplies mappings at login.
 # HID key code = (usage page << 32) | usage ID; page 0x07 means keyboard.
 # https://developer.apple.com/library/archive/technotes/tn2450/
 set -eu
 
 if [ "${1-}" = --install ]; then
-  dotfiles_dir=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
+  dotfiles_dir=$(CDPATH='' cd "$(dirname "$0")/.." && pwd -P)
   agent="$HOME/Library/LaunchAgents/local.dotfiles.keymap.plist"
   source_agent="$dotfiles_dir/config/launchagents/local.dotfiles.keymap.plist"
   if [ -e "$agent" ] || [ -L "$agent" ]; then
@@ -29,6 +30,9 @@ fi
 
 caps_lock=0x700000039
 escape=0x700000029
+fn=0xFF00000003
+apple_keyboard_fn=0xFF0100000003
+left_control=0x7000000E0
 left_option=0x7000000E2
 left_command=0x7000000E3
 right_option=0x7000000E6
@@ -46,6 +50,8 @@ initial_repeat_delay_ns=200000000
 # Physical right Option opens Mission Control; right Command remains Option.
 exec /usr/bin/hidutil property --set "{
   \"UserKeyMapping\": [
+    {\"HIDKeyboardModifierMappingSrc\": $fn, \"HIDKeyboardModifierMappingDst\": $left_control},
+    {\"HIDKeyboardModifierMappingSrc\": $apple_keyboard_fn, \"HIDKeyboardModifierMappingDst\": $left_control},
     {\"HIDKeyboardModifierMappingSrc\": $caps_lock, \"HIDKeyboardModifierMappingDst\": $escape},
     {\"HIDKeyboardModifierMappingSrc\": $escape, \"HIDKeyboardModifierMappingDst\": $caps_lock},
 
