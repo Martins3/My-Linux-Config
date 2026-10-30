@@ -1,7 +1,6 @@
 -- Cycle standard, visible windows in the focused macOS Space without a picker.
 -- Ctrl+L intentionally replaces the application shortcut (including shell clear).
 
-local windowFilter = hs.window.filter.defaultCurrentSpace
 local log = hs.logger.new("space-window-cycle", "warning")
 
 local cycleSpace = nil
@@ -38,7 +37,9 @@ local function windowsInFocusedSpace(spaceId)
     end
 
     local windows = {}
-    for _, window in ipairs(windowFilter:getWindows(hs.window.filter.sortByFocusedLast)) do
+    -- Query live windows: window.filter's currentSpace cache can become stale
+    -- and reject a visible window even when windowsForSpace includes its ID.
+    for _, window in ipairs(hs.window.orderedWindows()) do
         local id = window:id()
         if id and inSpace[id] and window:isVisible() and window:isStandard() then
             table.insert(windows, window)

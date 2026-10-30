@@ -198,6 +198,16 @@ dotfiles 中的 `scripts/macos-workspaces.sh` 提供重复设置与检查：
 并启用登录时启动。该全局快捷键会占用终端等应用原有的 `Ctrl+L`。
 桌面切换由 macOS 原生快捷键处理，Hammerspoon 只处理当前桌面内的窗口轮换。
 
+2026-10-30 排查确认：`hs.window.filter.defaultCurrentSpace` 曾将当前桌面中
+可见的 Ghostty 窗口误判为不在当前 Space，日志为
+`REJECT Ghostty (wnd 214): override filter [currentSpace]`；同时
+`hs.spaces.windowsForSpace` 和 `hs.window.allWindows()` 均能查到该窗口。
+过滤结果不足两个窗口时，Ctrl+L 会直接返回，看起来像快捷键失效。
+现改为按键时用 `hs.window.orderedWindows()` 查询实际可见窗口，
+再与 `hs.spaces.windowsForSpace` 的窗口 ID 取交集，保留普通窗口，
+不再依赖窗口过滤器的 Space 缓存。首次按键按窗口前后顺序建立轮换顺序。
+该证据确认了窗口漏筛问题，尚不能证明睡眠是触发原因。
+
 之前我用的
 https://github.com/ianyh/Amethyst ，效果不好，这次算是解决的效果很好
 就是这样了，暂时不需要其他的东西了
