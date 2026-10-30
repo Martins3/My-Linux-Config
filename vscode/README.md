@@ -114,15 +114,15 @@ Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 
 
 ## 验证
 
-仓库根目录运行 `nvim --headless -u NONE -l vscode/check.lua`。它实际执行文本编辑、surround、预定义宏、Leap 的普通/可视/操作符跳转，并用桥接替身核对 VS Code 命令和选区映射，确认没有加载终端插件或 LSP。
+仓库根目录运行 `nvim --headless -u NONE -l vscode/tests/check.lua`。它实际执行文本编辑、surround、预定义宏、Leap 的普通/可视/操作符跳转，并用桥接替身核对 VS Code 命令和选区映射，确认没有加载终端插件或 LSP。
 
-`node vscode/check-files.mjs` 验证跨组文件选择、去重、特殊标签过滤、目标编辑组和越界编号。当前编号基于所有组的标签顺序；移动或关闭标签会改变编号。
+`node vscode/tests/check-files.mjs` 验证跨组文件选择、去重、特殊标签过滤、目标编辑组和越界编号。当前编号基于所有组的标签顺序；移动或关闭标签会改变编号。
 
-`node vscode/check-language.mjs` 验证头/源切换的语言服务选择与分屏方向；缺少服务时不创建空分屏。
+`node vscode/tests/check-language.mjs` 验证头/源切换的语言服务选择与分屏方向；缺少服务时不创建空分屏。
 
-`python3 vscode/check-snippets.py` 验证 C/C++/Markdown 全部 18 个片段的覆盖率、语言作用域、数字占位符、Markdown 反引号和 C 字符串转义；这是转换与文件内容检查，不代替在编辑器中试用补全排序和片段展开。
+`python3 vscode/tests/check-snippets.py` 验证 C/C++/Markdown 全部 18 个片段的覆盖率、语言作用域、数字占位符、Markdown 反引号和 C 字符串转义；这是转换与文件内容检查，不代替在编辑器中试用补全排序和片段展开。
 
-`node vscode/check-remote.mjs` 用模拟远端文件接口验证 `.venv`/uv 选择、嵌套项目、带空格/引号路径、最近测试目标、保存取消、跨主机会话隔离和编译命令。这些检查不建立实际 SSH/容器连接；真实 Remote 连接、远端工具及语言服务仍需在目标环境验收。
+`node vscode/tests/check-remote.mjs` 用模拟远端文件接口验证 `.venv`/uv 选择、嵌套项目、带空格/引号路径、最近测试目标、保存取消、跨主机会话隔离和编译命令。这些检查不建立实际 SSH/容器连接；真实 Remote 连接、远端工具及语言服务仍需在目标环境验收。
 
 2026-10-30 已在 `xueshih@ipp1-2161:/home/xueshih/data/nv` 完成实际验收：SSH 运行器编译并运行 `decltype.cpp`、`fold-expression.cpp` 的受控副本（包含带空格/引号路径）；随后在真实 VS Code Remote 窗口打开 `cpp/template/fold-expression.cpp`，输入空格 `lr`，从集成终端确认 `sum = 10`、左折叠 `5`、右折叠 `9`。临时测试副本已清理。该记录证明单文件运行主流程，尚不涵盖各语言扩展的导航/补全能力。
 

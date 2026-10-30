@@ -1,9 +1,11 @@
 """Check source corpus conversion, including literal code and tab stops."""
 
 from pathlib import Path
-from install import convert_snippets
+import sys
 
-root = Path(__file__).resolve().parent
+root = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(root))
+from install import convert_snippets
 snippets = convert_snippets(root.parent / "nvim/snippets")
 source_count = sum(
     sum(line.startswith("snippet ") for line in (root.parent / "nvim/snippets" / (scope + ".snippets")).read_text().splitlines())

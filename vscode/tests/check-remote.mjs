@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const source = await readFile(new URL('./remote-terminal.js', import.meta.url), 'utf8');
+const source = await readFile(new URL('../remote-terminal.js', import.meta.url), 'utf8');
 const execute = new (Object.getPrototypeOf(async function () {}).constructor)('vscode', 'args', source);
 class Uri {
   constructor(path, authority = 'ssh-remote+test') { this.path = path; this.authority = authority; this.scheme = 'vscode-remote'; }

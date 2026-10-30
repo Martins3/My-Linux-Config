@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const source = await readFile(new URL('./header-source.js', import.meta.url), 'utf8');
+const source = await readFile(new URL('../header-source.js', import.meta.url), 'utf8');
 const execute = new (Object.getPrototypeOf(async function () {}).constructor)('vscode', 'args', source);
 let available = ['clangd.switchheadersource', 'C_Cpp.SwitchHeaderSource'];
 const calls = [];

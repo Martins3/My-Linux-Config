@@ -1,5 +1,5 @@
--- Run: nvim --headless -u NONE -l vscode/check.lua
-local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
+-- Run: nvim --headless -u NONE -l vscode/tests/check.lua
+local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 local calls = {}
 local evaluations = {}
 local remote = false
