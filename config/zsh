@@ -95,3 +95,16 @@ export EDITOR=nvim
 if [[ $OSTYPE == darwin* ]]; then
   alias proxy='bash "$HOME/.dotfiles/scripts/proxy.sh"'
 fi
+
+alias ls="eza"
+# alias ls="eza --icons"
+# 不知道为什么 --icons 会让自动补全消失了
+alias l="ls -lah --icons"
+alias q="exit"
+alias v=nvim
+
+alias c="clear"
+alias gs="tig status"
+
+# -d 会断开连接到同一 session 的其他 tmux client，但不会结束 session 或其中的程序
+alias tm="tmux attach -d || tmux"
