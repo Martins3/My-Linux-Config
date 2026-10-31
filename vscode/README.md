@@ -18,6 +18,8 @@
 
 ## Python 环境
 
+保留 Python 终端自动激活：`python-envs.terminal.autoActivationType` 为 `command`，`python.terminal.activateEnvironment` 为 `true`。Linux 终端明确使用 zsh profile，避免从账户登录 shell 的 csh 启动后再切到 zsh，导致扩展误发 `activate.csh`。正确的新终端会自动执行 `.venv/bin/activate`，无需手动激活。新版激活开关属于 machine 作用域，远端覆盖放在 Remote Settings；项目可设置旧版开关。修改 profile 后需新建终端，已有终端不会改变启动 shell。
+
 Python、Pylance 和 Ruff 直接由上面的安装器安装，不固定版本。Ruff 是 Python 默认格式化器，普通模式空格 `lf` 格式化文件，可视模式格式化选区；使用[官方扩展配置](https://docs.astral.sh/ruff/editors/setup/)。Remote SSH 使用远端扩展和远端 Python 环境。在命令面板运行 **Python: Select Interpreter**，选择项目实际使用的解释器；依赖缺失时先检查解释器是否选对。
 
 Nano-vLLM 的一次性环境配置记录：`ipp1-2271:/home/xueshih/data/nano-vllm/.venv` 链接到已有的 `/home/xueshih/data/codex-nano-vllm-setup/.venv`，项目 `.vscode/settings.json` 的 `python.defaultInterpreterPath` 指向 `${workspaceFolder}/.venv/bin/python`。VS Code 当前选择的也是这个解释器。该链接供现有运行快捷键复用，不由安装器维护，也不需要修改 Nano-vLLM 源码。已有解释器选择以 **Python: Select Interpreter** 为准。
@@ -66,7 +68,7 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 | `ca` 后按 `hjkl` | 连续调整当前分屏，Esc/q/Enter 退出 | 使用 VS Code 原生调整步长；其他键退出后继续按原映射执行 |
 | `q`、空格 `bd` | 关闭当前分屏、删除当前文件 buffer 的全部视图 | `q` 将该组标签保留到另一组，也可关闭空分屏；树内 `q` 收起文件树。`bd` 关闭所有组中同一 URI 的文本标签，保留空分屏及未保存内容确认；退出使用空格 `q` |
 | 空格 `fs / fo / ft` | 保存、文件树定位、打开或聚焦文件树 | 文件树内空格 `ft` 关闭侧边栏；编辑器内 `ft` 打开或聚焦文件树 |
-| `gd / gD / gi / gr / K` | 定义、声明、实现、引用、悬浮文档 | 使用 VS Code 语言服务 |
+| `gd / gD / gi / gr / K` | 定义、声明、实现、引用、悬浮文档 | 使用 VS Code 语言服务；`gr` 排除定义和声明位置，只展示引用 |
 | 空格 `la / ln / ls` | 代码操作、重命名、参数提示 | 使用 VS Code 语言服务 |
 | 空格 `lf / lc` | 格式化、注释；支持选区 | 普通模式格式化文件，可视模式格式化选区 |
 | `gn / gN`、空格 `lj / lk` | 当前文件诊断前后 | 对齐 Neovim `goto_next/goto_prev` 的当前 buffer 语义 |

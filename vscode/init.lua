@@ -84,7 +84,6 @@ for key, command in pairs({
   ["gd"] = "editor.action.revealDefinition",
   ["gD"] = "editor.action.revealDeclaration",
   ["gi"] = "editor.action.goToImplementation",
-  ["gr"] = "editor.action.goToReferences",
   ["K"] = "editor.action.showHover",
   ["gx"] = "editor.action.openLink",
   ["gw"] = "workbench.actions.view.problems",
@@ -113,6 +112,10 @@ action("cm", "runCommands", "n", { commands = {
 -- Ctrl-I is handled by VS Code keybindings; Neovim aliases it to Tab.
 local files_script = table.concat(vim.fn.readfile(root .. "/vscode/files.js"), "\n")
 local header_script = table.concat(vim.fn.readfile(root .. "/vscode/header-source.js"), "\n")
+local references_script = table.concat(vim.fn.readfile(root .. "/vscode/references.js"), "\n")
+map("n", "gr", function()
+  code.eval_async(references_script)
+end, { desc = "Go to references (exclude definitions)" })
 for key, split in pairs({ cc = "", ch = "workbench.action.splitEditorDown", cv = "workbench.action.splitEditorRight" }) do
   map("n", "<space>" .. key, function()
     code.eval_async(header_script, { args = { split = split ~= "" and split or nil } })

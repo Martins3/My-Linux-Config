@@ -12,6 +12,14 @@
     "mooncake-port": "linux"
   },
   "editor.lineNumbers": "on",
+  "python-envs.terminal.autoActivationType": "command",
+  "python.terminal.activateEnvironment": true,
+  "terminal.integrated.profiles.linux": {
+    "zsh": {
+      "path": "zsh"
+    }
+  },
+  "terminal.integrated.defaultProfile.linux": "zsh",
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff"
   },
