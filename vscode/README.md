@@ -1,12 +1,12 @@
 # VS Code 中的 Neovim
 
-配置源在本目录；终端 Neovim 的入口和插件配置保持原样。VS Code 使用独立 `init.lua`，只加载固定版本的 Leap 和 nvim-surround，并复用 `nvim/lua/usr/ft.lua`。
+配置源在本目录；终端 Neovim 的入口和插件配置保持原样。VS Code 使用独立 `init.lua`，加载 Leap 和 nvim-surround，并复用 `nvim/lua/usr/ft.lua`。
 
 ## 安装与更新
 
 在 macOS 仓库根目录运行 `python3 vscode/install.py`，然后在 VS Code 命令面板执行 **Developer: Reload Window**。
 
-安装器备份用户配置、本目录配置和扩展版本，合并设置及快捷键到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json` 软链接到本目录同名文件。安装 VSCode Neovim 和 Catppuccin，再卸载存在冲突的 VSCodeVim。插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立。优先从现有本地仓库克隆，否则从上游克隆，并检出 `plugins.json` 固定版本。
+安装器备份用户配置、本目录配置和扩展版本，合并设置及快捷键到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json` 软链接到本目录同名文件。通过 VS Code CLI 安装 VSCode Neovim、Catppuccin、Remote-SSH、Python、Pylance 和 Ruff，使用市场默认版本及正常更新机制，再卸载存在冲突的 VSCodeVim。Lua 插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立；首次从 `plugins.json` 中的上游地址克隆，不固定提交。已有插件需要更新时，在各自目录运行 `git pull --ff-only`。
 
 链接建立后，编辑本目录的设置或快捷键即可由 VS Code 自动读取，无需再次运行安装器；在 VS Code 设置界面中的修改也会写入仓库。Lua/JS 修改仍需重载窗口。新机器或恢复断开的链接时再运行安装器；绝对路径会按当前机器更新。已有 JSONC 注释时安装器拒绝写入，需要手工合并。首次链接保留用户独有设置，冲突项以仓库为准；快捷键按相同按键/条件合并。
 
@@ -16,13 +16,19 @@
 
 `~/Library/Application Support/Code/User/dotfiles-backup-20261030-152939-437641/`
 
+## Python 环境
+
+Python、Pylance 和 Ruff 直接由上面的安装器安装，不固定版本。Ruff 是 Python 默认格式化器，普通模式空格 `lf` 格式化文件，可视模式格式化选区；使用[官方扩展配置](https://docs.astral.sh/ruff/editors/setup/)。Remote SSH 使用远端扩展和远端 Python 环境。在命令面板运行 **Python: Select Interpreter**，选择项目实际使用的解释器；依赖缺失时先检查解释器是否选对。
+
+Nano-vLLM 的一次性环境配置记录：`ipp1-2271:/home/xueshih/data/nano-vllm/.venv` 链接到已有的 `/home/xueshih/data/codex-nano-vllm-setup/.venv`，项目 `.vscode/settings.json` 的 `python.defaultInterpreterPath` 指向 `${workspaceFolder}/.venv/bin/python`。VS Code 当前选择的也是这个解释器。该链接供现有运行快捷键复用，不由安装器维护，也不需要修改 Nano-vLLM 源码。已有解释器选择以 **Python: Select Interpreter** 为准。
+
 ## Remote 使用方式
 
 当前验收目标为 `ssh xueshih@ipp1-2161`，项目 `/home/xueshih/data/nv`，Linux/GCC 13.3。Remote-SSH 已安装，安装器也包含它。通过 Remote-SSH 打开该目录，选择任意当前 C++ 文件，在普通模式按空格 `lr`：先保存，再在远端执行 `g++ -std=c++20 -g <当前文件> -o <同名.out> -lpthread`，编译成功后在源码目录运行。编译和程序输出显示在集成终端，Ctrl-t 收起后保留输出/任务。计算在远端完成，本机负责编辑与操作。
 
-Remote-SSH 的默认扩展列表包含官方 clangd 扩展。Linux x86_64 主机可在本机运行 `python3 vscode/setup-remote.py user@host`，安装固定版本的 clangd 23.1.0（官方发布包并校验 SHA-256），合并 `remote-settings.json` 到远端 Machine 设置，已有设置先备份。该脚本不改系统软件；远端用户目录需要 Python 3。它保留已有 clangd 配置，只在缺失时复制仓库的 `config/clangd/config.yaml`。当前 ipp1-2161 已完成安装和实际语言服务验证；更换主机后执行脚本并重载对应 Remote 窗口即可。
+Remote-SSH 的默认扩展列表包含 clangd、Python、Pylance 和 Ruff。连接远端后，由 VS Code 安装这些扩展，不再维护下载语言服务器或合并远端设置的脚本。
 
-脚本还会根据远端 `g++ -print-libgcc-file-name` 为 `clangd.fallbackFlags` 设置 `--gcc-install-dir`，用于没有 `compile_commands.json` 的单文件。ipp1-2161 同时存在 GCC 13/14 的目录，但只有 GCC 13 的 C++ 头文件；clangd 自动选到 14 会报 `'iostream' file not found`，并连带报大量 `std` 未定义。此设置让单文件诊断与实际 g++ 工具链一致；已有显式工具链参数会保留，项目编译数据库仍优先使用。
+C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时按扩展提示安装，或运行 **clangd: Download language server**，更新使用 **clangd: Check for language server update**。参见[官方安装说明](https://github.com/clangd/vscode-clangd#setup)。项目编译参数通过构建系统生成的 `compile_commands.json` 提供；单文件所需参数可使用 `.clangd` 配置，不由安装器猜测 GCC 目录。
 
 单文件运行器保持原 Neovim 编译参数；需要多个源文件、Vulkan 等额外库或项目构建步骤的文件仍需空格 `lR` 选择项目 Task，不把整个项目当成每个文件都能单独链接。
 
@@ -108,7 +114,7 @@ Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 
 
 视觉/编辑差异：已安装并启用 Catppuccin Frappé，与 Neovim 使用同一配色分支；语法高亮仍由 VS Code 语言支持决定，不保证逐 token 相同。编辑器与集成终端使用 FiraCode Nerd Font，当前编辑器字号 22，集成终端字号 18；如果曾用快捷键临时缩放终端，实际观感可能仍有差异。`formatoptions` 对 VS Code 插入模式的自动续写注释不生效。原 `undofile` 的跨进程撤销不能当作 VS Code hot-exit/本地历史的同义功能，仍需单独选择方案。
 
-已为 ipp1-2161 的 C/C++ 安装并验证 clangd 扩展与服务；本机 macOS 及其他语言仍需对应扩展，例如 Python 的语言服务和格式化器。没有 provider 时 VS Code 会提示或不返回结果。tig、IPython、pytest、Yazi、编译器也需在终端环境中可用。Neovim 内部不重复启动 LSP。
+已为 ipp1-2161 的 C/C++ 安装并验证 clangd 扩展与服务；Python/Pylance/Ruff 的安装和远端环境配置见本文的 Python 环境一节。其他语言也需对应扩展。没有 provider 时 VS Code 会提示或不返回结果。tig、IPython、pytest、Yazi、编译器也需在终端环境中可用。Neovim 内部不重复启动 LSP。
 
 用户已确认 `S` 跨分屏可正常使用，保留原映射。已在真实 Remote 窗口验证 C++ 语言服务、头/源文件切换，以及分屏关闭、全局 buffer 删除和布局保留。Leap 标签颜色、跨应用剪贴板、未保存文档提示和失焦保存等细节仍可能与终端 Vim 有观感差异；这些细节未逐项进行 GUI 人工验收，后续按实际使用反馈调整，不宣称完全等价。
 

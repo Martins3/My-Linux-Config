@@ -1,10 +1,4 @@
 {
-  "leap.nvim": {
-    "url": "https://codeberg.org/andyg/leap.nvim",
-    "commit": "277e04fad21e3af05a55cc414757b09a704f2a92"
-  },
-  "nvim-surround": {
-    "url": "https://github.com/kylechui/nvim-surround",
-    "commit": "8b47db616ef658b8fc27e61db2896aa2f40134de"
-  }
+  "leap.nvim": "https://codeberg.org/andyg/leap.nvim",
+  "nvim-surround": "https://github.com/kylechui/nvim-surround"
 }

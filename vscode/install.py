@@ -97,16 +97,11 @@ def main():
         "vscode-neovim.neovimInitVimPaths.darwin": str(ROOT / "init.lua"),
     })
     data = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "nvim"
-    for name, spec in json.loads((ROOT / "plugins.json").read_text()).items():
+    for name, url in json.loads((ROOT / "plugins.json").read_text()).items():
         target = data / "vscode-plugins" / name
         if not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
-            cached = data / "lazy" / name
-            source = str(cached) if cached.is_dir() else spec["url"]
-            run("git", "clone", "--no-hardlinks", source, str(target))
-            run("git", "-C", str(target), "checkout", "--detach", spec["commit"])
-        if run("git", "-C", str(target), "rev-parse", "HEAD").strip() != spec["commit"]:
-            raise SystemExit(f"Plugin revision differs: {target}; resolve before installing")
+            run("git", "clone", url, str(target))
     backup = USER / ("dotfiles-backup-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
     backup.mkdir()
     for path in (settings_path, keys_path, snippets_path):
@@ -117,9 +112,15 @@ def main():
     extensions = run(CODE, "--list-extensions", "--show-versions")
     (backup / "extensions.txt").write_text(extensions)
     # Install first, so a failed download leaves the current Vim extension intact.
-    print(run(CODE, "--install-extension", "asvetliakov.vscode-neovim"))
-    print(run(CODE, "--install-extension", "Catppuccin.catppuccin-vsc"))
-    print(run(CODE, "--install-extension", "ms-vscode-remote.remote-ssh"))
+    for extension in (
+        "asvetliakov.vscode-neovim",
+        "Catppuccin.catppuccin-vsc",
+        "ms-vscode-remote.remote-ssh",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+    ):
+        print(run(CODE, "--install-extension", extension))
     generated = ROOT / "generated/snippets.code-snippets"
     generated.parent.mkdir(parents=True, exist_ok=True)
     if not generated.exists():

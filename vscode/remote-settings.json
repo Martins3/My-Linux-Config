@@ -1,3 +1,0 @@
-{
-  "clangd.path": "${env:HOME}/.local/share/clangd/clangd_23.1.0/bin/clangd"
-}

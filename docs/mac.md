@@ -280,3 +280,18 @@ https://yanyunfeng.com/article/8
 ## 2026-10-29 为什么我感觉现在可以讲 cmd 的所有的功能全部都移动到 ctrl 中去
 
 但是其实没必要，我一共就使用几个键而已
+
+## 使用指纹来代替密码
+ 已通过 Homebrew 安装 pam-reattach 1.3，模块文件已确认存在。
+
+  还差配置一步，需要管理员密码，我这里无法代输。请在终端执行：
+
+  printf '%s\n' \
+    'auth optional /opt/homebrew/lib/pam/pam_reattach.so' \
+    'auth sufficient pam_tid.so' |
+    sudo tee /etc/pam.d/sudo_local
+
+  这一步仍需输入密码。随后在 tmux 内分别执行，测试指纹验证：
+
+  sudo -k
+  sudo -v

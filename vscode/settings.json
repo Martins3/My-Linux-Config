@@ -1,11 +1,20 @@
 {
   "remote.SSH.defaultExtensions": [
-    "llvm-vs-code-extensions.vscode-clangd"
+    "llvm-vs-code-extensions.vscode-clangd",
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "charliermarsh.ruff"
   ],
+  "remote.SSH.useExecServer": false,
   "remote.SSH.remotePlatform": {
-    "xueshih@ipp1-2161": "linux"
+    "xueshih@ipp1-2161": "linux",
+    "mooncake": "linux",
+    "mooncake-port": "linux"
   },
   "editor.lineNumbers": "on",
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff"
+  },
   "editor.wordWrap": "off",
   "editor.renderLineHighlight": "line",
   "workbench.editor.enablePreview": false,
@@ -20,7 +29,7 @@
   "editor.tabCompletion": "onlySnippets",
   "editor.acceptSuggestionOnEnter": "on",
   "window.zoomLevel": 1.8,
-  "editor.fontSize": 18,
+  "editor.fontSize": 13,
   "editor.fontFamily": "'FiraCode Nerd Font', monospace",
   "terminal.integrated.fontSize": 18,
   "terminal.integrated.fontFamily": "FiraCode Nerd Font",
@@ -32,5 +41,7 @@
   },
   "terminal.integrated.commandsToSkipShell": [
     "workbench.action.terminal.toggleTerminal"
-  ]
+  ],
+  "remote.SSH.useLocalServer": true,
+  "remote.SSH.enableDynamicForwarding": false
 }
