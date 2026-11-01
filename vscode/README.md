@@ -68,7 +68,7 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 | `ca` 后按 `hjkl` | 连续调整当前分屏，Esc/q/Enter 退出 | 使用 VS Code 原生调整步长；其他键退出后继续按原映射执行 |
 | `q`、空格 `bd` | 关闭当前分屏、删除当前文件 buffer 的全部视图 | `q` 将该组标签保留到另一组，也可关闭空分屏；树内 `q` 收起文件树。`bd` 关闭所有组中同一 URI 的文本标签，保留空分屏及未保存内容确认；退出使用空格 `q` |
 | 空格 `fs / fo / ft` | 保存、文件树定位、打开或聚焦文件树 | 文件树内空格 `ft` 关闭侧边栏；编辑器内 `ft` 打开或聚焦文件树 |
-| `gd / gD / gi / gr / K` | 定义、声明、实现、引用、悬浮文档 | 使用 VS Code 语言服务；`gr` 排除定义和声明位置，只展示引用 |
+| `gd / gD / gi / gr / K` | 定义、声明、实现、引用、悬浮文档 | 使用 VS Code 语言服务；`gr` 排除定义和声明位置，只展示引用；`Esc` 退出，结果列表或预览普通模式下也可按 `q` |
 | 空格 `la / ln / ls` | 代码操作、重命名、参数提示 | 使用 VS Code 语言服务 |
 | 空格 `lf / lc` | 格式化、注释；支持选区 | 普通模式格式化文件，可视模式格式化选区 |
 | `gn / gN`、空格 `lj / lk` | 当前文件诊断前后 | 对齐 Neovim `goto_next/goto_prev` 的当前 buffer 语义 |
@@ -78,6 +78,8 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 | 空格 `tw / th` | 切换折行、清除 Vim 搜索高亮 | `th` 不清除 VS Code 查找框的匹配 |
 
 默认绝对行号、不折行、当前行高亮、取消预览标签，右侧文件树逐层显示目录，并与 nvim-tree 一样隐藏 Git 忽略文件。补全列表打开时 Tab/Shift-Tab 切换候选，Enter 确认；没有候选时保留片段跳转和缩进。离开编辑器或窗口失焦时自动保存；无文件名的新文档仍需手动选择保存位置。
+
+界面隐藏右侧 Activity Bar、编辑器操作图标、顶部命令中心和布局按钮；文件树仍可通过 `,f`、空格 `ft` 等快捷键使用。macOS 普通窗口的系统标题栏无法通过 VS Code 原生设置完全移除；需要全部隐藏时使用 **View → Appearance → Full Screen**（Ctrl-Cmd-F）。
 
 Outline 单独放在左侧 Secondary Side Bar，文件树留在右侧 Primary Side Bar。`cn` 聚焦 Outline，树中 Tab 返回编辑区，`q` 收起左栏。视图位置由 VS Code 的用户布局状态保存，不在 settings.json 中；新机器需对 Outline 执行一次 Move View → New Secondary Side Bar。
 

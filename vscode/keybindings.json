@@ -287,5 +287,15 @@
     "key": "tab",
     "command": "workbench.action.focusActiveEditorGroup",
     "when": "searchViewletFocus && !inputFocus"
+  },
+  {
+    "key": "escape",
+    "command": "closeReferenceSearch",
+    "when": "referenceSearchVisible || inReferenceSearchEditor"
+  },
+  {
+    "key": "q",
+    "command": "closeReferenceSearch",
+    "when": "(referenceSearchVisible || inReferenceSearchEditor) && (!inputFocus || (editorTextFocus && neovim.mode == normal))"
   }
 ]
