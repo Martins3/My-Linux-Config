@@ -119,29 +119,50 @@ Ghostty 配置显式绑定 `Ctrl+Shift+C / Ctrl+Shift+V` 为复制、粘贴，
 修改后，在 Hammerspoon 菜单选择 Reload Config，并从 Ghostty 菜单重新加载配置。
 Hammerspoon 需要辅助功能权限，并应启用登录时启动。
 
-#### Edge 中使用 Ctrl 点击链接
+#### Edge 与 Firefox 的统一快捷键
 
-Hammerspoon 在 Microsoft Edge 前台时，将 `Ctrl+鼠标左键` 转为 `Command+鼠标左键`，
+两个浏览器共用以下快捷键适配：
+
+| 快捷键 | 操作 |
+| --- | --- |
+| `Ctrl+C / V / X / F` | 复制、粘贴、剪切、查找 |
+| `Ctrl+T` | 新建标签页 |
+| `Ctrl+W` | 关闭标签页 |
+| `Ctrl+R` | 刷新页面 |
+| `Ctrl+Shift+T` | 重新打开关闭的标签页 |
+| `Ctrl+S` | 保存网页 |
+| `Ctrl+H` | 显示历史记录 |
+| `Ctrl+鼠标左键` | 在新标签页打开链接 |
+| `Ctrl+滚轮向上 / 向下` | 放大 / 缩小网页 |
+
+Firefox 的标签页快捷键及两个浏览器的 `Ctrl+S` 由 Hammerspoon 转为对应的 Command 快捷键。
+`Ctrl+H` 在 Edge 中转为 `Command+Y`，在 Firefox 中转为 `Command+Shift+H`，打开历史记录。
+Edge 的 `Ctrl+T / W / R / Shift+T` 仍由前述原生 App Shortcuts 提供。
+这里统一的是表中的快捷键；浏览器各自的其他快捷键保留原样。
+`Ctrl+L` 在两个浏览器中仍用于全局窗口切换。
+
+#### Edge 与 Firefox 中使用 Ctrl 点击链接
+
+Hammerspoon 在 Microsoft Edge 或 Firefox 前台时，将 `Ctrl+鼠标左键` 转为 `Command+鼠标左键`，
 用于在新标签页打开链接；`Ctrl+Shift+鼠标左键` 对应 `Command+Shift+鼠标左键`。
-映射覆盖鼠标按下、拖动和释放，仅作用于 Edge 的左键操作。
-Edge 中原来的 `Ctrl+左键` 上下文菜单操作因此被替代，需要菜单时使用鼠标右键。
-其他应用和 Edge 的键盘快捷键不受此映射影响。
+映射覆盖鼠标按下、拖动和释放，仅作用于这两个浏览器的左键操作。
+浏览器中原来的 `Ctrl+左键` 上下文菜单操作因此被替代，需要菜单时使用鼠标右键。
 
 配置源文件为 `config/hammerspoon/init.lua`，`~/.hammerspoon` 由
 `scripts/macos-workspaces.sh` 链接到该目录。修改后在 Hammerspoon 菜单选择 Reload Config。
-验证时，在 Edge 打开任意带链接的页面，按住 Ctrl 左键点击链接，确认新标签页打开；
+验证时，分别在 Edge 和 Firefox 打开任意带链接的页面，按住 Ctrl 左键点击链接，确认新标签页打开；
 再检查普通左键和右键菜单正常。
 
-#### Edge 中使用 Ctrl 滚轮缩放网页
+#### Edge 与 Firefox 中使用 Ctrl 滚轮缩放网页
 
-Hammerspoon 在 Microsoft Edge 前台时，将 `Ctrl+滚轮向上` 转为放大网页，
-`Ctrl+滚轮向下` 转为缩小网页，调用 Edge 的 `Command+= / Command+-` 快捷键。
+Hammerspoon 在 Microsoft Edge 或 Firefox 前台时，将 `Ctrl+滚轮向上` 转为放大网页，
+`Ctrl+滚轮向下` 转为缩小网页，调用浏览器的 `Command+= / Command+-` 快捷键。
 普通滚动和其他应用不受影响；连续滚动设备限制缩放频率，并忽略惯性滚动。
 按 `Command+0` 可恢复 100% 缩放。
 
 配置同样位于 `config/hammerspoon/init.lua`，修改后在 Hammerspoon 菜单选择 Reload Config。
 更改系统“自然滚动”设置后也需重新加载，以更新滚轮方向。
-验证时按住 Ctrl 上下滚动，确认 Edge 菜单中的页面缩放比例变化，松开 Ctrl 后恢复普通滚动。
+验证时按住 Ctrl 上下滚动，确认浏览器菜单中的页面缩放比例变化，松开 Ctrl 后恢复普通滚动。
 如果启用了 macOS「辅助功能 → 缩放 → 使用滚动手势配合修饰键来缩放」，
 请将其修饰键设为其他键或关闭该选项，避免 Ctrl 滚轮同时触发屏幕缩放。
 

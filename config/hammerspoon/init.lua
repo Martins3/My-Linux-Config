@@ -104,23 +104,68 @@ local closeShortcutApps = {
     ["com.tencent.xinWeChat"] = true,
 }
 
+local browserApps = {
+    ["com.microsoft.edgemac"] = true,
+    ["org.mozilla.firefox"] = true,
+}
+
+-- Share browser shortcuts while retaining Edge's native App Shortcuts.
+-- Translating those Edge shortcuts would bypass their configured Control binding.
+local browserKeys = {
+    [hs.keycodes.map.t] = true,
+    [hs.keycodes.map.w] = true,
+    [hs.keycodes.map.r] = true,
+    [hs.keycodes.map.s] = true,
+    [hs.keycodes.map.h] = true,
+}
+local edgeNativeKeys = {
+    [hs.keycodes.map.t] = true,
+    [hs.keycodes.map.w] = true,
+    [hs.keycodes.map.r] = true,
+}
+
 -- Keep the tap alive and remap both down/up events, including key repeats.
 linuxClipboardKeys = hs.eventtap.new({
     hs.eventtap.event.types.keyDown,
     hs.eventtap.event.types.keyUp,
 }, function(event)
     local flags = event:getFlags()
-    if not flags.ctrl or flags.cmd or flags.alt or flags.shift then
+    if not flags.ctrl or flags.cmd or flags.alt then
         return false
     end
     local key = event:getKeyCode()
+    local app = hs.application.frontmostApplication()
+    if not app or terminalApps[app:bundleID()] then
+        return false
+    end
+    local bundleID = app:bundleID()
+    if browserApps[bundleID] and browserKeys[key] then
+        -- Ctrl+Shift+T reopens a tab; leave other Shift combinations alone.
+        if flags.shift and key ~= hs.keycodes.map.t then
+            return false
+        end
+        if bundleID == "com.microsoft.edgemac" and edgeNativeKeys[key] then
+            return false
+        end
+        flags.ctrl = nil
+        flags.cmd = true
+        if key == hs.keycodes.map.h then
+            -- macOS history shortcuts differ; Command+H would hide the app.
+            if bundleID == "org.mozilla.firefox" then
+                flags.shift = true
+            else
+                event:setKeyCode(hs.keycodes.map.y)
+            end
+        end
+        event:setFlags(flags)
+        return false
+    end
+    if flags.shift then
+        return false
+    end
     local isClipboardKey = key == hs.keycodes.map.c or key == hs.keycodes.map.v
         or key == hs.keycodes.map.x or key == hs.keycodes.map.f
     if not isClipboardKey and key ~= hs.keycodes.map.w then
-        return false
-    end
-    local app = hs.application.frontmostApplication()
-    if not app or terminalApps[app:bundleID()] then
         return false
     end
     if not isClipboardKey and not closeShortcutApps[app:bundleID()] then
@@ -133,11 +178,11 @@ linuxClipboardKeys = hs.eventtap.new({
 end):start()
 
 
--- Windows-style Ctrl+wheel page zoom in Edge.
+-- Windows-style Ctrl+wheel page zoom in Edge and Firefox.
 -- Undo macOS natural scrolling so physically rolling up always zooms in.
-local edgeNaturalScroll = hs.settings.get("com.apple.swipescrolldirection") ~= false
-local edgeLastZoomTime = 0
-edgeControlScroll = hs.eventtap.new({
+local browserNaturalScroll = hs.settings.get("com.apple.swipescrolldirection") ~= false
+local browserLastZoomTime = 0
+browserControlScroll = hs.eventtap.new({
     hs.eventtap.event.types.scrollWheel,
 }, function(event)
     local flags = event:getFlags()
@@ -145,7 +190,7 @@ edgeControlScroll = hs.eventtap.new({
         return false
     end
     local app = hs.application.frontmostApplication()
-    if not app or app:bundleID() ~= "com.microsoft.edgemac" then
+    if not app or not browserApps[app:bundleID()] then
         return false
     end
 
@@ -158,26 +203,26 @@ edgeControlScroll = hs.eventtap.new({
     if delta == 0 then
         return false
     end
-    if edgeNaturalScroll then
+    if browserNaturalScroll then
         delta = -delta
     end
 
     -- Smooth wheels/trackpads emit many events for a single movement.
     local now = hs.timer.absoluteTime() / 1e9
     if event:getProperty(properties.scrollWheelEventIsContinuous) ~= 0
-        and now - edgeLastZoomTime < 0.12 then
+        and now - browserLastZoomTime < 0.12 then
         return true
     end
-    edgeLastZoomTime = now
+    browserLastZoomTime = now
     hs.eventtap.keyStroke({ "cmd" }, delta > 0 and "=" or "-", 0, app)
     return true
 end):start()
 
 
--- Linux-style Ctrl+click in Edge: send Command+click to open links in tabs.
+-- Linux-style Ctrl+click in Edge and Firefox: open links in tabs.
 -- Track the whole gesture so releasing Control before mouse-up is safe.
-local edgeClickActive = false
-edgeControlClick = hs.eventtap.new({
+local browserClickActive = false
+browserControlClick = hs.eventtap.new({
     hs.eventtap.event.types.leftMouseDown,
     hs.eventtap.event.types.leftMouseDragged,
     hs.eventtap.event.types.leftMouseUp,
@@ -186,20 +231,20 @@ edgeControlClick = hs.eventtap.new({
     local flags = event:getFlags()
     if eventType == hs.eventtap.event.types.leftMouseDown then
         local app = hs.application.frontmostApplication()
-        edgeClickActive = app ~= nil
-            and app:bundleID() == "com.microsoft.edgemac"
+        browserClickActive = app ~= nil
+            and browserApps[app:bundleID()] == true
             and flags.ctrl == true
             and not flags.cmd
             and not flags.alt
     end
-    if not edgeClickActive then
+    if not browserClickActive then
         return false
     end
     flags.ctrl = nil
     flags.cmd = true
     event:setFlags(flags)
     if eventType == hs.eventtap.event.types.leftMouseUp then
-        edgeClickActive = false
+        browserClickActive = false
     end
     return false
 end):start()
