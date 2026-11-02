@@ -113,6 +113,11 @@ action("cm", "runCommands", "n", { commands = {
 local files_script = table.concat(vim.fn.readfile(root .. "/vscode/files.js"), "\n")
 local header_script = table.concat(vim.fn.readfile(root .. "/vscode/header-source.js"), "\n")
 local references_script = table.concat(vim.fn.readfile(root .. "/vscode/references.js"), "\n")
+local function_start_script = table.concat(vim.fn.readfile(root .. "/vscode/function-start.js"), "\n")
+-- Migrate the function-start motion from nvim/lua/usr/nvim-treesitter.lua.
+map("n", "gj", function()
+  code.eval_async(function_start_script)
+end, { desc = "Go to start of enclosing/previous function" })
 map("n", "gr", function()
   code.eval_async(references_script)
 end, { desc = "Go to references (exclude definitions)" })

@@ -69,6 +69,7 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 | `q`、空格 `bd` | 关闭当前分屏、删除当前文件 buffer 的全部视图 | `q` 将该组标签保留到另一组，也可关闭空分屏；树内 `q` 收起文件树。`bd` 关闭所有组中同一 URI 的文本标签，保留空分屏及未保存内容确认；退出使用空格 `q` |
 | 空格 `fs / fo / ft` | 保存、文件树定位、打开或聚焦文件树 | 文件树内空格 `ft` 关闭侧边栏；编辑器内 `ft` 打开或聚焦文件树 |
 | `gd / gD / gi / gr / K` | 定义、声明、实现、引用、悬浮文档 | 使用 VS Code 语言服务；`gr` 排除定义和声明位置，只展示引用；`Esc` 退出，结果列表或预览普通模式下也可按 `q` |
+| `gl` | 跳到当前函数头；已在函数头时跳到外层或前一个函数 | 使用 Outline 的语言服务符号，支持方法、构造函数和嵌套函数；跳到函数名所在行的首个非空白字符，保留 `gr` 查引用 |
 | 空格 `la / ln / ls` | 代码操作、重命名、参数提示 | 使用 VS Code 语言服务 |
 | 空格 `lf / lc` | 格式化、注释；支持选区 | 普通模式格式化文件，可视模式格式化选区 |
 | `gn / gN`、空格 `lj / lk` | 当前文件诊断前后 | 对齐 Neovim `goto_next/goto_prev` 的当前 buffer 语义 |
@@ -114,7 +115,7 @@ Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 
 
 仍未迁移的空格命令：`at`（翻译）、`tb`（textwidth 硬折行）、`tg`（休息提醒）、`tm`（表格模式）、`tr`（rsync）、`ts`（拼写检查）、`tt`（透明背景）。原配置中 `e` 只出现在 lazy 加载键列表，没有实际映射，不计作可迁移功能。
 
-此外仍未迁移：`,F` Git 文件专用搜索、`,h/i/j/m` 等 Telescope 列表，which-key 提示、书签、undo tree、Shell snippets、Typst 的 `,x` 预览、输入法切换、`gj` 的 Tree-sitter 函数边界跳转。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
+此外仍未迁移：`,F` Git 文件专用搜索、`,h/i/j/m` 等 Telescope 列表，which-key 提示、书签、undo tree、Shell snippets、Typst 的 `,x` 预览、输入法切换。函数头跳转已用 `gl` 和语言服务实现。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
 
 视觉/编辑差异：已安装并启用 Catppuccin Frappé，与 Neovim 使用同一配色分支；语法高亮仍由 VS Code 语言支持决定，不保证逐 token 相同。编辑器与集成终端使用 FiraCode Nerd Font，当前编辑器字号 22，集成终端字号 18；如果曾用快捷键临时缩放终端，实际观感可能仍有差异。`formatoptions` 对 VS Code 插入模式的自动续写注释不生效。原 `undofile` 的跨进程撤销不能当作 VS Code hot-exit/本地历史的同义功能，仍需单独选择方案。
 
@@ -127,6 +128,10 @@ Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 
 仓库根目录运行 `nvim --headless -u NONE -l vscode/tests/check.lua`。它实际执行文本编辑、surround、预定义宏、Leap 的普通/可视/操作符跳转，并用桥接替身核对 VS Code 命令和选区映射，确认没有加载终端插件或 LSP。
 
 `node vscode/tests/check-files.mjs` 验证跨组文件选择、去重、特殊标签过滤、目标编辑组和越界编号。当前编号基于所有组的标签顺序；移动或关闭标签会改变编号。
+
+原 Vim 的对应行为在 `nvim/lua/usr/nvim-treesitter.lua`：`gj` 调用 Tree-sitter 的 `goto_previous_start("@function.outer")`；VS Code 按当前约定使用 `gl`，由语言服务提供函数边界。`gr` 仍查询引用。
+
+`node vscode/tests/check-function-start.mjs` 验证 `gl` 的内外层函数选择、函数头重复跳转、构造函数、装饰器、远端符号及延迟响应时的光标保护。
 
 `node vscode/tests/check-language.mjs` 验证头/源切换的语言服务选择与分屏方向；缺少服务时不创建空分屏。
 
