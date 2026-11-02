@@ -133,6 +133,47 @@ linuxClipboardKeys = hs.eventtap.new({
 end):start()
 
 
+-- Windows-style Ctrl+wheel page zoom in Edge.
+-- Undo macOS natural scrolling so physically rolling up always zooms in.
+local edgeNaturalScroll = hs.settings.get("com.apple.swipescrolldirection") ~= false
+local edgeLastZoomTime = 0
+edgeControlScroll = hs.eventtap.new({
+    hs.eventtap.event.types.scrollWheel,
+}, function(event)
+    local flags = event:getFlags()
+    if not flags.ctrl or flags.cmd or flags.alt or flags.shift then
+        return false
+    end
+    local app = hs.application.frontmostApplication()
+    if not app or app:bundleID() ~= "com.microsoft.edgemac" then
+        return false
+    end
+
+    local properties = hs.eventtap.event.properties
+    -- Consume inertial scrolling without producing extra zoom steps.
+    if event:getProperty(properties.scrollWheelEventMomentumPhase) ~= 0 then
+        return true
+    end
+    local delta = event:getProperty(properties.scrollWheelEventFixedPtDeltaAxis1)
+    if delta == 0 then
+        return false
+    end
+    if edgeNaturalScroll then
+        delta = -delta
+    end
+
+    -- Smooth wheels/trackpads emit many events for a single movement.
+    local now = hs.timer.absoluteTime() / 1e9
+    if event:getProperty(properties.scrollWheelEventIsContinuous) ~= 0
+        and now - edgeLastZoomTime < 0.12 then
+        return true
+    end
+    edgeLastZoomTime = now
+    hs.eventtap.keyStroke({ "cmd" }, delta > 0 and "=" or "-", 0, app)
+    return true
+end):start()
+
+
 -- Linux-style Ctrl+click in Edge: send Command+click to open links in tabs.
 -- Track the whole gesture so releasing Control before mouse-up is safe.
 local edgeClickActive = false

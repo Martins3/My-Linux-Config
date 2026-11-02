@@ -132,6 +132,19 @@ Edge 中原来的 `Ctrl+左键` 上下文菜单操作因此被替代，需要菜
 验证时，在 Edge 打开任意带链接的页面，按住 Ctrl 左键点击链接，确认新标签页打开；
 再检查普通左键和右键菜单正常。
 
+#### Edge 中使用 Ctrl 滚轮缩放网页
+
+Hammerspoon 在 Microsoft Edge 前台时，将 `Ctrl+滚轮向上` 转为放大网页，
+`Ctrl+滚轮向下` 转为缩小网页，调用 Edge 的 `Command+= / Command+-` 快捷键。
+普通滚动和其他应用不受影响；连续滚动设备限制缩放频率，并忽略惯性滚动。
+按 `Command+0` 可恢复 100% 缩放。
+
+配置同样位于 `config/hammerspoon/init.lua`，修改后在 Hammerspoon 菜单选择 Reload Config。
+更改系统“自然滚动”设置后也需重新加载，以更新滚轮方向。
+验证时按住 Ctrl 上下滚动，确认 Edge 菜单中的页面缩放比例变化，松开 Ctrl 后恢复普通滚动。
+如果启用了 macOS「辅助功能 → 缩放 → 使用滚动手势配合修饰键来缩放」，
+请将其修饰键设为其他键或关闭该选项，避免 Ctrl 滚轮同时触发屏幕缩放。
+
 #### 加快按键重复
 
 `~/.dotfiles/scripts/macos-keymap.sh` 还把按键重复间隔设为约 33 毫秒，
