@@ -101,7 +101,7 @@ Fn（地球键）通过同一脚本映射为左 Control，方便用左手掌按�
 
 Hammerspoon 将普通应用中的 `Ctrl+C / Ctrl+V / Ctrl+X / Ctrl+F`
 转为对应的 `Command+C / Command+V / Command+X / Command+F`，用于复制、粘贴、剪切、查找。
-另外，仅在微信中将 `Ctrl+W` 转为 `Command+W`，关闭当前窗口。
+另外，在微信和 Microsoft Outlook 中将 `Ctrl+W` 转为 `Command+W`，关闭当前窗口。
 Edge 的 `Ctrl+W` 由 `scripts/macos-edge-shortcuts.sh` 配置的原生 App Shortcuts
 直接关闭当前标签页（最后一个标签页关闭时通常关闭窗口）。可运行该脚本的 `check`
 查看配置，或运行 `apply` 后完全退出并重新打开 Edge 以应用配置。
@@ -110,6 +110,10 @@ Hammerspoon 不转换 Edge 的 `Ctrl+W`：原生“Close Tab”已绑定 `Ctrl+W
 不交换整个 Control 与 Command，也不影响 `Ctrl+L` 或桌面切换。
 Ghostty、Terminal、iTerm2、kitty、Alacritty、WezTerm 排除在这个映射之外，
 保留终端的 Control 按键语义。
+
+VS Code 的 `Ctrl+C` 也由 Hammerspoon 原样传递，交给 VS Code 的原生上下文快捷键处理：
+集成终端中用于中断程序，终端以外通过 `vscode/keybindings.json` 绑定为复制。
+`Command+C` 仍可复制终端选中的内容。
 
 Ghostty 配置显式绑定 `Ctrl+Shift+C / Ctrl+Shift+V` 为复制、粘贴，
 `Ctrl+C` 仍用于中断当前前台命令，`Ctrl+V` 保留终端原有语义。
@@ -126,6 +130,7 @@ Hammerspoon 需要辅助功能权限，并应启用登录时启动。
 | 快捷键 | 操作 |
 | --- | --- |
 | `Ctrl+C / V / X / F` | 复制、粘贴、剪切、查找 |
+| `Ctrl+Shift+C / V` | 复制、粘贴（转为 `Command+C / V`） |
 | `Ctrl+T` | 新建标签页 |
 | `Ctrl+W` | 关闭标签页 |
 | `Ctrl+R` | 刷新页面 |
@@ -133,7 +138,7 @@ Hammerspoon 需要辅助功能权限，并应启用登录时启动。
 | `Ctrl+S` | 保存网页 |
 | `Ctrl+H` | 显示历史记录 |
 | `Ctrl+鼠标左键` | 在新标签页打开链接 |
-| `Ctrl+滚轮向上 / 向下` | 放大 / 缩小网页 |
+| `Ctrl+滚轮向上 / 向下` | 缩小 / 放大网页 |
 
 Firefox 的标签页快捷键及两个浏览器的 `Ctrl+S` 由 Hammerspoon 转为对应的 Command 快捷键。
 `Ctrl+H` 在 Edge 中转为 `Command+Y`，在 Firefox 中转为 `Command+Shift+H`，打开历史记录。
@@ -155,8 +160,8 @@ Hammerspoon 在 Microsoft Edge 或 Firefox 前台时，将 `Ctrl+鼠标左键` �
 
 #### Edge 与 Firefox 中使用 Ctrl 滚轮缩放网页
 
-Hammerspoon 在 Microsoft Edge 或 Firefox 前台时，将 `Ctrl+滚轮向上` 转为放大网页，
-`Ctrl+滚轮向下` 转为缩小网页，调用浏览器的 `Command+= / Command+-` 快捷键。
+Hammerspoon 在 Microsoft Edge 或 Firefox 前台时，将 `Ctrl+滚轮向上` 转为缩小网页，
+`Ctrl+滚轮向下` 转为放大网页，调用浏览器的 `Command+- / Command+=` 快捷键。
 普通滚动和其他应用不受影响；连续滚动设备限制缩放频率，并忽略惯性滚动。
 按 `Command+0` 可恢复 100% 缩放。
 

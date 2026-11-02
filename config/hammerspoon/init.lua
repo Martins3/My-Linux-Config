@@ -99,9 +99,10 @@ local terminalApps = {
 }
 
 -- Edge already binds Ctrl+W natively via scripts/macos-edge-shortcuts.sh.
--- Only WeChat needs Ctrl+W translated to Command+W.
+-- WeChat and Outlook need Ctrl+W translated to Command+W.
 local closeShortcutApps = {
     ["com.tencent.xinWeChat"] = true,
+    ["com.microsoft.Outlook"] = true,
 }
 
 local browserApps = {
@@ -139,6 +140,19 @@ linuxClipboardKeys = hs.eventtap.new({
         return false
     end
     local bundleID = app:bundleID()
+    if bundleID == "com.microsoft.VSCode" and key == hs.keycodes.map.c then
+        -- VS Code handles Ctrl+C by focus: terminal interrupt, otherwise copy.
+        return false
+    end
+    if browserApps[bundleID] and flags.shift
+        and (key == hs.keycodes.map.c or key == hs.keycodes.map.v) then
+        -- Browser copy/paste aliases must drop Shift (plain Command+C/V).
+        flags.ctrl = nil
+        flags.shift = nil
+        flags.cmd = true
+        event:setFlags(flags)
+        return false
+    end
     if browserApps[bundleID] and browserKeys[key] then
         -- Ctrl+Shift+T reopens a tab; leave other Shift combinations alone.
         if flags.shift and key ~= hs.keycodes.map.t then
@@ -178,8 +192,8 @@ linuxClipboardKeys = hs.eventtap.new({
 end):start()
 
 
--- Windows-style Ctrl+wheel page zoom in Edge and Firefox.
--- Undo macOS natural scrolling so physically rolling up always zooms in.
+-- Ctrl+wheel page zoom in Edge and Firefox, with reversed direction.
+-- Undo macOS natural scrolling so physically rolling up zooms out.
 local browserNaturalScroll = hs.settings.get("com.apple.swipescrolldirection") ~= false
 local browserLastZoomTime = 0
 browserControlScroll = hs.eventtap.new({
@@ -214,7 +228,7 @@ browserControlScroll = hs.eventtap.new({
         return true
     end
     browserLastZoomTime = now
-    hs.eventtap.keyStroke({ "cmd" }, delta > 0 and "=" or "-", 0, app)
+    hs.eventtap.keyStroke({ "cmd" }, delta > 0 and "-" or "=", 0, app)
     return true
 end):start()
 

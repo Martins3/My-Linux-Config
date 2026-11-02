@@ -6,7 +6,7 @@
 
 在 macOS 仓库根目录运行 `python3 vscode/install.py`，然后在 VS Code 命令面板执行 **Developer: Reload Window**。
 
-安装器备份用户配置、本目录配置和扩展版本，合并设置及快捷键到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json` 软链接到本目录同名文件。通过 VS Code CLI 安装 VSCode Neovim、Catppuccin、Remote-SSH、Python、Pylance 和 Ruff，使用市场默认版本及正常更新机制，再卸载存在冲突的 VSCodeVim。Lua 插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立；首次从 `plugins.json` 中的上游地址克隆，不固定提交。已有插件需要更新时，在各自目录运行 `git pull --ff-only`。
+安装器备份用户配置、本目录配置和扩展版本，合并设置及快捷键到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json` 软链接到本目录同名文件。通过 VS Code CLI 安装 VSCode Neovim、Catppuccin、Remote-SSH、Codex、Python、Pylance 和 Ruff，使用市场默认版本及正常更新机制，再卸载存在冲突的 VSCodeVim。Lua 插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立；首次从 `plugins.json` 中的上游地址克隆，不固定提交。已有插件需要更新时，在各自目录运行 `git pull --ff-only`。
 
 链接建立后，编辑本目录的设置或快捷键即可由 VS Code 自动读取，无需再次运行安装器；在 VS Code 设置界面中的修改也会写入仓库。Lua/JS 修改仍需重载窗口。新机器或恢复断开的链接时再运行安装器；绝对路径会按当前机器更新。已有 JSONC 注释时安装器拒绝写入，需要手工合并。首次链接保留用户独有设置，冲突项以仓库为准；快捷键按相同按键/条件合并。
 
@@ -15,6 +15,16 @@
 首轮安装前的备份是：
 
 `~/Library/Application Support/Code/User/dotfiles-backup-20261030-152939-437641/`
+
+## Codex 与本机代理
+
+Mac 本机需要安装主扩展 `openai.chatgpt`；`openai.codex-audio` 只提供麦克风支持，不能代替主扩展。隐藏 Activity Bar 后，可用命令面板的 **Codex: Open Codex Sidebar** 打开。
+
+在编辑器选中代码后，按 **Cmd-Option-A** 执行 `chatgpt.addToThread`，把选区加入 VS Code 的 Codex 插件聊天，然后输入问题；快捷键通过原生 keybindings.json 配置，保存即生效。
+
+本机 `http.proxy` 使用 `http://10.6.12.95:3128`。当前 Codex 扩展会把此设置传为后台进程的 `HTTP_PROXY`、`HTTPS_PROXY`，修改后重载本地窗口。Remote SSH 主机若不需要代理，在该主机的 **Preferences: Open Remote Settings (JSON)** 中设置 `"http.useLocalProxyConfiguration": false`，让远端使用自己的网络配置；`ipp1-2271` 已设置该项，未配置远端代理。其他 SSH 主机需按各自网络情况设置。参见 [Codex 官方安装说明](https://learn.chatgpt.com/docs/ide)。
+
+当前 Codex 界面启动会预加载约 70 MiB 的前端资源。Mac 的 `~/.ssh/config` 已为 `Host ipp1-2271` 设置 `Compression yes`；相同资源的 SSH 传输测试从 26.9 秒缩短到 10.7 秒。压缩需重新建立 SSH 连接后生效，不需要修改 Codex 扩展文件。
 
 ## Python 环境
 
@@ -42,7 +52,19 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 
 实施约束：优先复用 Neovim 的纯编辑逻辑、VS Code 原生命令和 Remote 文件接口；单项功能若需要超过约 300 行额外兼容代码，先保留差异并讨论取舍，不继续堆补丁。
 
+## 同窗口切换项目
+
+每个项目单独打开为一个文件夹，通过 `,c` 调用原生 **File: Open Recent**，选择文件夹列表中的 `vllm` 或 `linux`，按 Enter 在当前窗口切换。`window.openFoldersInNewWindow` 设为 `off`，普通打开项目会复用当前窗口。编辑器内的映射修改后需重载一次窗口。
+
+切换后 `,f` 查找文件、`,g` 全文搜索都使用当前项目的范围。选择单个项目文件夹，不把多个独立项目通过 **Add Folder to Workspace** 合在一起，也不选择包含多个项目的 `.code-workspace`。切换会重新加载工作区及语言服务，VS Code 按工作区保存编辑状态。
+
+Mac 也已启用 `window.nativeTabs`：完整退出 VS Code 再启动后，可通过 **Window → Merge All Windows** 把多个项目窗口合并为原生窗口标签页。每个标签页仍是独立工作区，切换已有项目标签页不需要重新加载。该功能会采用原生标题栏；`,c` 仍用于替换当前标签页的项目。
+
 ## 快捷键对照
+
+集成终端获得焦点时，`Ctrl+N` / `Ctrl+P` 切换到下一个 / 上一个终端，替代终端内原有的历史记录翻阅行为；本地与 Remote SSH 窗口均使用此配置。
+
+`Ctrl+C` 在集成终端中直接传给 shell，用于中断程序；终端以外绑定为复制。Hammerspoon 对 VS Code 的这组按键不做 Command 转换，避免吞掉中断信号。终端中复制选中内容仍可用 `Command+C`。
 
 以下编辑器映射在普通模式生效；带“选区”的条目也支持可视模式。插入模式保留 VS Code 原生补全、片段和快捷键。
 
@@ -61,6 +83,7 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 | `,o / ,s` | 当前文件符号、工作区符号 | 依赖对应语言扩展 |
 | `,k` | 选择配色主题 | 使用 VS Code 主题选择器 |
 | `,a` | 整理系统剪贴板中的 GDB backtrace | 与终端 Neovim 共用 `usr/backtrace.lua`，写回系统剪贴板 |
+| `ma` / `,m`、`mm`、`mM`、`mc` | 查找书签、直接切换书签、添加带备注的书签、打开书签栏 | `mm` 无需输入，再按取消；栏内 `mc` / `q` 收起，Tab 返回编辑区；由 Bookmarks 扩展跨会话保存，支持 Remote SSH |
 | `,x` | Markdown 预览、Python/shell 加执行权限、C++ Insights | 跟随文件类型，本地及 Linux 远端均适配；Typst 分支仍需配置 |
 | `,1…9 / ,0` | 在当前组显示全局第 1–10 个文件 | 跨编辑组按标签顺序收集并去重，排除欢迎页等特殊标签；可用 `,b` 查看编号 |
 | 空格 `1…9/0`、Tab | 指定第 1–10 个编辑组、下一编辑组 | VS Code 编辑组顺序；不存在的编号不操作 |
@@ -68,8 +91,8 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 | `ca` 后按 `hjkl` | 连续调整当前分屏，Esc/q/Enter 退出 | 使用 VS Code 原生调整步长；其他键退出后继续按原映射执行 |
 | `q`、空格 `bd` | 关闭当前分屏、删除当前文件 buffer 的全部视图 | `q` 将该组标签保留到另一组，也可关闭空分屏；树内 `q` 收起文件树。`bd` 关闭所有组中同一 URI 的文本标签，保留空分屏及未保存内容确认；退出使用空格 `q` |
 | 空格 `fs / fo / ft` | 保存、文件树定位、打开或聚焦文件树 | 文件树内空格 `ft` 关闭侧边栏；编辑器内 `ft` 打开或聚焦文件树 |
-| `gd / gD / gi / gr / K` | 定义、声明、实现、引用、悬浮文档 | 使用 VS Code 语言服务；`gr` 排除定义和声明位置，只展示引用；`Esc` 退出，结果列表或预览普通模式下也可按 `q` |
-| `gl` | 跳到当前函数头；已在函数头时跳到外层或前一个函数 | 使用 Outline 的语言服务符号，支持方法、构造函数和嵌套函数；跳到函数名所在行的首个非空白字符，保留 `gr` 查引用 |
+| `gd / gD / gi / gr / K` | 定义、声明、实现、引用、悬浮文档 | 使用 VS Code 语言服务；`gr` 排除定义和声明，只有一个引用时直接跳转；多个引用时在列表按 Enter 或双击结果跳转并关闭预览；`Esc` 或 `q` 取消 |
+| `gj` | 跳到当前函数头；已在函数头时跳到外层或前一个函数 | 使用 Outline 的语言服务符号，支持方法、构造函数和嵌套函数；跳到函数名所在行的首个非空白字符，保留 `gr` 查引用 |
 | 空格 `la / ln / ls` | 代码操作、重命名、参数提示 | 使用 VS Code 语言服务 |
 | 空格 `lf / lc` | 格式化、注释；支持选区 | 普通模式格式化文件，可视模式格式化选区 |
 | `gn / gN`、空格 `lj / lk` | 当前文件诊断前后 | 对齐 Neovim `goto_next/goto_prev` 的当前 buffer 语义 |
@@ -79,6 +102,8 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 | 空格 `tw / th` | 切换折行、清除 Vim 搜索高亮 | `th` 不清除 VS Code 查找框的匹配 |
 
 默认绝对行号、不折行、当前行高亮、取消预览标签，右侧文件树逐层显示目录，并与 nvim-tree 一样隐藏 Git 忽略文件。补全列表打开时 Tab/Shift-Tab 切换候选，Enter 确认；没有候选时保留片段跳转和缩进。离开编辑器或窗口失焦时自动保存；无文件名的新文档仍需手动选择保存位置。
+
+关闭光标所在符号的自动引用高亮和选中文本的同词高亮，隐藏编辑器右侧纵向滚动条及位置标记栏；鼠标滚轮、键盘滚动、主动搜索和 `gr` 查引用仍可使用。
 
 界面隐藏右侧 Activity Bar、编辑器操作图标、顶部命令中心和布局按钮；文件树仍可通过 `,f`、空格 `ft` 等快捷键使用。macOS 普通窗口的系统标题栏无法通过 VS Code 原生设置完全移除；需要全部隐藏时使用 **View → Appearance → Full Screen**（Ctrl-Cmd-F）。
 
@@ -115,7 +140,7 @@ Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 
 
 仍未迁移的空格命令：`at`（翻译）、`tb`（textwidth 硬折行）、`tg`（休息提醒）、`tm`（表格模式）、`tr`（rsync）、`ts`（拼写检查）、`tt`（透明背景）。原配置中 `e` 只出现在 lazy 加载键列表，没有实际映射，不计作可迁移功能。
 
-此外仍未迁移：`,F` Git 文件专用搜索、`,h/i/j/m` 等 Telescope 列表，which-key 提示、书签、undo tree、Shell snippets、Typst 的 `,x` 预览、输入法切换。函数头跳转已用 `gl` 和语言服务实现。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
+此外仍未迁移：`,F` Git 文件专用搜索、`,h/i/j` 等 Telescope 列表，which-key 提示、undo tree、Shell snippets、Typst 的 `,x` 预览、输入法切换。函数头跳转已用 `gj` 和语言服务实现。书签使用 [Bookmarks](https://github.com/alefragnani/vscode-bookmarks) 扩展，本机安装即可用于 Remote SSH；默认保存在 VS Code 工作区状态中，不向项目写入文件，也不自动导入旧 Neovim 书签。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
 
 视觉/编辑差异：已安装并启用 Catppuccin Frappé，与 Neovim 使用同一配色分支；语法高亮仍由 VS Code 语言支持决定，不保证逐 token 相同。编辑器与集成终端使用 FiraCode Nerd Font，当前编辑器字号 22，集成终端字号 18；如果曾用快捷键临时缩放终端，实际观感可能仍有差异。`formatoptions` 对 VS Code 插入模式的自动续写注释不生效。原 `undofile` 的跨进程撤销不能当作 VS Code hot-exit/本地历史的同义功能，仍需单独选择方案。
 

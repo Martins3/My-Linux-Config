@@ -16,4 +16,8 @@ const usages = (references || []).filter(reference => !excluded.some(location =>
   location.uri === reference.uri.toString() &&
   (location.range.isEqual(reference.range) || reference.range.contains(location.range.start))
 ));
-await vscode.commands.executeCommand('editor.action.showReferences', uri, position, usages);
+// Go To uses Peek only for multiple results and closes it when a result is accepted.
+// showReferences forces Peek mode even for one result and keeps it open on Enter.
+await vscode.commands.executeCommand(
+  'editor.action.goToLocations', uri, position, usages, 'peek', '没有找到引用',
+);

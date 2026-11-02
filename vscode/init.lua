@@ -68,11 +68,17 @@ end
 
 for key, command in pairs({
   [",f"] = "workbench.action.quickOpen",
-  [",c"] = "workbench.action.quickOpenRecent",
+  [",c"] = "workbench.action.openRecent",
   [",g"] = "workbench.action.findInFiles",
   [",o"] = "workbench.action.gotoSymbol",
   [",s"] = "workbench.action.showAllSymbols",
   [",k"] = "workbench.action.selectTheme",
+  -- Migrate bookmarks.nvim keys; mm marks immediately, mM adds a note.
+  ["ma"] = "bookmarks.listFromAllFiles",
+  [",m"] = "bookmarks.listFromAllFiles",
+  ["mm"] = "bookmarks.toggle",
+  ["mM"] = "bookmarks.toggleLabeled",
+  ["mc"] = "bookmarksExplorer.focus",
   ["<space>fs"] = "workbench.action.files.save",
   ["<space>fo"] = "revealInExplorer",
   ["<space>ft"] = "workbench.view.explorer",

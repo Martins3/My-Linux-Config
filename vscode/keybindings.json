@@ -1,7 +1,31 @@
 [
   {
+    "key": "cmd+alt+a",
+    "command": "chatgpt.addToThread",
+    "when": "editorTextFocus && editorHasSelection"
+  },
+  {
+    "key": "ctrl+shift+p",
+    "command": "workbench.action.showCommands"
+  },
+  {
     "key": "ctrl+t",
     "command": "workbench.action.terminal.toggleTerminal"
+  },
+  {
+    "key": "ctrl+c",
+    "command": "editor.action.clipboardCopyAction",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "ctrl+n",
+    "command": "workbench.action.terminal.focusNext",
+    "when": "terminalFocus"
+  },
+  {
+    "key": "ctrl+p",
+    "command": "workbench.action.terminal.focusPrevious",
+    "when": "terminalFocus"
   },
   {
     "key": ", f",
@@ -10,7 +34,7 @@
   },
   {
     "key": ", c",
-    "command": "workbench.action.quickOpenRecent",
+    "command": "workbench.action.openRecent",
     "when": "!editorTextFocus && !inputFocus && !terminalFocus"
   },
   {
@@ -242,6 +266,21 @@
     "key": "tab",
     "command": "workbench.action.focusActiveEditorGroup",
     "when": "focusedView == outline && !inputFocus"
+  },
+  {
+    "key": "tab",
+    "command": "workbench.action.focusActiveEditorGroup",
+    "when": "focusedView == bookmarksExplorer && !inputFocus"
+  },
+  {
+    "key": "m c",
+    "command": "workbench.action.closeSidebar",
+    "when": "focusedView == bookmarksExplorer && !inputFocus"
+  },
+  {
+    "key": "q",
+    "command": "workbench.action.closeSidebar",
+    "when": "focusedView == bookmarksExplorer && !inputFocus"
   },
   {
     "key": "q",

@@ -418,6 +418,41 @@ Clipboard (optional) ~
   },
 ```
 
+```txt
+  -- AI 行内补全 (GitHub Copilot) -- 保留备用，已禁用
+  {
+    "zbirenbaum/copilot.lua",
+    enabled = false,
+    cmd = "Copilot",
+    event = "InsertEnter",
+    config = function()
+      -- The disabled plugin is absent from runtimepath, so lua_ls otherwise
+      -- mistakes Avante's internal copilot module for zbirenbaum/copilot.lua.
+      ---@type { setup: fun(opts: table) }
+      local copilot = require("copilot")
+      copilot.setup({
+        panel = { enabled = false },
+        suggestion = {
+          enabled = true,
+          auto_trigger = true,
+          debounce = 75,
+          keymap = {
+            accept = "<A-f>",
+            accept_word = "<A-w>",
+            accept_line = "<A-l>",
+            next = "<A-n>",
+            prev = "<A-p>",
+            dismiss = "<A-e>",
+          },
+        },
+        filetypes = { ["c"] = true },
+        copilot_node_command = "node",
+        server_opts_overrides = {},
+      })
+    end,
+  },
+```
+
 ## 有趣的插件
 https://github.com/j-hui/fidget.nvim
 

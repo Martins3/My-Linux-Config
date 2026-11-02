@@ -116,6 +116,8 @@ def main():
         "asvetliakov.vscode-neovim",
         "Catppuccin.catppuccin-vsc",
         "ms-vscode-remote.remote-ssh",
+        "openai.chatgpt",
+        "alefragnani.Bookmarks",
         "ms-python.python",
         "ms-python.vscode-pylance",
         "charliermarsh.ruff",
