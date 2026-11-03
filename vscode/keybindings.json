@@ -1,16 +1,16 @@
 [
   {
-    "key": ", a",
-    "command": "chatgpt.addToThread",
-    "when": "editorTextFocus && editorHasSelection && neovim.mode != insert"
-  },
-  {
     "key": "ctrl+shift+p",
     "command": "workbench.action.showCommands"
   },
   {
     "key": "ctrl+t",
     "command": "workbench.action.terminal.toggleTerminal"
+  },
+  {
+    "key": "ctrl+shift+n",
+    "command": "workbench.action.terminal.new",
+    "when": "terminalFocus"
   },
   {
     "key": "ctrl+c",

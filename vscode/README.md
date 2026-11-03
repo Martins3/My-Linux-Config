@@ -20,7 +20,7 @@
 
 Mac 本机需要安装主扩展 `openai.chatgpt`；`openai.codex-audio` 只提供麦克风支持，不能代替主扩展。隐藏 Activity Bar 后，可用命令面板的 **Codex: Open Codex Sidebar** 打开。
 
-在编辑器选中代码后，依次按 **`,a`** 执行 `chatgpt.addToThread`，把选区加入 VS Code 的 Codex 插件聊天，然后输入问题；仅保留这一项 Codex 自定义快捷键，保存即生效。插入模式下不触发，普通模式未选中代码时的 `,a` 仍整理 backtrace。
+在编辑器可视模式选中代码后，依次按 **`,a`** 执行 `chatgpt.addToThread`，把选区加入 VS Code 的 Codex 插件聊天，然后输入问题；仅保留这一项 Codex 自定义快捷键。编辑器内逗号前缀由 Neovim 处理，避免 VS Code 的组合键拦截 `,y` 等剪贴板映射；修改后需重载窗口。普通模式的 `,a` 仍整理 backtrace。
 
 本机 `http.proxy` 使用 `http://10.6.12.95:3128`。当前 Codex 扩展会把此设置传为后台进程的 `HTTP_PROXY`、`HTTPS_PROXY`，修改后重载本地窗口。Remote SSH 主机若不需要代理，在该主机的 **Preferences: Open Remote Settings (JSON)** 中设置 `"http.useLocalProxyConfiguration": false`，让远端使用自己的网络配置；`ipp1-2271` 已设置该项，未配置远端代理。其他 SSH 主机需按各自网络情况设置。参见 [Codex 官方安装说明](https://learn.chatgpt.com/docs/ide)。
 
@@ -63,6 +63,8 @@ Mac 也已启用 `window.nativeTabs`：完整退出 VS Code 再启动后，可�
 ## 快捷键对照
 
 集成终端获得焦点时，`Ctrl+N` / `Ctrl+P` 切换到下一个 / 上一个终端，替代终端内原有的历史记录翻阅行为；本地与 Remote SSH 窗口均使用此配置。
+
+`Ctrl+Shift+N` 仅在集成终端获得焦点时新建一个终端。
 
 `Ctrl+C` 在集成终端中直接传给 shell，用于中断程序；终端以外绑定为复制。Hammerspoon 对 VS Code 的这组按键不做 Command 转换，避免吞掉中断信号。终端中复制选中内容仍可用 `Command+C`。
 

@@ -66,6 +66,9 @@ local function action(keys, command, modes, args)
   end, { desc = command })
 end
 
+-- Keep editor leader chords in Neovim so they do not intercept ,y/,p/,d.
+action(",a", "chatgpt.addToThread", "x")
+
 for key, command in pairs({
   [",f"] = "workbench.action.quickOpen",
   [",c"] = "workbench.action.openRecent",

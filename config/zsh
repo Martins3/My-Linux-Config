@@ -108,3 +108,11 @@ alias gs="tig status"
 
 # -d 会断开连接到同一 session 的其他 tmux client，但不会结束 session 或其中的程序
 alias tm="tmux attach -d || tmux"
+
+# TODO 我理解应该可以通过 default.nix 自动实现 source .venv/bin/activate
+function p(){
+   if [[ ! -d .venv ]]; then
+    uv venv
+   fi
+   source .venv/bin/activate
+}
