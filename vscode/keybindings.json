@@ -1,8 +1,8 @@
 [
   {
-    "key": "cmd+alt+a",
+    "key": ", a",
     "command": "chatgpt.addToThread",
-    "when": "editorTextFocus && editorHasSelection"
+    "when": "editorTextFocus && editorHasSelection && neovim.mode != insert"
   },
   {
     "key": "ctrl+shift+p",

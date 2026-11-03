@@ -20,7 +20,7 @@
 
 Mac 本机需要安装主扩展 `openai.chatgpt`；`openai.codex-audio` 只提供麦克风支持，不能代替主扩展。隐藏 Activity Bar 后，可用命令面板的 **Codex: Open Codex Sidebar** 打开。
 
-在编辑器选中代码后，按 **Cmd-Option-A** 执行 `chatgpt.addToThread`，把选区加入 VS Code 的 Codex 插件聊天，然后输入问题；快捷键通过原生 keybindings.json 配置，保存即生效。
+在编辑器选中代码后，依次按 **`,a`** 执行 `chatgpt.addToThread`，把选区加入 VS Code 的 Codex 插件聊天，然后输入问题；仅保留这一项 Codex 自定义快捷键，保存即生效。插入模式下不触发，普通模式未选中代码时的 `,a` 仍整理 backtrace。
 
 本机 `http.proxy` 使用 `http://10.6.12.95:3128`。当前 Codex 扩展会把此设置传为后台进程的 `HTTP_PROXY`、`HTTPS_PROXY`，修改后重载本地窗口。Remote SSH 主机若不需要代理，在该主机的 **Preferences: Open Remote Settings (JSON)** 中设置 `"http.useLocalProxyConfiguration": false`，让远端使用自己的网络配置；`ipp1-2271` 已设置该项，未配置远端代理。其他 SSH 主机需按各自网络情况设置。参见 [Codex 官方安装说明](https://learn.chatgpt.com/docs/ide)。
 
