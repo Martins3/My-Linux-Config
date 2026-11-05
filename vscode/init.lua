@@ -153,22 +153,16 @@ end
 map("n", "<space>bd", function()
   code.eval_async(files_script, { args = { close = true } })
 end, { desc = "Delete current file buffer from all groups" })
-map("n", ",b", function()
-  code.eval_async(files_script, { args = {} })
-end, { desc = "Numbered files across all editor groups" })
-for n = 1, 9 do
-  map("n", "," .. n, function()
-    code.eval_async(files_script, { args = { index = n - 1 } })
-  end, { desc = "Show file " .. n .. " in current group" })
-  if n <= 8 then
-    action("<space>" .. n, "workbench.action.focus" .. ({
-    "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth",
-    })[n] .. "EditorGroup")
-  end
+for _, key in ipairs({ ",b", "<C-b>" }) do
+  map("n", key, function()
+    code.eval_async(files_script, { args = {} })
+  end, { desc = "Files across all editor groups" })
 end
-map("n", ",0", function()
-  code.eval_async(files_script, { args = { index = 9 } })
-end, { desc = "Show file 10 in current group" })
+for n = 1, 8 do
+  action("<space>" .. n, "workbench.action.focus" .. ({
+    "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth",
+  })[n] .. "EditorGroup")
+end
 for key, index in pairs({ ["9"] = 8, ["0"] = 9 }) do
   map("n", "<space>" .. key, function()
     code.eval_async([[

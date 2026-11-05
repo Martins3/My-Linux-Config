@@ -39,6 +39,7 @@
   "outline.showVariables": false,
   "outline.showConstants": false,
   "workbench.editor.enablePreview": false,
+  "workbench.editor.showTabs": "none",
   "workbench.editor.closeEmptyGroups": false,
   "files.autoSave": "onFocusChange",
   "vscode-neovim.ctrlKeysForInsertMode": [],

@@ -161,63 +161,9 @@
     "when": "filesExplorerFocus && !inputFocus && !explorerResourceIsFolder"
   },
   {
-    "key": ", 0",
+    "key": "ctrl+b",
     "command": "vscode-neovim.send",
-    "args": ",0",
-    "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
-  },
-  {
-    "key": ", 1",
-    "command": "vscode-neovim.send",
-    "args": ",1",
-    "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
-  },
-  {
-    "key": ", 2",
-    "command": "vscode-neovim.send",
-    "args": ",2",
-    "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
-  },
-  {
-    "key": ", 3",
-    "command": "vscode-neovim.send",
-    "args": ",3",
-    "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
-  },
-  {
-    "key": ", 4",
-    "command": "vscode-neovim.send",
-    "args": ",4",
-    "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
-  },
-  {
-    "key": ", 5",
-    "command": "vscode-neovim.send",
-    "args": ",5",
-    "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
-  },
-  {
-    "key": ", 6",
-    "command": "vscode-neovim.send",
-    "args": ",6",
-    "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
-  },
-  {
-    "key": ", 7",
-    "command": "vscode-neovim.send",
-    "args": ",7",
-    "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
-  },
-  {
-    "key": ", 8",
-    "command": "vscode-neovim.send",
-    "args": ",8",
-    "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
-  },
-  {
-    "key": ", 9",
-    "command": "vscode-neovim.send",
-    "args": ",9",
+    "args": "<C-b>",
     "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
   },
   {

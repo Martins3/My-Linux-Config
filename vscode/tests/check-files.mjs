@@ -8,6 +8,8 @@ class TabInputText {
 }
 const tab = path => ({ label: path, input: new TabInputText(path) });
 const opened = [];
+let selectedIndex = 0;
+let pickerItems;
 const window = {
   tabGroups: {
     all: [
@@ -18,19 +20,21 @@ const window = {
   },
   showTextDocument: async (uri, options) => opened.push([uri.fsPath, options]),
   showQuickPick: async items => {
-    assert.deepEqual(items.map(item => item.label), ['1: a.md', '2: b.md']);
-    return items[0];
+    pickerItems = items;
+    return items[selectedIndex];
   },
 };
 const vscode = { window, TabInputText };
-await execute(vscode, { index: 0 });
-assert.deepEqual(opened.pop(), ['a.md', { viewColumn: 2, preview: false }]);
-await execute(vscode, { index: 1 });
-assert.equal(opened.pop()[0], 'b.md');
-await execute(vscode, { index: 9 });
-assert.equal(opened.length, 0);
 await execute(vscode, {});
-assert.equal(opened.pop()[0], 'a.md');
+assert.deepEqual(pickerItems.map(item => item.label), ['a.md', 'b.md']);
+assert.deepEqual(opened.pop(), ['a.md', { viewColumn: 2, preview: false }]);
+selectedIndex = 1;
+await execute(vscode, {});
+assert.equal(opened.pop()[0], 'b.md');
+// Cancelling the picker leaves the current editor alone.
+selectedIndex = 9;
+await execute(vscode, {});
+assert.equal(opened.length, 0);
 // Identical remote paths on different hosts are different files. Keep the URI,
 // not just fsPath, when opening in the current editor group.
 const remote = authority => {
@@ -41,7 +45,8 @@ const remote = authority => {
 window.tabGroups.all = [{ tabs: [remote('ssh-remote+one'), remote('ssh-remote+two')] }];
 let openedUri;
 window.showTextDocument = async uri => { openedUri = uri.toString(); };
-await execute(vscode, { index: 1 });
+selectedIndex = 1;
+await execute(vscode, {});
 assert.equal(openedUri, 'vscode-remote://ssh-remote+two/project/file.py');
 // bdelete removes all views of the current file, without touching a matching
 // path on another host, and lets VS Code confirm unsaved changes itself.
@@ -87,4 +92,4 @@ for (const path of ['/remote/path/file name.cpp', 'C:\\project\\file name.cpp', 
   await copy(vscode);
   assert.equal(clipboard, path.endsWith('/') ? 'folder' : 'file name.cpp');
 }
-console.log('PASS: global/remote files, deduplication, current group, picker, missing index, group focus');
+console.log('PASS: global/remote file picker, deduplication, current group, cancellation, group focus');
