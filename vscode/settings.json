@@ -32,8 +32,10 @@
   "editor.occurrencesHighlight": "off",
   "editor.selectionHighlight": false,
   "editor.scrollbar.vertical": "hidden",
+  "editor.scrollbar.verticalScrollbarSize": 0,
   "editor.overviewRulerLanes": 0,
   "editor.overviewRulerBorder": false,
+  "editor.hideCursorInOverviewRuler": true,
   "workbench.editor.enablePreview": false,
   "workbench.editor.closeEmptyGroups": false,
   "files.autoSave": "onFocusChange",
@@ -64,5 +66,6 @@
     "workbench.action.terminal.toggleTerminal"
   ],
   "remote.SSH.useLocalServer": true,
-  "remote.SSH.enableDynamicForwarding": false
+  "remote.SSH.enableDynamicForwarding": false,
+  "git.blame.editorDecoration.enabled": false
 }

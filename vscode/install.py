@@ -131,10 +131,12 @@ def main():
     link_config(snippets_path, generated, snippets)
     link_config(settings_path, ROOT / "settings.json", settings)
     link_config(keys_path, ROOT / "keybindings.json", keys)
+    # macOS otherwise treats held movement keys as accent-menu input.
+    run("defaults", "write", "com.microsoft.VSCode", "ApplePressAndHoldEnabled", "-bool", "false")
     if any(line.lower().startswith("vscodevim.vim@") for line in extensions.splitlines()):
         # CLI has no persistent disable option. Save the version for rollback.
         print(run(CODE, "--uninstall-extension", "vscodevim.vim"))
-    print(f"Installed. Backup: {backup}\nRun Developer: Reload Window in VS Code.")
+    print(f"Installed. Backup: {backup}\nFully quit and reopen VS Code to apply macOS key repeat.")
 
 
 if __name__ == "__main__":

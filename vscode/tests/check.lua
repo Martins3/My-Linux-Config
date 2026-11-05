@@ -5,6 +5,19 @@ local evaluations = {}
 local remote = false
 local clipboard = { {}, "v" }
 local messages = {}
+local input_switches = {}
+local exepath, system = vim.fn.exepath, vim.system
+vim.fn.exepath = function(command)
+  if command == "macism" then return "/test/macism" end
+  return exepath(command)
+end
+vim.system = function(command, options, on_exit)
+  if command[1] == "/test/macism" then
+    input_switches[#input_switches + 1] = command
+    return { wait = function() return { code = 0 } end }
+  end
+  return system(command, options, on_exit)
+end
 vim.g.vscode = true
 local function copy(lines, kind) clipboard = { lines, kind } end
 local function paste() return clipboard end
@@ -38,6 +51,19 @@ local function reset(text)
 end
 local function equal(actual, expected)
   assert(vim.deep_equal(actual, expected), vim.inspect({ actual = actual, expected = expected }))
+end
+if vim.fn.has("macunix") == 1 then
+  for _, transition in ipairs({ "n:i", "n:v", "v:n", "R:n" }) do
+    vim.api.nvim_exec_autocmds("ModeChanged", { pattern = transition })
+  end
+  equal(#input_switches, 0)
+  for _, transition in ipairs({ "i:n", "ic:n" }) do
+    vim.api.nvim_exec_autocmds("ModeChanged", { pattern = transition })
+  end
+  equal(input_switches, {
+    { "/test/macism", "com.apple.keylayout.ABC" },
+    { "/test/macism", "com.apple.keylayout.ABC" },
+  })
 end
 reset("hello world")
 keys("diw")

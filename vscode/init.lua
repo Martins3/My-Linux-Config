@@ -45,6 +45,21 @@ if not vim.g.vscode then
 end
 local code = require("vscode")
 vim.g.clipboard = vim.g.vscode_clipboard
+if vim.fn.has("macunix") == 1 then
+  local macism = vim.fn.exepath("macism")
+  if macism ~= "" then
+    vim.api.nvim_create_autocmd("ModeChanged", {
+      group = vim.api.nvim_create_augroup("vscode_input_method", { clear = true }),
+      pattern = "i*:n",
+      callback = function()
+        local result = vim.system({ macism, "com.apple.keylayout.ABC" }, { stdin = "" }):wait(1000)
+        if result.code ~= 0 then
+          vim.notify_once("自动切换英文输入法失败，请检查 macism", vim.log.levels.WARN)
+        end
+      end,
+    })
+  end
+end
 local backtrace = dofile(root .. "/nvim/lua/usr/backtrace.lua")
 map("n", ",a", function()
   local ok, content = pcall(vim.fn.getreg, "+")
