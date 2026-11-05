@@ -64,6 +64,8 @@ macOS 本机安装 [macism](https://github.com/laishulu/macism) 并确保它在 
 
 Mac 也已启用 `window.nativeTabs`：完整退出 VS Code 再启动后，可通过 **Window → Merge All Windows** 把多个项目窗口合并为原生窗口标签页。每个标签页仍是独立工作区，切换已有项目标签页不需要重新加载。该功能会采用原生标题栏；`,c` 仍用于替换当前标签页的项目。
 
+Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项目，`Alt+0` 选择第 10 个；不存在的编号不操作。使用 Hammerspoon 的 `hs.window:focusTab`，仅 VS Code 前台生效，编辑器、侧栏、Codex 和集成终端均可使用；其他应用保留原有 Alt 键位。这里 Alt 是逻辑 Option，与 tmux 使用相同的实体键位置。配置源在 `config/hammerspoon/init.lua`，修改后重载 Hammerspoon。这组跨项目窗口快捷键仅限 Mac，不写入跨平台的 VS Code keybindings.json。
+
 ## 快捷键对照
 
 集成终端获得焦点时，`Ctrl+N` / `Ctrl+P` 切换到下一个 / 上一个终端，替代终端内原有的历史记录翻阅行为；本地与 Remote SSH 窗口均使用此配置。

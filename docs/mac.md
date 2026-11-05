@@ -121,6 +121,8 @@ Ghostty 配置显式绑定 `Ctrl+Shift+C / Ctrl+Shift+V` 为复制、粘贴，
 其他终端需要在各自配置中设置复制粘贴快捷键。
 编辑器内置终端不属于独立终端应用；若使用它，需要另外处理对应应用的映射。
 
+VS Code 合并原生窗口标签后，`Alt+1…9` 按标签栏从左到右选择项目窗口，`Alt+0` 选择第 10 个，不存在的编号不操作。Hammerspoon 使用 `hs.window:focusTab`，只拦截 VS Code 前台的这组按键，其他应用仍使用原有键位。Alt 是逻辑 Option；在当前交换配置下，与 tmux 的 Alt+数字使用相同的实体键位置。
+
 修改后，在 Hammerspoon 菜单选择 Reload Config，并从 Ghostty 菜单重新加载配置。
 Hammerspoon 需要辅助功能权限，并应启用登录时启动。
 

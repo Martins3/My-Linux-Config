@@ -88,6 +88,37 @@ end
 hs.hotkey.bind({ "ctrl" }, "l", cycleCurrentSpace)
 
 
+-- Match tmux's Alt+1..9/0 using VS Code's native window tab order.
+local vscodeTabIndex = {}
+for index = 1, 9 do
+    vscodeTabIndex[hs.keycodes.map[tostring(index)]] = index
+end
+vscodeTabIndex[hs.keycodes.map["0"]] = 10
+
+vscodeWindowTabs = hs.eventtap.new({
+    hs.eventtap.event.types.keyDown,
+    hs.eventtap.event.types.keyUp,
+}, function(event)
+    local flags = event:getFlags()
+    if not flags.alt or flags.ctrl or flags.cmd or flags.shift then
+        return false
+    end
+    local index = vscodeTabIndex[event:getKeyCode()]
+    local app = hs.application.frontmostApplication()
+    if not index or not app or app:bundleID() ~= "com.microsoft.VSCode" then
+        return false
+    end
+    if event:getType() == hs.eventtap.event.types.keyDown then
+        local window = app:focusedWindow()
+        local count = window and window:tabCount()
+        if count and index <= count then
+            window:focusTab(index)
+        end
+    end
+    return true
+end):start()
+
+
 -- Linux copy/paste/cut/find shortcuts in GUI apps; terminal Control keys pass through.
 local terminalApps = {
     ["com.mitchellh.ghostty"] = true,
