@@ -111,9 +111,10 @@ Hammerspoon 不转换 Edge 的 `Ctrl+W`：原生“Close Tab”已绑定 `Ctrl+W
 Ghostty、Terminal、iTerm2、kitty、Alacritty、WezTerm 排除在这个映射之外，
 保留终端的 Control 按键语义。
 
-VS Code 的 `Ctrl+C` 也由 Hammerspoon 原样传递，交给 VS Code 的原生上下文快捷键处理：
-集成终端中用于中断程序，终端以外通过 `vscode/keybindings.json` 绑定为复制。
-`Command+C` 仍可复制终端选中的内容。
+VS Code 的 `Ctrl+C` / `Ctrl+V` 均由 Hammerspoon 原样传递：Neovim 使用原有的模式控制
+（例如普通模式下 `Ctrl+V` 进入块选择），集成终端保留中断程序和字面输入的语义。
+复制粘贴通过 `vscode/keybindings.json` 配置为 `Ctrl+Shift+C` / `Ctrl+Shift+V`，
+也可使用 `Command+C` / `Command+V`。
 
 Ghostty 配置显式绑定 `Ctrl+Shift+C / Ctrl+Shift+V` 为复制、粘贴，
 `Ctrl+C` 仍用于中断当前前台命令，`Ctrl+V` 保留终端原有语义。

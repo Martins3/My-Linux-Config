@@ -140,8 +140,10 @@ linuxClipboardKeys = hs.eventtap.new({
         return false
     end
     local bundleID = app:bundleID()
-    if bundleID == "com.microsoft.VSCode" and key == hs.keycodes.map.c then
-        -- VS Code handles Ctrl+C by focus: terminal interrupt, otherwise copy.
+    -- FIXME 这个我没看懂
+    if bundleID == "com.microsoft.VSCode"
+        and (key == hs.keycodes.map.c or key == hs.keycodes.map.v) then
+        -- Preserve Neovim mode controls and integrated terminal Control keys.
         return false
     end
     if browserApps[bundleID] and flags.shift

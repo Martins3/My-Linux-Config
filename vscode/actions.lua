@@ -51,9 +51,30 @@ return function(code, root, action)
   action("<space>ga", "git.stageAll")
   action("<space>gp", "git.push")
   action("<space>gg", "workbench.view.scm")
-  action("<space>gh", "git.openAllChanges")
+  -- FIXME 这里 git 配置都相当诡异
+  action("<space>gh", "git.viewChanges")
+  action("<space>gH", "git.viewStagedChanges")
+  action("<space>gd", "git.openChange")
+  action("<space>gS", "git.stage")
+  action("<space>gS", "git.stageSelectedRanges", "x")
+  action(",hs", "git.diff.stageHunk")
+  action(",hs", "git.stageSelectedRanges", "x")
+  action(",hl", "git.stageSelectedRanges")
+  action(",hu", "git.unstageSelectedRanges", { "n", "x" })
+  -- Despite its name, VS Code reverts whole hunks intersecting the selection.
+  action(",hr", "git.revertSelectedRanges")
   action("<space>gx", "git.blame.toggleEditorDecoration")
   action("<space>sg", "workbench.view.scm")
+  for key, direction in pairs({ ["]c"] = "next", ["[c"] = "previous" }) do
+    map("n", key, function()
+      code.eval_async([[
+        const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+        const prefix = tab?.input instanceof vscode.TabInputTextDiff
+          ? 'workbench.action.compareEditor.' : 'workbench.action.editor.';
+        await vscode.commands.executeCommand(prefix + args.direction + 'Change');
+      ]], { args = { direction = direction } })
+    end, { desc = "Go to " .. direction .. " Git change" })
+  end
   term_map("gc", function() return git("commit --signoff") end, "Git commit")
   for _, key in ipairs({ "gb", "gB" }) do
     term_map(key, function() return git("blame -- " .. file()) end, "Git blame")

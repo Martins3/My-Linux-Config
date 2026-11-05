@@ -7,3 +7,5 @@ devtech !
 
 https://aka.ms/vscode-remote/docker 这个东西也是需要学习下的东西的，那么可以理解下，
 此外， computelab 上，docker 的 image 都是放到哪里去的
+
+打开多个项目如何操作，通过 merge all 的操作方法，我还是不能理解

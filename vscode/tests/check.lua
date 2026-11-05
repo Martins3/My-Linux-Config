@@ -106,6 +106,14 @@ for _, item in ipairs({
   { "<Tab>", "workbench.action.focusNextGroup" },
   { "<space>lf", "editor.action.formatDocument" },
   { "<space>ga", "git.stageAll" },
+  { "<space>gh", "git.viewChanges" },
+  { "<space>gH", "git.viewStagedChanges" },
+  { "<space>gd", "git.openChange" },
+  { "<space>gS", "git.stage" },
+  { ",hs", "git.diff.stageHunk" },
+  { ",hl", "git.stageSelectedRanges" },
+  { ",hu", "git.unstageSelectedRanges" },
+  { ",hr", "git.revertSelectedRanges" },
   { "<space>ad", "editor.action.trimTrailingWhitespace" },
   { "<space>lR", "workbench.action.tasks.runTask" },
   { "gx", "editor.action.openLink" },
@@ -137,6 +145,18 @@ equal(calls[#calls][1], "editor.action.formatSelection")
 keys("<Esc>viw<space>lc")
 equal(calls[#calls][1], "editor.action.commentLine")
 keys("<Esc>")
+keys("viw<space>gS")
+equal(calls[#calls][1], "git.stageSelectedRanges")
+keys("<Esc>")
+keys("viw,hs")
+equal(calls[#calls][1], "git.stageSelectedRanges")
+keys("<Esc>viw,hu")
+equal(calls[#calls][1], "git.unstageSelectedRanges")
+keys("<Esc>")
+for key, direction in pairs({ ["]c"] = "next", ["[c"] = "previous" }) do
+  keys(key)
+  equal(evaluations[#evaluations][2].args.direction, direction)
+end
 keys(",b")
 equal(evaluations[#evaluations][2].args, {})
 keys("<C-b>")

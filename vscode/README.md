@@ -72,7 +72,7 @@ Mac 也已启用 `window.nativeTabs`：完整退出 VS Code 再启动后，可�
 
 `Ctrl+Shift+C` / `Ctrl+Shift+V` 在 VS Code 内统一用于复制/粘贴：编辑器、输入框和网页视图使用原生剪贴板命令，集成终端使用终端复制/粘贴命令，文件树中复制/粘贴所选文件。
 
-`Ctrl+C` 在集成终端中直接传给 shell，用于中断程序；终端以外绑定为复制。Hammerspoon 对 VS Code 的这组按键不做 Command 转换，避免吞掉中断信号。终端中复制选中内容仍可用 `Command+C`。
+`Ctrl+C` / `Ctrl+V` 保留原有语义：Neovim 中 `Ctrl+C` 退出当前模式，普通模式下 `Ctrl+V` 进入块选择，插入模式下用于输入下一个字符的字面值；集成终端中 `Ctrl+C` 中断程序，`Ctrl+V` 保留 shell 的原有行为。Hammerspoon 对 VS Code 的这两个按键均不做 Command 转换。复制粘贴使用 `Ctrl+Shift+C` / `Ctrl+Shift+V` 或 `Command+C` / `Command+V`。
 
 以下编辑器映射在普通模式生效；带“选区”的条目也支持可视模式。插入模式保留 VS Code 原生补全、片段和快捷键。
 
@@ -93,7 +93,7 @@ Mac 也已启用 `window.nativeTabs`：完整退出 VS Code 再启动后，可�
 | `,a` | 整理系统剪贴板中的 GDB backtrace | 与终端 Neovim 共用 `usr/backtrace.lua`，写回系统剪贴板 |
 | `ma` / `,m`、`mm`、`mM`、`mc` | 查找书签、直接切换书签、添加带备注的书签、打开书签栏 | `mm` 无需输入，再按取消；栏内 `mc` / `q` 收起，Tab 返回编辑区；由 Bookmarks 扩展跨会话保存，支持 Remote SSH |
 | `,x` | Markdown 预览、Python/shell 加执行权限、C++ Insights | 跟随文件类型，本地及 Linux 远端均适配；Typst 分支仍需配置 |
-| 空格 `1…9/0`、Tab | 指定第 1–10 个编辑组、下一编辑组 | VS Code 编辑组顺序；不存在的编号不操作 |
+| 空格 `1…9/0`、Tab | 指定第 1–10 个编辑组、循环聚焦编辑组和侧栏 | Tab：各编辑组 → 文件树 → Source Control 的 Changes 列表 → Outline → 第一个编辑组；跳过隐藏的视图，编辑器内仅普通模式生效；不存在的编号不操作 |
 | `cg / cs / cm / cn` | 向右分屏、向下分屏、只保留编辑区、大纲 | `cm` 合并组、收起两侧栏并保留标签；文件树和 Outline 内也可使用 |
 | `ca` 后按 `hjkl` | 连续调整当前分屏，Esc/q/Enter 退出 | 使用 VS Code 原生调整步长；其他键退出后继续按原映射执行 |
 | `q`、空格 `bd` | 关闭当前分屏、删除当前文件 buffer 的全部视图 | `q` 将该组标签保留到另一组，也可关闭空分屏；树内 `q` 收起文件树。`bd` 关闭所有组中同一 URI 的文本标签，保留空分屏及未保存内容确认；退出使用空格 `q` |
@@ -114,22 +114,31 @@ Mac 也已启用 `window.nativeTabs`：完整退出 VS Code 再启动后，可�
 
 界面隐藏右侧 Activity Bar、编辑器操作图标、顶部命令中心和布局按钮；文件树仍可通过 `,f`、空格 `ft` 等快捷键使用。macOS 普通窗口的系统标题栏无法通过 VS Code 原生设置完全移除；需要全部隐藏时使用 **View → Appearance → Full Screen**（Ctrl-Cmd-F）。
 
-Outline 单独放在左侧 Secondary Side Bar，文件树留在右侧 Primary Side Bar。`cn` 聚焦 Outline，树中 Tab 返回编辑区，`q` 收起左栏。大纲隐藏变量和常量，保留类、函数、方法等结构；原生过滤按符号类型生效，模块级变量和常量也会隐藏。视图位置由 VS Code 的用户布局状态保存，不在 settings.json 中；新机器需对 Outline 执行一次 Move View → New Secondary Side Bar。
+Outline 单独放在左侧 Secondary Side Bar，文件树留在右侧 Primary Side Bar。`cn` 聚焦 Outline，Outline 内 Tab 回到第一个编辑组，`q` 收起左栏。大纲隐藏变量和常量，保留类、函数、方法等结构；原生过滤按符号类型生效，模块级变量和常量也会隐藏。视图位置由 VS Code 的用户布局状态保存，不在 settings.json 中；新机器需对 Outline 执行一次 Move View → New Secondary Side Bar。
 
 Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 内按 `Esc` 收起面板并返回编辑区；结果列表内还可按 `q` 退出，或按 Tab 返回编辑区并保留搜索面板（输入框内的 `q` / Tab 保持原有输入和导航行为）。此位置同样由用户布局状态保存；新机器对 Search 执行 Move View → New Panel，并将 Panel 位置设为 Bottom。
 
 ### 第二轮补齐的空格映射
+
+Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支持源码编辑器和 diff 编辑器。日常可先查看 diff，再暂存文件或选区，最后用已有的空格 `gc` 提交。
+
+在 Changes 中按 Enter 打开 diff，右侧普通模式下 `,hs` 暂存光标所在 hunk，`,hl` 只暂存当前行；用 `V` 选择若干行后按 `,hs` 只暂存选中行。在 Staged Changes 的 diff 右侧，`,hu` 取消当前行的暂存，Visual 模式下取消选中行的暂存；选中完整 hunk 即取消该块的暂存。`,hr` 还原光标所在的整个未暂存 hunk。以上保留 Neovim 的 `s/u/r` 和插入模式按键。
+
+原生限制：Changes 列表中的 Git 命令无法可靠取得键盘高亮的文件，未配置列表单键 stage/unstage；列表操作仍可使用文件的右键菜单（Shift+F10）。`Git: Revert Selected Ranges` 和 `Diff Editor: Revert` 都会还原选区碰到的整个 hunk，因此未将它们绑定成“仅还原选中行”。目前没有配置精确的行级还原。
 
 | 按键（均以空格开头） | 行为及差异 |
 | --- | --- |
 | `aa / ad` | 插入 UUID HTML 注释、去除行尾空白 |
 | `bc` | 关闭不可见且未修改的文本标签；保留可见文件和特殊标签 |
 | `ga / gp` | Git stage all、push；使用 VS Code Git 的当前仓库上下文 |
+| `gd` | 查看当前文件的 Git diff |
+| `gS` | 暂存当前文件；Visual 模式下只暂存选区中的改动 |
 | `gc` | 终端执行 `git commit --signoff`，保持原签署语义 |
 | `gb / gB / gm` | 终端查看全文件 blame、当前行 blame；替代原浮窗或分屏 |
 | `gx` | 切换 VS Code 行尾 blame 装饰，默认关闭 |
 | `cc / ch / cv` | 头/源文件切换，分别在当前组/下方分屏/右侧分屏打开；委托 clangd 或 Microsoft C/C++ 扩展 |
-| `gg / gh / sg` | SCM 面板、全部变更 diff、SCM 面板；替代 quickfix/Telescope 列表 |
+| `gg / sg` | SCM 面板；替代 quickfix/Telescope 列表 |
+| `gh / gH` | 未暂存/已暂存改动的多文件 diff 汇总；编辑器和 Changes 等非输入区域均可使用，没有相应改动时由 VS Code 提示 |
 | `gs / gl` | tig status、当前文件 tig 历史；使用独立终端 |
 | `lt / lT / lp` | pytest 当前文件、最近测试、项目；复用原 `.venv`/uv 解释器选择逻辑，先保存当前文件 |
 | `x` | 项目环境中的 IPython |
@@ -141,7 +150,7 @@ Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 
 
 另补齐 `gx` 打开链接。Ctrl-t 通过 VS Code 原生快捷键显示/隐藏终端，在编辑器和终端获得焦点时均生效，收起后保留任务；该命令设置为不传给 shell。交互工具重复调用会聚焦已有终端，不会向运行中的工具重复输入启动命令；运行/测试命令每次创建新终端，避免混入已有任务。
 
-文件树内 `h` 与原 nvim-tree 的 `parent_close` 一致：展开的目录直接折叠；文件或已折叠的目录则移到父目录并立即折叠。`j/k/l`、`a/d/r` 保留扩展自带行为；补齐 `o` 打开文件/切换目录、`p` 打开文件且保留树焦点、`yn/yy/yp` 复制文件名/绝对/相对路径、Ctrl-r 刷新、`R` 收起全部目录、Tab 返回编辑器。`I` 切换 Git 忽略过滤（通过用户设置，跨窗口和重启保留）；`?` 打开筛选后的 VS Code 文件树快捷键列表。扩展自带 `y/x/p` 的复制剪切粘贴与原文件树不同，其中 `p` 已改为原习惯，粘贴文件请用原生菜单或 Cmd-v。
+文件树内 `h` 与原 nvim-tree 的 `parent_close` 一致：展开的目录直接折叠；文件或已折叠的目录则移到父目录并立即折叠。`j/k/l`、`a/d/r` 保留扩展自带行为；补齐 `o` 打开文件/切换目录、`p` 打开文件且保留树焦点、`yn/yy/yp` 复制文件名/绝对/相对路径、Ctrl-r 刷新、`R` 收起全部目录、Tab 依次聚焦可见的 Source Control、Outline，最后回到第一个编辑组。Source Control 的 Changes 列表内也支持这个循环，提交信息输入框保留原有 Tab 行为。`I` 切换 Git 忽略过滤（通过用户设置，跨窗口和重启保留）；`?` 打开筛选后的 VS Code 文件树快捷键列表。扩展自带 `y/x/p` 的复制剪切粘贴与原文件树不同，其中 `p` 已改为原习惯，粘贴文件请用原生菜单或 Cmd-v。
 
 ## 差异和下一轮
 

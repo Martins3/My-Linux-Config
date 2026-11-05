@@ -43,11 +43,6 @@
     "when": "filesExplorerFocus && !inputFocus"
   },
   {
-    "key": "ctrl+c",
-    "command": "editor.action.clipboardCopyAction",
-    "when": "!terminalFocus"
-  },
-  {
     "key": "ctrl+n",
     "command": "workbench.action.terminal.focusNext",
     "when": "terminalFocus"
@@ -82,7 +77,33 @@
     "key": "tab",
     "command": "vscode-neovim.send",
     "args": "<Tab>",
-    "when": "editorTextFocus && neovim.init && neovim.mode == normal"
+    "when": "editorTextFocus && editorLangId != scminput && neovim.init && neovim.mode == normal"
+  },
+  {
+    "key": "tab",
+    "command": "workbench.action.focusNextGroup",
+    "when": "editorAreaFocus && activeEditorGroupEmpty && !inputFocus"
+  },
+  {
+    "key": "tab",
+    "command": "outline.focus",
+    "when": "((editorTextFocus && editorLangId != scminput && neovim.init && neovim.mode == normal) || (editorAreaFocus && activeEditorGroupEmpty && !inputFocus)) && activeEditorGroupLast && !view.workbench.explorer.fileView.visible && !view.workbench.scm.visible && view.outline.visible"
+  },
+  {
+    "key": "tab",
+    "command": "workbench.explorer.fileView.focus",
+    "when": "((editorTextFocus && editorLangId != scminput && neovim.init && neovim.mode == normal) || (editorAreaFocus && activeEditorGroupEmpty && !inputFocus)) && activeEditorGroupLast && view.workbench.explorer.fileView.visible"
+  },
+  {
+    "key": "tab",
+    "command": "runCommands",
+    "args": {
+      "commands": [
+        "workbench.scm.focus",
+        "workbench.scm.action.focusNextResourceGroup"
+      ]
+    },
+    "when": "((editorTextFocus && editorLangId != scminput && neovim.init && neovim.mode == normal) || (editorAreaFocus && activeEditorGroupEmpty && !inputFocus)) && activeEditorGroupLast && !view.workbench.explorer.fileView.visible && view.workbench.scm.visible"
   },
   {
     "key": "ctrl+i",
@@ -151,9 +172,35 @@
     "when": "filesExplorerFocus && !inputFocus"
   },
   {
+    "key": "space g h",
+    "command": "git.viewChanges",
+    "when": "!editorTextFocus && !inputFocus && !terminalFocus"
+  },
+  {
+    "key": "space g shift+h",
+    "command": "git.viewStagedChanges",
+    "when": "!editorTextFocus && !inputFocus && !terminalFocus"
+  },
+  {
     "key": "tab",
-    "command": "workbench.action.focusActiveEditorGroup",
+    "command": "workbench.action.focusFirstEditorGroup",
     "when": "filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "tab",
+    "command": "outline.focus",
+    "when": "filesExplorerFocus && !inputFocus && !view.workbench.scm.visible && view.outline.visible"
+  },
+  {
+    "key": "tab",
+    "command": "runCommands",
+    "args": {
+      "commands": [
+        "workbench.scm.focus",
+        "workbench.scm.action.focusNextResourceGroup"
+      ]
+    },
+    "when": "filesExplorerFocus && !inputFocus && view.workbench.scm.visible"
   },
   {
     "key": "p",
@@ -256,8 +303,18 @@
   },
   {
     "key": "tab",
-    "command": "workbench.action.focusActiveEditorGroup",
+    "command": "workbench.action.focusFirstEditorGroup",
     "when": "focusedView == outline && !inputFocus"
+  },
+  {
+    "key": "tab",
+    "command": "workbench.action.focusFirstEditorGroup",
+    "when": "focusedView == workbench.scm && !inputFocus"
+  },
+  {
+    "key": "tab",
+    "command": "outline.focus",
+    "when": "focusedView == workbench.scm && !inputFocus && view.outline.visible"
   },
   {
     "key": "tab",

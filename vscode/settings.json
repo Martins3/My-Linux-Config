@@ -42,7 +42,7 @@
   "workbench.editor.showTabs": "none",
   "workbench.editor.closeEmptyGroups": false,
   "files.autoSave": "onFocusChange",
-  "vscode-neovim.ctrlKeysForInsertMode": [],
+  "vscode-neovim.ctrlKeysForInsertMode": ["c", "v"],
   "vscode-neovim.neovimExecutablePaths.darwin": "/Users/xueshih/.nix-profile/bin/nvim",
   "vscode-neovim.neovimInitVimPaths.darwin": "/Users/xueshih/.dotfiles/vscode/init.lua",
   "workbench.sideBar.location": "right",
