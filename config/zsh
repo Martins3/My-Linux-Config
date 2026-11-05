@@ -116,3 +116,5 @@ function p(){
    fi
    source .venv/bin/activate
 }
+
+alias gsy="$HOME/.dotfile/scripts/commit.sh"

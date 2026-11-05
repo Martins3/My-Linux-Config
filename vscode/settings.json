@@ -36,6 +36,8 @@
   "editor.overviewRulerLanes": 0,
   "editor.overviewRulerBorder": false,
   "editor.hideCursorInOverviewRuler": true,
+  "outline.showVariables": false,
+  "outline.showConstants": false,
   "workbench.editor.enablePreview": false,
   "workbench.editor.closeEmptyGroups": false,
   "files.autoSave": "onFocusChange",
