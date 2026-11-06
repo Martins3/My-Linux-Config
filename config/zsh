@@ -118,3 +118,4 @@ function p(){
 }
 
 alias gsy="$HOME/.dotfiles/scripts/commit.sh"
+alias work="$HOME/.dotfiles/scripts/create-worktree.sh"
