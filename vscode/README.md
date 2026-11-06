@@ -48,7 +48,7 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 
 采用 VSCode Neovim 官方默认架构：本机 Neovim 处理按键和文本，Remote SSH/Dev Containers 处理文件、语言服务及集成终端。无需在远端复制整套 Neovim 配置，也无需把 `remote.extensionKind` 改为 workspace；当前 macOS 的 Neovim 路径用于本机扩展宿主。连接扩展和所需语言扩展需按实际远端环境安装。
 
-macOS 本机安装 [macism](https://github.com/laishulu/macism) 并确保它在 VS Code Neovim 的 PATH 中后，`init.lua` 会在 Insert → Normal 时切换到 ABC 英文输入法；进入 Insert 时不自动恢复中文。本地项目和 Remote SSH 均调用 Mac 本机工具，不需要 Hammerspoon。安装后重载 VS Code 窗口生效。
+已禁用输入法自动切换，Insert 与 Normal 模式切换时保留当前输入法。修改后重载 VS Code 窗口生效。
 
 远程文件的空格 `gc/gb/gB/gm/gs/gl/x/lt/lT/lp/y/lr` 通过 `remote-terminal.js` 访问 VS Code 的远程 URI 和文件接口，使用远端集成终端执行；不会用本机文件系统寻找远端 `.venv`。Python 优先使用最近项目的 `.venv/bin/python`，其次在有 uv 项目标记时使用 `uv run`，否则使用远端 python3。uv/tig/IPython/pytest/Yazi/编译器需安装在远端，Python 选择不读取 VS Code Python 扩展的解释器设置，保持与原 Neovim 规则接近。
 
@@ -116,6 +116,8 @@ Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项�
 
 界面隐藏右侧 Activity Bar、编辑器操作图标、顶部命令中心和布局按钮；文件树仍可通过 `,f`、空格 `ft` 等快捷键使用。macOS 普通窗口的系统标题栏无法通过 VS Code 原生设置完全移除；需要全部隐藏时使用 **View → Appearance → Full Screen**（Ctrl-Cmd-F）。
 
+文件树关闭 Problems 的错误、警告装饰，保留 Git 的状态颜色和标记（如 M/U）；编辑器中的诊断提示及 Problems 面板仍可正常使用。
+
 Outline 单独放在左侧 Secondary Side Bar，文件树留在右侧 Primary Side Bar。`cn` 聚焦 Outline，Outline 内 Tab 回到第一个编辑组，`q` 收起左栏。大纲隐藏变量和常量，保留类、函数、方法等结构；原生过滤按符号类型生效，模块级变量和常量也会隐藏。视图位置由 VS Code 的用户布局状态保存，不在 settings.json 中；新机器需对 Outline 执行一次 Move View → New Secondary Side Bar。
 
 Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 内按 `Esc` 收起面板并返回编辑区；结果列表内还可按 `q` 退出，或按 Tab 返回编辑区并保留搜索面板（输入框内的 `q` / Tab 保持原有输入和导航行为）。此位置同样由用户布局状态保存；新机器对 Search 执行 Move View → New Panel，并将 Panel 位置设为 Bottom。
@@ -158,7 +160,7 @@ Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支
 
 仍未迁移的空格命令：`at`（翻译）、`tb`（textwidth 硬折行）、`tg`（休息提醒）、`tm`（表格模式）、`tr`（rsync）、`ts`（拼写检查）、`tt`（透明背景）。原配置中 `e` 只出现在 lazy 加载键列表，没有实际映射，不计作可迁移功能。
 
-此外仍未迁移：`,F` Git 文件专用搜索、`,h/i/j` 等 Telescope 列表，which-key 提示、undo tree、Shell snippets、Typst 的 `,x` 预览。函数头跳转已用 `gj` 和语言服务实现；macOS 输入法切换使用上文的 macism 配置。书签使用 [Bookmarks](https://github.com/alefragnani/vscode-bookmarks) 扩展，本机安装即可用于 Remote SSH；默认保存在 VS Code 工作区状态中，不向项目写入文件，也不自动导入旧 Neovim 书签。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
+此外仍未迁移：`,F` Git 文件专用搜索、`,h/i/j` 等 Telescope 列表，which-key 提示、undo tree、Shell snippets、Typst 的 `,x` 预览。函数头跳转已用 `gj` 和语言服务实现；输入法自动切换已禁用。书签使用 [Bookmarks](https://github.com/alefragnani/vscode-bookmarks) 扩展，本机安装即可用于 Remote SSH；默认保存在 VS Code 工作区状态中，不向项目写入文件，也不自动导入旧 Neovim 书签。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
 
 视觉/编辑差异：已安装并启用 Catppuccin Frappé，与 Neovim 使用同一配色分支；语法高亮仍由 VS Code 语言支持决定，不保证逐 token 相同。编辑器与集成终端使用 FiraCode Nerd Font，当前编辑器字号 22，集成终端字号 18；如果曾用快捷键临时缩放终端，实际观感可能仍有差异。`formatoptions` 对 VS Code 插入模式的自动续写注释不生效。原 `undofile` 的跨进程撤销不能当作 VS Code hot-exit/本地历史的同义功能，仍需单独选择方案。
 

@@ -60,10 +60,7 @@ if vim.fn.has("macunix") == 1 then
   for _, transition in ipairs({ "i:n", "ic:n" }) do
     vim.api.nvim_exec_autocmds("ModeChanged", { pattern = transition })
   end
-  equal(input_switches, {
-    { "/test/macism", "com.apple.keylayout.ABC" },
-    { "/test/macism", "com.apple.keylayout.ABC" },
-  })
+  equal(#input_switches, 0)
 end
 reset("hello world")
 keys("diw")
