@@ -12,6 +12,8 @@
 
 链接建立后，编辑本目录的设置或快捷键即可由 VS Code 自动读取，无需再次运行安装器；在 VS Code 设置界面中的修改也会写入仓库。Lua/JS 修改仍需重载窗口。新机器或恢复断开的链接时再运行安装器；绝对路径会按当前机器更新。已有 JSONC 注释时安装器拒绝写入，需要手工合并。首次链接保留用户独有设置，冲突项以仓库为准；快捷键按相同按键/条件合并。
 
+个人项目默认信任：用户设置 `security.workspace.trust.enabled=false` 关闭 Workspace Trust，本地和 Remote SSH 打开项目都无需逐个确认。修改后执行 **Developer: Reload Window**；新机器安装本目录配置后沿用。此设置对所有打开的项目生效，陌生仓库也不会进入 Restricted Mode；如需恢复检查，将其改为 `true`。参见 [Workspace Trust 官方说明](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust#can-i-disable-the-workspace-trust-feature)。
+
 安装器还会从 `nvim/snippets/` 的 C、C++、Markdown 文件生成 18 个原生 snippets，链接用户目录的 `snippets/dotfiles.code-snippets` 到 `vscode/generated/snippets.code-snippets`。片段内容请编辑原 SnipMate 文件，然后重新运行安装器并重载窗口；生成目录不提交到 Git。保留 `import/qpr` 等触发词、数字占位符和镜像，补全候选排序由 VS Code 负责。按当前文件的 VS Code 语言标识匹配，可以从补全列表或 Insert Snippet 选择，Tab/Shift-Tab 保留既有候选切换和片段跳转习惯。
 
 首轮安装前的备份是：
@@ -140,7 +142,6 @@ Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支
 | `gc` | 终端执行 `git commit --signoff`，保持原签署语义 |
 | `gb / gB / gm` | 终端查看全文件 blame、当前行 blame；替代原浮窗或分屏 |
 | `gx` | 切换 VS Code 行尾 blame 装饰，默认关闭 |
-| `cc / ch / cv` | 头/源文件切换，分别在当前组/下方分屏/右侧分屏打开；委托 clangd 或 Microsoft C/C++ 扩展 |
 | `gg / sg` | SCM 面板；替代 quickfix/Telescope 列表 |
 | `gh / gH` | 未暂存/已暂存改动的多文件 diff 汇总；编辑器和 Changes 等非输入区域均可使用，没有相应改动时由 VS Code 提示 |
 | `gs / gl` | tig status、当前文件 tig 历史；使用独立终端 |
@@ -166,7 +167,7 @@ Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支
 
 已为 ipp1-2161 的 C/C++ 安装并验证 clangd 扩展与服务；Python/Pylance/Ruff 的安装和远端环境配置见本文的 Python 环境一节。其他语言也需对应扩展。没有 provider 时 VS Code 会提示或不返回结果。tig、IPython、pytest、Yazi、编译器也需在终端环境中可用。Neovim 内部不重复启动 LSP。
 
-用户已确认 `S` 跨分屏可正常使用，保留原映射。已在真实 Remote 窗口验证 C++ 语言服务、头/源文件切换，以及分屏关闭、全局 buffer 删除和布局保留。Leap 标签颜色、跨应用剪贴板、未保存文档提示和失焦保存等细节仍可能与终端 Vim 有观感差异；这些细节未逐项进行 GUI 人工验收，后续按实际使用反馈调整，不宣称完全等价。
+用户已确认 `S` 跨分屏可正常使用，保留原映射。已在真实 Remote 窗口验证 C++ 语言服务，以及分屏关闭、全局 buffer 删除和布局保留。Leap 标签颜色、跨应用剪贴板、未保存文档提示和失焦保存等细节仍可能与终端 Vim 有观感差异；这些细节未逐项进行 GUI 人工验收，后续按实际使用反馈调整，不宣称完全等价。
 
 ## 验证
 
@@ -178,15 +179,13 @@ Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支
 
 `node vscode/tests/check-function-start.mjs` 验证 `gl` 的内外层函数选择、函数头重复跳转、构造函数、装饰器、远端符号及延迟响应时的光标保护。
 
-`node vscode/tests/check-language.mjs` 验证头/源切换的语言服务选择与分屏方向；缺少服务时不创建空分屏。
-
 `python3 vscode/tests/check-snippets.py` 验证 C/C++/Markdown 全部 18 个片段的覆盖率、语言作用域、数字占位符、Markdown 反引号和 C 字符串转义；这是转换与文件内容检查，不代替在编辑器中试用补全排序和片段展开。
 
 `node vscode/tests/check-remote.mjs` 用模拟远端文件接口验证 `.venv`/uv 选择、嵌套项目、带空格/引号路径、最近测试目标、保存取消、跨主机会话隔离和编译命令。这些检查不建立实际 SSH/容器连接；真实 Remote 连接、远端工具及语言服务仍需在目标环境验收。
 
 2026-10-30 已在 `xueshih@ipp1-2161:/home/xueshih/data/nv` 完成实际验收：SSH 运行器编译并运行 `decltype.cpp`、`fold-expression.cpp` 的受控副本（包含带空格/引号路径）；随后在真实 VS Code Remote 窗口打开 `cpp/template/fold-expression.cpp`，输入空格 `lr`，从集成终端确认 `sum = 10`、左折叠 `5`、右折叠 `9`。临时测试副本已清理。该记录证明单文件运行主流程，尚不涵盖各语言扩展的导航/补全能力。
 
-同日 C++ 语言服务验收：`decltype.cpp` 的定义查询返回 1 个位置、引用及重命名预览各 4 处，符号列表与格式化 provider 正常；实际按 `gd` 从调用处跳到第 62 行定义。受控 `.h/.cpp` 文件对用于验证实际 `cc/cv/ch`、`cg`、`q`、`bd`：删除文件 buffer 后其 3 个视图全部关闭，3 个分屏仍保留，随后可逐个关闭空分屏。重命名和格式化仅查询预览，未修改项目源文件。
+同日 C++ 语言服务验收：`decltype.cpp` 的定义查询返回 1 个位置、引用及重命名预览各 4 处，符号列表与格式化 provider 正常；实际按 `gd` 从调用处跳到第 62 行定义。受控文件用于验证实际 `cg`、`q`、`bd`：删除文件 buffer 后其 3 个视图全部关闭，3 个分屏仍保留，随后可逐个关闭空分屏。重命名和格式化仅查询预览，未修改项目源文件。
 
 2026-10-30 用户实际反馈：`S` 可以正常使用；该项验收依据为用户操作确认，而非自动化探测。
 

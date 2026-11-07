@@ -160,12 +160,6 @@ keys("<C-b>")
 equal(evaluations[#evaluations][2].args, {})
 keys("<space>bd")
 equal(evaluations[#evaluations][2].args.close, true)
-keys("<space>cc")
-assert(evaluations[#evaluations][2].args.split == nil)
-keys("<space>cv")
-equal(evaluations[#evaluations][2].args.split, "workbench.action.splitEditorRight")
-keys("<space>ch")
-equal(evaluations[#evaluations][2].args.split, "workbench.action.splitEditorDown")
 keys("<space>9")
 equal(evaluations[#evaluations][2].args.index, 8)
 keys("<space>0")
@@ -207,11 +201,16 @@ local pending = {
   at = true,
   tb = true, tg = true, tm = true, tr = true, ts = true, tt = true,
 }
+-- Source/header switching was explicitly removed from the VS Code setup.
+local removed = { cc = true, ch = true, cv = true }
+for suffix in pairs(removed) do
+  equal(vim.fn.maparg(" " .. suffix, "n"), "")
+end
 local seen, migrated, missing = {}, 0, 0
 for _, name in ipairs({ "which-key.lua", "toggleterm.lua", "util.lua" }) do
   local content = table.concat(vim.fn.readfile(root .. "/../nvim/lua/usr/" .. name), "\n")
   for suffix in content:gmatch('"<space>([^"\n]+)"') do
-    if not seen[suffix] and not groups[suffix] then
+    if not seen[suffix] and not groups[suffix] and not removed[suffix] then
       seen[suffix] = true
       local exists = vim.fn.maparg(" " .. suffix, "n") ~= ""
       assert(exists or pending[suffix], "Unclassified migration omission: <space>" .. suffix)

@@ -120,7 +120,6 @@ action("cm", "runCommands", "n", { commands = {
 } })
 -- Ctrl-I is handled by VS Code keybindings; Neovim aliases it to Tab.
 local files_script = table.concat(vim.fn.readfile(root .. "/vscode/files.js"), "\n")
-local header_script = table.concat(vim.fn.readfile(root .. "/vscode/header-source.js"), "\n")
 local references_script = table.concat(vim.fn.readfile(root .. "/vscode/references.js"), "\n")
 local function_start_script = table.concat(vim.fn.readfile(root .. "/vscode/function-start.js"), "\n")
 -- Migrate the function-start motion from nvim/lua/usr/nvim-treesitter.lua.
@@ -130,11 +129,6 @@ end, { desc = "Go to start of enclosing/previous function" })
 map("n", "gr", function()
   code.eval_async(references_script)
 end, { desc = "Go to references (exclude definitions)" })
-for key, split in pairs({ cc = "", ch = "workbench.action.splitEditorDown", cv = "workbench.action.splitEditorRight" }) do
-  map("n", "<space>" .. key, function()
-    code.eval_async(header_script, { args = { split = split ~= "" and split or nil } })
-  end, { desc = "Switch source/header" })
-end
 map("n", "<space>bd", function()
   code.eval_async(files_script, { args = { close = true } })
 end, { desc = "Delete current file buffer from all groups" })
