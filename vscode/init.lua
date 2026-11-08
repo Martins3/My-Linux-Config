@@ -16,6 +16,7 @@ vim.opt.formatoptions:remove({ "c", "r", "o" })
 vim.opt.swapfile = false
 vim.opt.backup = false
 vim.opt.writebackup = false
+vim.opt.belloff = "all"
 
 require("nvim-surround").setup()
 -- Keep cs for horizontal splitting, including after plugin startup runs.

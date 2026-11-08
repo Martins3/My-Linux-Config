@@ -18,6 +18,10 @@
   },
   "editor.lineNumbers": "on",
   "editor.inlayHints.enabled": "off",
+  "accessibility.signalOptions.volume": 0,
+  "accessibility.signals.terminalBell": {
+    "sound": "off"
+  },
   "python-envs.terminal.autoActivationType": "command",
   "python.terminal.activateEnvironment": true,
   "terminal.integrated.profiles.linux": {
