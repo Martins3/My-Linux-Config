@@ -35,7 +35,7 @@ def convert_snippets(source_dir):
             if name in result:
                 raise ValueError(f"Duplicate snippet prefix needs manual conversion: {name}")
             result[name] = {
-                "scope": scope, "prefix": current[0],
+                "scope": "cpp,cuda-cpp" if scope == "cpp" else scope, "prefix": current[0],
                 "body": content.replace(r"\`", "`").split("\n"),
                 "description": current[1] if len(current) > 1 else current[0],
             }
@@ -54,6 +54,23 @@ def convert_snippets(source_dir):
             elif not line.startswith("#"):
                 raise ValueError(f"Unsupported SnipMate directive: {line}")
         finish()
+    return result
+
+
+def load_friendly_snippets(source_dir):
+    """Reuse the same TextMate corpus as terminal Neovim in native VS Code."""
+    manifest = json.loads((source_dir / "package.json").read_text())
+    result = {}
+    for entry in manifest["contributes"]["snippets"]:
+        languages = entry["language"]
+        if isinstance(languages, str):
+            languages = [languages]
+        if "cpp" in languages:
+            languages = [*languages, "cuda-cpp"]
+        for name, snippet in json.loads((source_dir / entry["path"]).read_text()).items():
+            result[f"friendly.{entry['path']}.{name}"] = {
+                **snippet, "scope": ",".join(languages),
+            }
     return result
 
 
@@ -97,6 +114,11 @@ def main():
         "vscode-neovim.neovimInitVimPaths.darwin": str(ROOT / "init.lua"),
     })
     data = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "nvim"
+    friendly = data / "vscode-plugins/friendly-snippets"
+    if not friendly.exists():
+        friendly.parent.mkdir(parents=True, exist_ok=True)
+        run("git", "clone", "https://github.com/rafamadriz/friendly-snippets.git", str(friendly))
+    snippets = {**load_friendly_snippets(friendly), **snippets}
     for name, url in json.loads((ROOT / "plugins.json").read_text()).items():
         target = data / "vscode-plugins" / name
         if not target.exists():

@@ -56,6 +56,8 @@
   "problems.decorations.enabled": false,
   "git.decorations.enabled": true,
   "editor.tabCompletion": "onlySnippets",
+  "editor.snippetSuggestions": "top",
+  "editor.suggest.showSnippets": true,
   "editor.acceptSuggestionOnEnter": "on",
   "window.zoomLevel": 1.8,
   "editor.fontSize": 13,
@@ -64,6 +66,7 @@
   "terminal.integrated.fontFamily": "'FiraCode Nerd Font', monospace",
   "terminal.integrated.suggest.enabled": false,
   "chat.disableAIFeatures": true,
+  "chatgpt.commentCodeLensEnabled": false,
   "editor.minimap.enabled": false,
   "workbench.colorTheme": "Catppuccin Frappé",
   "extensions.experimental.affinity": {

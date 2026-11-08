@@ -14,13 +14,17 @@
 
 个人项目默认信任：用户设置 `security.workspace.trust.enabled=false` 关闭 Workspace Trust，本地和 Remote SSH 打开项目都无需逐个确认。修改后执行 **Developer: Reload Window**；新机器安装本目录配置后沿用。此设置对所有打开的项目生效，陌生仓库也不会进入 Restricted Mode；如需恢复检查，将其改为 `true`。参见 [Workspace Trust 官方说明](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust#can-i-disable-the-workspace-trust-feature)。
 
-安装器还会从 `nvim/snippets/` 的 C、C++、Markdown 文件生成 18 个原生 snippets，链接用户目录的 `snippets/dotfiles.code-snippets` 到 `vscode/generated/snippets.code-snippets`。片段内容请编辑原 SnipMate 文件，然后重新运行安装器并重载窗口；生成目录不提交到 Git。保留 `import/qpr` 等触发词、数字占位符和镜像，补全候选排序由 VS Code 负责。按当前文件的 VS Code 语言标识匹配，可以从补全列表或 Insert Snippet 选择，Tab/Shift-Tab 保留既有候选切换和片段跳转习惯。
+安装器会加载与终端 Neovim 相同的 [friendly-snippets](https://github.com/rafamadriz/friendly-snippets) 通用片段库，并从 `nvim/snippets/` 的 C、C++、Markdown 文件转换 18 个自定义片段，生成原生 VS Code snippets。通用库独立克隆到 Neovim 数据目录的 `vscode-plugins/friendly-snippets/`，已有库可在该目录运行 `git pull --ff-only` 更新。用户目录的 `snippets/dotfiles.code-snippets` 链接到 `vscode/generated/snippets.code-snippets`；生成目录不提交到 Git。自定义片段请编辑原 SnipMate 文件，然后重新运行安装器并重载窗口。
+
+插入模式输入 `for`、`if`、Python 的 `def`，或自定义 `import/qpr` 等触发词，从补全列表选中片段按 Enter 展开；没有弹出列表时，可通过命令面板 **Insert Snippet** 选择。Tab 支持片段补全及占位符前进，Shift-Tab 后退，补全列表可见时沿用既有候选切换习惯。片段候选置顶；C++ 通用及自定义片段同时覆盖 `cpp` 和 CUDA 的 `cuda-cpp`，适用于 `.cpp/.cu/.cuh`。本机用户 snippets 可用于 Remote SSH 窗口，无需复制到各远端项目。
 
 首轮安装前的备份是：
 
 `~/Library/Application Support/Code/User/dotfiles-backup-20261030-152939-437641/`
 
 ## Codex 与本机代理
+
+`chatgpt.commentCodeLensEnabled=false` 关闭 TODO 注释上方的 **Implement with Codex** 提示。
 
 Mac 本机需要安装主扩展 `openai.chatgpt`；`openai.codex-audio` 只提供麦克风支持，不能代替主扩展。隐藏 Activity Bar 后，可用命令面板的 **Codex: Open Codex Sidebar** 打开。
 
@@ -179,7 +183,7 @@ Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支
 
 `node vscode/tests/check-function-start.mjs` 验证 `gl` 的内外层函数选择、函数头重复跳转、构造函数、装饰器、远端符号及延迟响应时的光标保护。
 
-`python3 vscode/tests/check-snippets.py` 验证 C/C++/Markdown 全部 18 个片段的覆盖率、语言作用域、数字占位符、Markdown 反引号和 C 字符串转义；这是转换与文件内容检查，不代替在编辑器中试用补全排序和片段展开。
+`python3 vscode/tests/check-snippets.py` 验证 C/C++/Markdown 全部 18 个自定义片段的覆盖率、CUDA 作用域、数字占位符、Markdown 反引号和 C 字符串转义；存在已安装的 friendly-snippets 时，还检查通用库的 CUDA/C++ 循环、Python 函数和 Shell 条件片段。这些是转换与文件内容检查，不代替在编辑器中试用补全排序和片段展开。
 
 `node vscode/tests/check-remote.mjs` 用模拟远端文件接口验证 `.venv`/uv 选择、嵌套项目、带空格/引号路径、最近测试目标、保存取消、跨主机会话隔离和编译命令。这些检查不建立实际 SSH/容器连接；真实 Remote 连接、远端工具及语言服务仍需在目标环境验收。
 
