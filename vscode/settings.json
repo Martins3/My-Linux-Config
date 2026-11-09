@@ -33,6 +33,13 @@
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff"
   },
+  "[markdown]": {
+    "editor.quickSuggestions": {
+      "other": "on",
+      "comments": "off",
+      "strings": "off"
+    }
+  },
   "editor.wordWrap": "off",
   "editor.renderLineHighlight": "line",
   "editor.occurrencesHighlight": "off",
@@ -45,6 +52,10 @@
   "outline.showVariables": false,
   "outline.showConstants": false,
   "workbench.editor.enablePreview": false,
+  "workbench.editor.limit.enabled": true,
+  "workbench.editor.limit.value": 6,
+  "workbench.editor.limit.perEditorGroup": false,
+  "workbench.editor.limit.excludeDirty": false,
   "workbench.editor.showTabs": "none",
   "workbench.editor.closeEmptyGroups": false,
   "files.autoSave": "onFocusChange",

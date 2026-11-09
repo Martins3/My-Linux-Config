@@ -154,6 +154,8 @@ for key, direction in pairs({ ["]c"] = "next", ["[c"] = "previous" }) do
   keys(key)
   equal(evaluations[#evaluations][2].args.direction, direction)
 end
+keys(",F")
+equal(evaluations[#evaluations][1], table.concat(vim.fn.readfile(root .. "/find-files.js"), "\n"))
 keys(",b")
 equal(evaluations[#evaluations][2].args, {})
 keys("<C-b>")

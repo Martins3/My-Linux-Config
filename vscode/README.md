@@ -20,6 +20,8 @@
 
 插入模式输入 `for`、`if`、Python 的 `def`，或自定义 `import/qpr` 等触发词，从补全列表选中片段按 Enter 展开；没有弹出列表时，可通过命令面板 **Insert Snippet** 选择。Tab 支持片段补全及占位符前进，Shift-Tab 后退，补全列表可见时沿用既有候选切换习惯。片段候选置顶；C++ 通用及自定义片段同时覆盖 `cpp` 和 CUDA 的 `cuda-cpp`，适用于 `.cpp/.cu/.cuh`。本机用户 snippets 可用于 Remote SSH 窗口，无需复制到各远端项目。
 
+Markdown 已开启正文自动补全提示：输入 `date`，选中同名片段按 Enter，展开为当天的 `YYYY-MM-DD`（日期在展开时计算）。该片段来自共用 friendly-snippets；`qpr` 来自自定义片段，在 C 中展开为带位置标记的 `printf`，在 C++/CUDA 中展开为 `std::cout`。补全列表可见时 Tab 仍用于切换候选，Enter 确认展开。
+
 首轮安装前的备份是：
 
 `~/Library/Application Support/Code/User/dotfiles-backup-20261030-152939-437641/`
@@ -86,7 +88,7 @@ Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项�
 
 以下编辑器映射在普通模式生效；带“选区”的条目也支持可视模式。插入模式保留 VS Code 原生补全、片段和快捷键。
 
-`,f / ,c / ,b / ,g` 也可在欢迎页、文件树等没有编辑器焦点的区域使用，通过 VS Code 原生快捷键处理；输入框和终端除外。编辑器内仍交给 Neovim，避免截断其他逗号前缀映射。普通模式依次按逗号、`f`，中间不输入空格；编辑器内按键间隔需小于原配置的 300ms。
+`,f / ,F / ,c / ,b / ,g` 也可在欢迎页、文件树等没有编辑器焦点的区域使用，通过 VS Code 快捷键处理；`,F`、`,b` 需要 Neovim 已初始化且处于普通模式。输入框和终端除外。编辑器内仍交给 Neovim，避免截断其他逗号前缀映射。普通模式依次按逗号、`f`，中间不输入空格；编辑器内按键间隔需小于原配置的 300ms。
 
 | 按键 | 行为 | 还原程度 |
 | --- | --- | --- |
@@ -96,7 +98,7 @@ Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项�
 | `ys / ds / yss` 等 | surround | 已测试；`cs` 留给水平分屏，与原配置一致 |
 | `f / F / t / T` | Leap 增强查找和重复遍历 | 复用原逻辑；已测试 `f/t` 和 `df`、`vf` |
 | `s / S` | Leap 当前窗口、其他 Neovim 窗口跳转 | 保留原映射；用户已确认 `S` 跨分屏可正常使用 |
-| `,f / ,c / ,b` | 快速打开、最近文件、全局文件列表 | `Ctrl+B` 也可打开 `,b` 列表，按文件名选择并在当前分屏打开；跨组去重，无 frecency 数据库 |
+| `,f / ,F / ,c / ,b` | 原生快速打开、相对路径搜索、最近文件、全局文件列表 | `,f` 使用原生 Quick Open；`,F` 按整条相对路径匹配；`Ctrl+B` 也可打开 `,b` 列表，按文件名选择并在当前分屏打开；跨组去重，无 frecency 数据库 |
 | `,g / ,G` | 项目搜索、搜索当前单词 | 底部 Search 面板；遵循 VS Code 排除规则 |
 | `,o / ,s` | 当前文件符号、工作区符号 | 依赖对应语言扩展 |
 | `,k` | 选择配色主题 | 使用 VS Code 主题选择器 |
@@ -167,7 +169,7 @@ Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支
 
 仍未迁移的空格命令：`at`（翻译）、`tb`（textwidth 硬折行）、`tg`（休息提醒）、`tm`（表格模式）、`tr`（rsync）、`ts`（拼写检查）、`tt`（透明背景）。原配置中 `e` 只出现在 lazy 加载键列表，没有实际映射，不计作可迁移功能。
 
-此外仍未迁移：`,F` Git 文件专用搜索、`,h/i/j` 等 Telescope 列表，which-key 提示、undo tree、Shell snippets、Typst 的 `,x` 预览。函数头跳转已用 `gj` 和语言服务实现；输入法自动切换已禁用。书签使用 [Bookmarks](https://github.com/alefragnani/vscode-bookmarks) 扩展，本机安装即可用于 Remote SSH；默认保存在 VS Code 工作区状态中，不向项目写入文件，也不自动导入旧 Neovim 书签。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
+此外仍未迁移：Git 文件专用搜索（原 `,F`，现改为相对路径搜索）、`,h/i/j` 等 Telescope 列表，which-key 提示、undo tree、Shell snippets、Typst 的 `,x` 预览。函数头跳转已用 `gj` 和语言服务实现；输入法自动切换已禁用。书签使用 [Bookmarks](https://github.com/alefragnani/vscode-bookmarks) 扩展，本机安装即可用于 Remote SSH；默认保存在 VS Code 工作区状态中，不向项目写入文件，也不自动导入旧 Neovim 书签。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
 
 视觉/编辑差异：已安装并启用 Catppuccin Frappé，与 Neovim 使用同一配色分支；语法高亮仍由 VS Code 语言支持决定，不保证逐 token 相同。编辑器与集成终端使用 FiraCode Nerd Font，当前编辑器字号 22，集成终端字号 18；如果曾用快捷键临时缩放终端，实际观感可能仍有差异。`formatoptions` 对 VS Code 插入模式的自动续写注释不生效。原 `undofile` 的跨进程撤销不能当作 VS Code hot-exit/本地历史的同义功能，仍需单独选择方案。
 
@@ -178,6 +180,12 @@ Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支
 ## 验证
 
 仓库根目录运行 `nvim --headless -u NONE -l vscode/tests/check.lua`。它实际执行文本编辑、surround、预定义宏、Leap 的普通/可视/操作符跳转，并用桥接替身核对 VS Code 命令和选区映射，确认没有加载终端插件或 LSP。
+
+`,f` 保留原生 Quick Open。`,F` 使用整条项目相对路径作为显示和模糊匹配文本，例如输入 `cutlass` 后浏览该目录的候选，再补充路径缩小范围；多根工作区加上根目录名，Remote SSH 保留远端 URI。首次打开扫描工作区，可按 Esc 取消；大仓库可能需要等待。之后使用内存缓存，30 秒内重复打开不扫描；缓存过期时先显示旧候选，同时后台刷新。新增或删除文件在刷新后体现；切换工作区、远端主机或更改 `files.exclude` 后重新扫描，重载窗口或扩展会清空缓存。候选生成不再进行全量字母排序。使用 VS Code `workspace.findFiles` 默认文件排除规则（`files.exclude`），不自动套用 `search.exclude`，也不保证复现 Quick Open 的 Git ignore 行为。无工作区时回退到原生 Quick Open；原生 `⌘P` 保持不变。
+
+打开的编辑器使用 VS Code 原生数量限制：所有分屏合计 6 个，超出时自动关闭最久未使用的可关闭编辑器，因此 `,b` 的候选也会减少。同一文件在不同分屏打开会分别计数。未保存、固定（sticky）等不可自动关闭的编辑器会保留，必要时可能暂时超过 6 个；`excludeDirty: false` 让未保存文件也占用额度，避免在 6 个之外额外累积普通文件。
+
+`node vscode/tests/check-find-files.mjs` 验证相对路径标签、缓存复用和失效、后台刷新及取消、远端 URI、目标编辑组、多根工作区和错误处理；实际模糊排序与大型远端项目的响应时间仍需在 VS Code 中试用。
 
 `node vscode/tests/check-files.mjs` 验证跨组文件选择、去重、特殊标签过滤、目标编辑组和越界编号。当前编号基于所有组的标签顺序；移动或关闭标签会改变编号。
 

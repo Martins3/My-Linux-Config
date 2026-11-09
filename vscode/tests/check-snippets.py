@@ -29,10 +29,13 @@ corpora = [
 friendly_dir = next((p for p in corpora if (p / "package.json").exists()), None)
 if friendly_dir is not None:
     friendly = load_friendly_snippets(friendly_dir)
+    dates = [s for s in friendly.values() if s.get("prefix") == "date"
+             and "markdown" in s["scope"].split(",")]
+    assert any(s["body"] == ["${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DATE}"] for s in dates)
     for language, prefix in [("cuda-cpp", "for"), ("cpp", "for"), ("python", "def"), ("shellscript", "if")]:
         assert any(
             language in s["scope"].split(",")
             and prefix in (s["prefix"] if isinstance(s["prefix"], list) else [s["prefix"]])
             for s in friendly.values()
         ), (language, prefix)
-    print(f"PASS: {len(friendly)} upstream snippets; CUDA/C++ loops, Python functions, shell conditionals")
+    print(f"PASS: {len(friendly)} upstream snippets; dynamic Markdown date, CUDA/C++ loops, Python functions, shell conditionals")

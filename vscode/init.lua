@@ -121,6 +121,10 @@ action("cm", "runCommands", "n", { commands = {
 } })
 -- Ctrl-I is handled by VS Code keybindings; Neovim aliases it to Tab.
 local files_script = table.concat(vim.fn.readfile(root .. "/vscode/files.js"), "\n")
+local find_files_script = table.concat(vim.fn.readfile(root .. "/vscode/find-files.js"), "\n")
+map("n", ",F", function()
+  code.eval_async(find_files_script)
+end, { desc = "Find files by workspace-relative path" })
 local references_script = table.concat(vim.fn.readfile(root .. "/vscode/references.js"), "\n")
 local function_start_script = table.concat(vim.fn.readfile(root .. "/vscode/function-start.js"), "\n")
 -- Migrate the function-start motion from nvim/lua/usr/nvim-treesitter.lua.

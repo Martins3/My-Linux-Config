@@ -58,6 +58,12 @@
     "when": "!editorTextFocus && !inputFocus && !terminalFocus"
   },
   {
+    "key": ", shift+f",
+    "command": "vscode-neovim.send",
+    "args": ",F",
+    "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
+  },
+  {
     "key": ", c",
     "command": "workbench.action.openRecent",
     "when": "!editorTextFocus && !inputFocus && !terminalFocus"
