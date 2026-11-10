@@ -83,6 +83,11 @@
   "workbench.editor.editorActionsLocation": "hidden",
   "explorer.compactFolders": false,
   "explorer.excludeGitIgnore": true,
+  "search.useIgnoreFiles": true,
+  "search.quickOpen.includeHistory": false,
+  "search.experimental.useIgnoreFilesInFindFiles": true,
+  "workbench.tree.indent": 20,
+  "workbench.tree.renderIndentGuides": "always",
   "problems.decorations.enabled": false,
   "git.decorations.enabled": true,
   "editor.tabCompletion": "onlySnippets",
@@ -114,5 +119,6 @@
   "remote.SSH.useLocalServer": true,
   "remote.SSH.enableDynamicForwarding": false,
   "git.blame.editorDecoration.enabled": false,
-  "git.openRepositoryInParentFolders": "always"
+  "git.openRepositoryInParentFolders": "always",
+  "gitlens.graph.details.location": "auto"
 }

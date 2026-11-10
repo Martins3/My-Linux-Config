@@ -6,13 +6,18 @@ const execute = new (Object.getPrototypeOf(async function () {}).constructor)('v
 const uris = ['cutlass/docs/simple.md', 'other/cutlass.md'].map(path => ({
   path, toString: () => `vscode-remote://ssh-remote+test/project/${path}`,
 }));
-let accept, hide, picker, pendingSearch, opened, token, fallback, error;
+let accept, hide, picker, pendingSearch, opened, token, information, error;
 let scans = 0;
 let excludes = {};
+let ignoreFiles = true;
+let watcherCount = 0;
+const ignoreEvents = {};
 const folder = (host = 'test') => ({ name: 'project', uri: {
   toString: () => `vscode-remote://ssh-remote+${host}/project`,
 } });
 delete globalThis.dotfilesFindFilesCache;
+delete globalThis.dotfilesFindFilesIgnoreWatcher;
+delete globalThis.dotfilesFindFilesIgnoreVersion;
 const vscode = {
   CancellationTokenSource: class {
     token = { isCancellationRequested: false };
@@ -20,14 +25,23 @@ const vscode = {
     cancel() { this.token.isCancellationRequested = true; }
     dispose() {}
   },
-  commands: { executeCommand: async command => { fallback = command; } },
+  commands: { executeCommand: async () => { throw new Error('Do not fall back to editor history'); } },
   workspace: {
     workspaceFolders: [folder()],
-    getConfiguration: () => ({ get: () => excludes }),
+    getConfiguration: section => ({ get: key => section === 'files' ? excludes : key === 'useIgnoreFiles' ? ignoreFiles : undefined }),
+    createFileSystemWatcher: pattern => {
+      assert.equal(pattern, '**/{.ignore,.gitignore,.rgignore}');
+      watcherCount++;
+      return {
+        onDidChange: callback => { ignoreEvents.change = callback; },
+        onDidCreate: callback => { ignoreEvents.create = callback; },
+        onDidDelete: callback => { ignoreEvents.delete = callback; },
+      };
+    },
     asRelativePath: (uri, multiRoot) => `${multiRoot ? 'project/' : ''}${uri.path}`,
     findFiles: (include, exclude, max, passedToken) => {
       scans++;
-      assert.equal(include, '**/*');
+      assert.equal(include, ''); // A positive glob would override ignore rules.
       assert.equal(exclude, undefined);
       assert.equal(max, undefined);
       assert.equal(passedToken, token);
@@ -43,6 +57,7 @@ const vscode = {
     }),
     showTextDocument: async (uri, options) => { opened = { uri, options }; },
     showErrorMessage: message => { error = message; },
+    showInformationMessage: message => { information = message; },
   },
 };
 const flush = () => new Promise(resolve => setImmediate(resolve));
@@ -66,6 +81,9 @@ hide();
 await run;
 await flush();
 assert.equal(scans, initialScans);
+assert.equal(picker.matchOnDescription, false);
+assert.equal(globalThis.dotfilesFindFilesCache.items[0].label, 'cutlass/docs/simple.md');
+assert.equal(watcherCount, 1);
 // An expired cache remains immediately usable while a slow refresh is pending.
 globalThis.dotfilesFindFilesCache.updatedAt = 0;
 let resolveRefresh;
@@ -135,12 +153,45 @@ assert.equal(picker.items, undefined);
 await flush();
 hide();
 await run;
+// Settings and ignore-file changes invalidate even a fresh shared cache.
+ignoreFiles = false;
+run = execute(vscode);
+assert.equal(picker.items, undefined);
+await flush();
+hide();
+await run;
+for (const event of ['change', 'create', 'delete']) {
+  ignoreEvents[event]();
+  run = execute(vscode);
+  assert.equal(picker.items, undefined);
+  await flush();
+  hide();
+  await run;
+}
+// An old scan cannot make its pre-ignore-change cache valid again.
+ignoreEvents.change();
+pendingSearch = new Promise(resolve => { resolveSearch = resolve; });
+run = execute(vscode);
+await flush();
+ignoreEvents.change();
+resolveSearch(uris);
+await flush();
+hide();
+await run;
+pendingSearch = Promise.resolve(uris);
+run = execute(vscode);
+assert.equal(picker.items, undefined);
+await flush();
+hide();
+await run;
 delete globalThis.dotfilesFindFilesCache;
 pendingSearch = Promise.reject(new Error('offline'));
 await execute(vscode);
 assert.match(error, /offline/);
 vscode.workspace.workspaceFolders = [];
 await execute(vscode);
-assert.equal(fallback, 'workbench.action.quickOpen');
+assert.match(information, /项目文件夹/);
 delete globalThis.dotfilesFindFilesCache;
-console.log('PASS: relative paths, cache reuse/invalidation, nonblocking refresh, remote URI, cancellation, errors');
+delete globalThis.dotfilesFindFilesIgnoreWatcher;
+delete globalThis.dotfilesFindFilesIgnoreVersion;
+console.log('PASS: path labels, cache, ignore changes/settings, stale scans, remote URI, cancellation, errors');

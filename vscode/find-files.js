@@ -1,15 +1,31 @@
-// Match the whole workspace-relative path, without a separate filename label.
+// Match real workspace files by their full relative path.
 if (!vscode.workspace.workspaceFolders?.length) {
-  await vscode.commands.executeCommand('workbench.action.quickOpen');
+  vscode.window.showInformationMessage('请先打开项目文件夹再搜索文件。');
   return;
 }
 const viewColumn = vscode.window.tabGroups.activeTabGroup.viewColumn;
+// Let VS Code/ripgrep parse nested ignore files and negation. One watcher per
+// extension host invalidates the next search, including after an in-flight scan.
+if (!globalThis.dotfilesFindFilesIgnoreWatcher) {
+  const watcher = vscode.workspace.createFileSystemWatcher('**/{.ignore,.gitignore,.rgignore}');
+  const invalidate = () => {
+    globalThis.dotfilesFindFilesIgnoreVersion = (globalThis.dotfilesFindFilesIgnoreVersion || 0) + 1;
+  };
+  watcher.onDidChange(invalidate);
+  watcher.onDidCreate(invalidate);
+  watcher.onDidDelete(invalidate);
+  globalThis.dotfilesFindFilesIgnoreWatcher = watcher;
+}
 // Include remote authority and folder-scoped exclusions so another workspace's
 // results never leak into this picker. Cache only the last workspace in memory.
-const cacheKey = JSON.stringify(vscode.workspace.workspaceFolders.map(folder => [
-  folder.uri.toString(), folder.name,
-  vscode.workspace.getConfiguration('files', folder.uri).get('exclude'),
-]));
+const cacheKey = JSON.stringify([globalThis.dotfilesFindFilesIgnoreVersion || 0,
+  vscode.workspace.workspaceFolders.map(folder => [
+    folder.uri.toString(), folder.name,
+    vscode.workspace.getConfiguration('files', folder.uri).get('exclude'),
+    ['experimental.useIgnoreFilesInFindFiles', 'useIgnoreFiles', 'useParentIgnoreFiles',
+      'useGlobalIgnoreFiles', 'followSymlinks'].map(key => vscode.workspace.getConfiguration('search', folder.uri).get(key)),
+  ]),
+]);
 const cached = globalThis.dotfilesFindFilesCache;
 const cache = cached?.key === cacheKey ? cached : undefined;
 const needsRefresh = !cache || Date.now() - cache.updatedAt >= 30_000;
@@ -31,7 +47,8 @@ const finished = new Promise(resolve => {
 // Keep remote URIs intact; use VS Code's workspace search rather than local fs.
 picker.show();
 const search = !needsRefresh ? Promise.resolve() : Promise.resolve()
-  .then(() => vscode.workspace.findFiles('**/*', undefined, undefined, cancellation.token))
+  // A positive **/* glob overrides ignore rules; an empty include does not.
+  .then(() => vscode.workspace.findFiles('', undefined, undefined, cancellation.token))
   .then(uris => {
     if (cancellation.token.isCancellationRequested) return;
     const multiRoot = vscode.workspace.workspaceFolders.length > 1;

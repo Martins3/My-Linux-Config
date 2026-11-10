@@ -128,7 +128,7 @@ Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项�
 | `ys / ds / yss` 等 | surround | 已测试；`cs` 留给水平分屏，与原配置一致 |
 | `f / F / t / T` | Leap 增强查找和重复遍历 | 复用原逻辑；已测试 `f/t` 和 `df`、`vf` |
 | `s / S` | Leap 当前窗口、其他 Neovim 窗口跳转 | 保留原映射；用户已确认 `S` 跨分屏可正常使用 |
-| `,f / ,F / ,c / ,b` | 原生快速打开、相对路径搜索、最近文件、全局文件列表 | `,f` 使用原生 Quick Open；`,F` 按整条相对路径匹配；`Ctrl+B` 也可打开 `,b` 列表，按文件名选择并在当前分屏打开；跨组去重，无 frecency 数据库 |
+| `,f / ,F / ,c / ,b` | 原生快速打开、相对路径搜索、最近项目、全局文件列表 | `,f` 使用原生 Quick Open，输入查询时排除历史候选；`,F` 只查工作区实际文件并遵循 ignore 规则；`Ctrl+B` 也可打开 `,b` 列表，按文件名选择并在当前分屏打开；跨组去重，无 frecency 数据库 |
 | `,g / ,G` | 项目搜索、搜索当前单词 | 底部 Search 面板；遵循 VS Code 排除规则 |
 | `,o / ,s` | 当前文件符号、工作区符号 | 依赖对应语言扩展 |
 | `,k` | 选择配色主题 | 使用 VS Code 主题选择器 |
@@ -152,11 +152,13 @@ Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项�
 
 Markdown 的 `,x` 打开侧边预览后，将焦点恢复到原源码分屏并保留选区，避免 Vim 按键落入预览 Webview；本地与 Remote SSH 使用相同行为。在预览页按 `Esc` 可通过原生 `markdown.showSource` 返回源码。
 
+文件树每级缩进设为 20px，并始终显示层级参考线，方便区分嵌套目录；使用 `workbench.tree.indent` 和 `workbench.tree.renderIndentGuides`，也会作用于其他采用同类树控件的视图。
+
 默认绝对行号、不折行、当前行高亮、取消预览标签，右侧文件树逐层显示目录，并与 nvim-tree 一样隐藏 Git 忽略文件。各分屏的标签栏隐藏，使用 `,b` 或 `Ctrl+B` 按文件名选择全局已打开文件，在当前分屏切换；编辑器内 `Ctrl+B` 仅在普通模式生效，也支持文件树等非输入区域，保留输入框和终端的原有行为。VS Code 的原生标签仍分别属于各编辑组。补全列表打开时 Tab/Shift-Tab 切换候选，Enter 确认；没有候选时保留片段跳转和缩进。离开编辑器或窗口失焦时自动保存；无文件名的新文档仍需手动选择保存位置。
 
 关闭光标所在符号的自动引用高亮和选中文本的同词高亮，隐藏每个编辑器分屏右侧的纵向滚动条及位置标记栏，滚动条宽度设为 0，并隐藏光标位置标记；鼠标滚轮、键盘滚动、主动搜索和 `gr` 查引用仍可使用。
 
-界面隐藏右侧 Activity Bar、编辑器操作图标、顶部命令中心和布局按钮；文件树仍可通过 `,f`、空格 `ft` 等快捷键使用。macOS 普通窗口的系统标题栏无法通过 VS Code 原生设置完全移除；需要全部隐藏时使用 **View → Appearance → Full Screen**（Ctrl-Cmd-F）。
+界面隐藏右侧 Activity Bar、编辑器操作图标、顶部命令中心和布局按钮；空格 `ft` 打开文件树，`,f` 按文件名搜索。macOS 普通窗口的系统标题栏无法通过 VS Code 原生设置完全移除；需要全部隐藏时使用 **View → Appearance → Full Screen**（Ctrl-Cmd-F）。
 
 文件树关闭 Problems 的错误、警告装饰，保留 Git 的状态颜色和标记（如 M/U）；编辑器中的诊断提示及 Problems 面板仍可正常使用。
 
@@ -235,11 +237,19 @@ Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改�
 
 仓库根目录运行 `nvim --headless -u NONE -l vscode/tests/check.lua`。它实际执行文本编辑、surround、预定义宏、Leap 的普通/可视/操作符跳转，并用桥接替身核对 VS Code 命令和选区映射，确认没有加载终端插件或 LSP。
 
-`,f` 保留原生 Quick Open。`,F` 使用整条项目相对路径作为显示和模糊匹配文本，例如输入 `cutlass` 后浏览该目录的候选，再补充路径缩小范围；多根工作区加上根目录名，Remote SSH 保留远端 URI。首次打开扫描工作区，可按 Esc 取消；大仓库可能需要等待。之后使用内存缓存，30 秒内重复打开不扫描；缓存过期时先显示旧候选，同时后台刷新。新增或删除文件在刷新后体现；切换工作区、远端主机或更改 `files.exclude` 后重新扫描，重载窗口或扩展会清空缓存。候选生成不再进行全量字母排序。使用 VS Code `workspace.findFiles` 默认文件排除规则（`files.exclude`），不自动套用 `search.exclude`，也不保证复现 Quick Open 的 Git ignore 行为。无工作区时回退到原生 Quick Open；原生 `⌘P` 保持不变。
+`,f` 使用 VS Code 原生 Quick Open，与 `⌘P` 相同。`search.quickOpen.includeHistory=false` 让输入查询时只搜索文件，避免混入 Git `(Index)` / diff 历史候选；空输入时仍按 VS Code 原生行为显示最近打开记录。
+
+`,F` 使用整条项目相对路径匹配，例如输入 `cutlass` 后浏览该目录的候选，再补充路径缩小范围。它只列工作区实际文件，不读取编辑器历史；多根工作区的相对路径加上根目录名，Remote SSH 保留远端 URI，没有工作区时提示先打开项目。
+
+`,F` 首次打开扫描工作区，可按 Esc 取消；大仓库可能需要等待。之后使用内存缓存，30 秒内重复打开不扫描；缓存过期时先显示旧候选，同时后台刷新。普通文件的新增或删除在刷新后体现；在工作区内创建、修改、删除 `.ignore`、`.gitignore`、`.rgignore` 后，下次打开立即重新扫描。切换工作区、远端主机或更改文件排除/ignore 搜索设置也会使缓存失效，重载窗口或扩展清空缓存。候选不做全量字母排序。
+
+排除规则由 VS Code/ripgrep 原生处理，支持 `.ignore`、嵌套规则、目录和 `!` 否定规则，同时保留 `files.exclude`；旧 `findFiles` API 不自动套用 `search.exclude`。当前配置启用 `search.useIgnoreFiles` 和 VS Code 的实验开关 `search.experimental.useIgnoreFilesInFindFiles`，并用空 include 调用 `workspace.findFiles`，避免正向 `**/*` glob 覆盖 ignore 规则。该开关也会让其他使用旧 `findFiles` API 且未显式禁用排除规则的扩展遵循 ignore 文件。
 
 打开的编辑器使用 VS Code 原生数量限制：所有分屏合计 6 个，超出时自动关闭最久未使用的可关闭编辑器，因此 `,b` 的候选也会减少。同一文件在不同分屏打开会分别计数。未保存、固定（sticky）等不可自动关闭的编辑器会保留，必要时可能暂时超过 6 个；`excludeDirty: false` 让未保存文件也占用额度，避免在 6 个之外额外累积普通文件。
 
-`node vscode/tests/check-find-files.mjs` 验证相对路径标签、缓存复用和失效、后台刷新及取消、远端 URI、目标编辑组、多根工作区和错误处理；实际模糊排序与大型远端项目的响应时间仍需在 VS Code 中试用。
+`node vscode/tests/check-find-files.mjs` 验证相对路径标签、缓存、ignore 文件与设置变更后的失效、旧扫描隔离、后台刷新及取消、远端 URI、目标编辑组、多根工作区和错误处理；实际模糊排序与大型远端项目的响应时间仍需在 VS Code 中试用。
+
+2026-11-10 在隔离的真实 VS Code 1.144.1 窗口验证相对路径选择器：根目录与嵌套 `.ignore`、忽略目录、通配符、`!` 否定规则及 `.gitignore` 均按原生规则过滤；修改 `.ignore` 后缓存立即失效，下次打开去掉新忽略的文件。`,f` 的原生命令映射另由 `check.lua` 核对。
 
 `node vscode/tests/check-files.mjs` 验证跨组文件选择、去重、特殊标签过滤、目标编辑组和越界编号。当前编号基于所有组的标签顺序；移动或关闭标签会改变编号。
 
