@@ -18,6 +18,8 @@
     "xueshih@ipp1-2271": "linux"
   },
   "editor.lineNumbers": "on",
+  "editor.cursorBlinking": "solid",
+  "terminal.integrated.cursorBlinking": false,
   "editor.inlayHints.enabled": "off",
   "accessibility.signalOptions.volume": 0,
   "accessibility.signals.terminalBell": {
