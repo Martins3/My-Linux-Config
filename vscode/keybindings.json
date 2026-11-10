@@ -365,6 +365,101 @@
     "when": "focusedView == workbench.scm && !inputFocus"
   },
   {
+    "key": "j",
+    "command": "list.focusDown",
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "k",
+    "command": "list.focusUp",
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "h",
+    "command": "list.collapse",
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "l",
+    "command": "list.expand",
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "o",
+    "command": "list.select",
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "d",
+    "command": "git.viewChanges",
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "shift+d",
+    "command": "git.viewStagedChanges",
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "a",
+    "command": "git.stageAll",
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "shift+u",
+    "command": "git.unstageAll",
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "r",
+    "command": "git.refresh",
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "p",
+    "command": "git.push",
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "q",
+    "command": "runCommands",
+    "args": {
+      "commands": ["workbench.action.closeSidebar", "workbench.action.focusActiveEditorGroup"]
+    },
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "escape",
+    "command": "runCommands",
+    "args": {
+      "commands": ["workbench.action.closeSidebar", "workbench.action.focusActiveEditorGroup"]
+    },
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "s",
+    "command": "runCommands",
+    "args": {
+      "commands": ["git.stage", "workbench.scm.focus", "workbench.scm.action.focusNextResourceGroup"]
+    },
+    "when": "editorTextFocus && isInDiffEditor && isInDiffRightEditor && (resourceScheme == file || resourceScheme == vscode-remote) && neovim.init && neovim.mode == normal"
+  },
+  {
+    "key": "u",
+    "command": "runCommands",
+    "args": {
+      "commands": ["git.unstage", "workbench.scm.focus", "workbench.scm.action.focusNextResourceGroup"]
+    },
+    "when": "editorTextFocus && isInDiffEditor && isInDiffRightEditor && resourceScheme == git && neovim.init && neovim.mode == normal"
+  },
+  {
+    "key": "q",
+    "command": "runCommands",
+    "args": {
+      "commands": ["workbench.scm.focus", "workbench.scm.action.focusNextResourceGroup"]
+    },
+    "when": "editorTextFocus && isInDiffEditor && isInDiffRightEditor && neovim.init && neovim.mode == normal"
+  },
+  {
     "key": "tab",
     "command": "outline.focus",
     "when": "focusedView == workbench.scm && !inputFocus && view.outline.visible"

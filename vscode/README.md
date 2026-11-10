@@ -60,7 +60,7 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 
 已禁用输入法自动切换，Insert 与 Normal 模式切换时保留当前输入法。修改后重载 VS Code 窗口生效。
 
-远程文件的空格 `gc/gb/gB/gm/gs/gl/x/lt/lT/lp/y/lr` 通过 `remote-terminal.js` 访问 VS Code 的远程 URI 和文件接口，使用远端集成终端执行；不会用本机文件系统寻找远端 `.venv`。Python 优先使用最近项目的 `.venv/bin/python`，其次在有 uv 项目标记时使用 `uv run`，否则使用远端 python3。uv/tig/IPython/pytest/Yazi/编译器需安装在远端，Python 选择不读取 VS Code Python 扩展的解释器设置，保持与原 Neovim 规则接近。
+远程文件的空格 `x/lt/lT/lp/y/lr` 通过 `remote-terminal.js` 访问 VS Code 的远程 URI 和文件接口，使用远端集成终端执行；不会用本机文件系统寻找远端 `.venv`。Python 优先使用最近项目的 `.venv/bin/python`，其次在有 uv 项目标记时使用 `uv run`，否则使用远端 python3。uv/IPython/pytest/Yazi/编译器需安装在远端，Python 选择不读取 VS Code Python 扩展的解释器设置，保持与原 Neovim 规则接近。
 
 当前远端命令生成适配 Linux/POSIX shell。CUDA 支持普通单文件 nvcc 运行；特殊目录 Makefile、额外 CUDA flags，以及远程 HTML 预览请用空格 `lR` 的项目 Task。Windows 远端、复杂构建和远程桌面工具不增加大量兼容代码。交互终端按远端主机、项目及必要的文件名区分，避免跨项目复用旧会话。
 
@@ -158,11 +158,34 @@ Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 
 
 ### 第二轮补齐的空格映射
 
-Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支持源码编辑器和 diff 编辑器。日常可先查看 diff，再暂存文件或选区，最后用已有的空格 `gc` 提交。
+Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支持源码编辑器和 diff 编辑器。日常可先查看 diff，再暂存文件或选区，然后在 Source Control 中提交。
+
+Git 快捷键全部使用 VS Code 内置 Git、Source Control 和 Timeline 功能，本地与 Remote SSH 使用同一套命令，不再创建终端运行 Git 命令。提交直接使用 Source Control 界面，不配置提交快捷键。`空格 gl` 把当前文件 URI 交给 `files.openTimeline`，可查看文件提交历史；Timeline 也可能包含本地保存历史，可用视图筛选器选择 Git。
+
+原来打开终端查看 blame 的 `空格 gb / gB / gm` 已移除；使用 `空格 gx` 开关原生行尾 blame，悬停查看提交详情。原生行内 blame 与整份文件的终端 blame 不完全相同。参见 [VS Code 原生历史与 blame](https://code.visualstudio.com/docs/sourcecontrol/history)。
 
 在 Changes 中按 Enter 打开 diff，右侧普通模式下 `,hs` 暂存光标所在 hunk，`,hl` 只暂存当前行；用 `V` 选择若干行后按 `,hs` 只暂存选中行。在 Staged Changes 的 diff 右侧，`,hu` 取消当前行的暂存，Visual 模式下取消选中行的暂存；选中完整 hunk 即取消该块的暂存。`,hr` 还原光标所在的整个未暂存 hunk。以上保留 Neovim 的 `s/u/r` 和插入模式按键。
 
-原生限制：Changes 列表中的 Git 命令无法可靠取得键盘高亮的文件，未配置列表单键 stage/unstage；列表操作仍可使用文件的右键菜单（Shift+F10）。`Git: Revert Selected Ranges` 和 `Diff Editor: Revert` 都会还原选区碰到的整个 hunk，因此未将它们绑定成“仅还原选中行”。目前没有配置精确的行级还原。
+Source Control 使用单键操作。`空格 gg / sg / gs` 打开视图并直接聚焦改动列表，提交信息输入框保持正常输入。
+
+| 位置 | 按键 | 操作 |
+| --- | --- | --- |
+| 改动列表 | `j / k` | 下一项 / 上一项 |
+| 改动列表 | `h / l` | 折叠 / 展开分组或目录 |
+| 改动列表 | `o / Enter` | 打开所选文件的 diff |
+| 改动列表 | `d / D` | 全部未暂存 / 已暂存改动的 diff |
+| 改动列表 | `a` | 暂存全部改动 |
+| 改动列表 | `U` | 取消全部暂存 |
+| 改动列表 | `r` | 刷新 |
+| 改动列表 | `p` | Push |
+| 改动列表 | `q / Esc` | 收起 Source Control 并返回编辑区 |
+| 未暂存 diff 右侧，普通模式 | `s` | 暂存当前整个文件，然后返回改动列表 |
+| 已暂存 diff 右侧，普通模式 | `u` | 取消当前整个文件的暂存，然后返回改动列表 |
+| diff 右侧，普通模式 | `q` | 返回改动列表 |
+
+列表操作只在 `focusedView == workbench.scm && listFocus && !inputFocus` 时生效；输入框、终端及普通源码编辑器沿用原有键位。diff 中 `s/u/q` 使用上下文快捷键，优先于这些键在 Neovim 普通模式中的动作；视觉模式保留原映射。单文件操作先打开对应 diff，使 Git 原生命令的文件目标明确；直接向列表绑定 `git.stage` / `git.unstage` 可能误用最后一个编辑器文件，因此未提供列表内直接暂存高亮项的快捷键。需要改动块或行级操作时继续使用 `,hs / ,hl / ,hu`。多仓库时，原生 Git 命令可能要求选择仓库。
+
+`Git: Revert Selected Ranges` 和 `Diff Editor: Revert` 都会还原选区碰到的整个 hunk，因此未将它们绑定成“仅还原选中行”。目前没有配置精确的行级还原。
 
 | 按键（均以空格开头） | 行为及差异 |
 | --- | --- |
@@ -171,12 +194,10 @@ Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支
 | `ga / gp` | Git stage all、push；使用 VS Code Git 的当前仓库上下文 |
 | `gd` | 查看当前文件的 Git diff |
 | `gS` | 暂存当前文件；Visual 模式下只暂存选区中的改动 |
-| `gc` | 终端执行 `git commit --signoff`，保持原签署语义 |
-| `gb / gB / gm` | 终端查看全文件 blame、当前行 blame；替代原浮窗或分屏 |
 | `gx` | 切换 VS Code 行尾 blame 装饰，默认关闭 |
-| `gg / sg` | SCM 面板；替代 quickfix/Telescope 列表 |
+| `gg / sg / gs` | 打开原生 Source Control 面板 |
 | `gh / gH` | 未暂存/已暂存改动的多文件 diff 汇总；编辑器和 Changes 等非输入区域均可使用，没有相应改动时由 VS Code 提示 |
-| `gs / gl` | tig status、当前文件 tig 历史；使用独立终端 |
+| `gl` | 当前文件的原生 Timeline 历史视图 |
 | `lt / lT / lp` | pytest 当前文件、最近测试、项目；复用原 `.venv`/uv 解释器选择逻辑，先保存当前文件 |
 | `x` | 项目环境中的 IPython |
 | `lr` | 运行当前文件，支持原有 Python/C/C++/CUDA/sh/Lua/R/Nix/HTML 路线；编译参数复用原 runner |
@@ -197,7 +218,7 @@ Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支
 
 视觉/编辑差异：已安装并启用 Catppuccin Frappé，与 Neovim 使用同一配色分支；语法高亮仍由 VS Code 语言支持决定，不保证逐 token 相同。编辑器与集成终端使用 FiraCode Nerd Font，当前编辑器字号 22，集成终端字号 18；如果曾用快捷键临时缩放终端，实际观感可能仍有差异。`formatoptions` 对 VS Code 插入模式的自动续写注释不生效。原 `undofile` 的跨进程撤销不能当作 VS Code hot-exit/本地历史的同义功能，仍需单独选择方案。
 
-已为 ipp1-2161 的 C/C++ 安装并验证 clangd 扩展与服务；Python/Pylance/Ruff 的安装和远端环境配置见本文的 Python 环境一节。其他语言也需对应扩展。没有 provider 时 VS Code 会提示或不返回结果。tig、IPython、pytest、Yazi、编译器也需在终端环境中可用。Neovim 内部不重复启动 LSP。
+已为 ipp1-2161 的 C/C++ 安装并验证 clangd 扩展与服务；Python/Pylance/Ruff 的安装和远端环境配置见本文的 Python 环境一节。其他语言也需对应扩展。没有 provider 时 VS Code 会提示或不返回结果。IPython、pytest、Yazi、编译器也需在终端环境中可用。Neovim 内部不重复启动 LSP。
 
 用户已确认 `S` 跨分屏可正常使用，保留原映射。已在真实 Remote 窗口验证 C++ 语言服务，以及分屏关闭、全局 buffer 删除和布局保留。Leap 标签颜色、跨应用剪贴板、未保存文档提示和失焦保存等细节仍可能与终端 Vim 有观感差异；这些细节未逐项进行 GUI 人工验收，后续按实际使用反馈调整，不宣称完全等价。
 

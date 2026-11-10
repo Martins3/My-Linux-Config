@@ -103,6 +103,8 @@ for _, item in ipairs({
   { "<Tab>", "workbench.action.focusNextGroup" },
   { "<space>lf", "editor.action.formatDocument" },
   { "<space>ga", "git.stageAll" },
+  { "<space>gp", "git.push" },
+  { "<space>gx", "git.blame.toggleEditorDecoration" },
   { "<space>gh", "git.viewChanges" },
   { "<space>gH", "git.viewStagedChanges" },
   { "<space>gd", "git.openChange" },
@@ -176,8 +178,22 @@ keys("<space>lt")
 assert(evaluations[#evaluations][2].args.command:find("pytest", 1, true))
 assert(evaluations[#evaluations][2].args.command:find(vim.fn.shellescape(vim.api.nvim_buf_get_name(0)), 1, true))
 equal(evaluations[#evaluations][2].args.name, "pytest file")
-keys("<space>gc")
-assert(evaluations[#evaluations][2].args.command:find("commit --signoff", 1, true))
+-- Git uses the same native actions for local and remote files, never a terminal.
+for _, is_remote in ipairs({ false, true }) do
+  remote = is_remote
+  local before = #evaluations
+  keys("<space>gs")
+  equal(calls[#calls], { "runCommands", { args = { commands = {
+    "workbench.scm.focus", "workbench.scm.action.focusNextResourceGroup",
+  } } } })
+  equal(#evaluations, before)
+  keys("<space>gl")
+  local script = evaluations[#evaluations][1]
+  assert(script:find("files.openTimeline", 1, true))
+  assert(script:find("activeTextEditor?.document.uri", 1, true))
+  assert(not script:find("createTerminal", 1, true))
+end
+remote = false
 vim.bo.filetype = "markdown"
 keys(",x")
 equal(calls[#calls][1], "markdown.showPreviewToSide")
@@ -206,8 +222,8 @@ local pending = {
   at = true,
   tb = true, tg = true, tm = true, tr = true, ts = true, tt = true,
 }
--- Source/header switching was explicitly removed from the VS Code setup.
-local removed = { cc = true, ch = true, cv = true }
+-- Source/header switching, Git commit and terminal-only blame mappings were removed.
+local removed = { cc = true, ch = true, cv = true, gb = true, gB = true, gm = true, gc = true }
 for suffix in pairs(removed) do
   equal(vim.fn.maparg(" " .. suffix, "n"), "")
 end

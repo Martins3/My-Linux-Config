@@ -80,8 +80,14 @@ assert.equal(interactive.commands.length, 1);
 doc.uri = new Uri(doc.uri.path, 'ssh-remote+other-host');
 await run('x');
 assert.notEqual(latest(), interactive);
-await run('gc');
-assert.ok(latest().commands[0].includes('commit --signoff'));
+// The terminal runner no longer accepts any Git operation.
+const beforeGit = terminals.length;
+for (const key of ['gc', 'gb', 'gB', 'gm', 'gs', 'gl']) {
+  await run(key);
+  assert.equal(terminals.length, beforeGit);
+}
+assert.equal(warnings.length, 6);
+warnings.length = 0;
 doc.languageId = 'cpp';
 await run('lr');
 assert.ok(latest().commands[0].includes('g++ -std=c++20 -g'));

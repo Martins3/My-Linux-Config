@@ -37,7 +37,6 @@ for (let dir = root; ; dir = parent(dir)) {
 }
 const file = quote(uri.path);
 const cwd = quote(root.path);
-const git = suffix => `git -C ${cwd} ${suffix}`;
 const python = async tool => {
   const name = tool === 'pytest' ? 'python' : tool;
   const binary = child(root, '.venv/bin/' + name);
@@ -68,11 +67,6 @@ const nearestTest = () => {
 };
 let command;
 switch (args.key) {
-  case 'gc': command = git('commit --signoff'); break;
-  case 'gb': case 'gB': command = git('blame -- ' + file); break;
-  case 'gm': command = git(`blame -L ${editor.selection.active.line + 1},+1 -- ${file}`); break;
-  case 'gs': command = 'tig status'; break;
-  case 'gl': command = 'tig -- ' + file; break;
   case 'x': command = await python('ipython'); break;
   case 'lt': command = await python('pytest') + ' ' + file; break;
   case 'lT': command = await python('pytest') + ' ' + quote(nearestTest()); break;
@@ -102,8 +96,8 @@ if (!command) {
   vscode.window.showInformationMessage('此远程文件没有迁移后的运行器；使用空格 lR 选择项目 Task。');
   return;
 }
-const interactive = ['gs', 'gl', 'x', 'y'].includes(args.key);
-const key = `dotfiles.remote.${root.toString()}.${args.name}.${args.key === 'gl' ? uri.toString() : ''}`;
+const interactive = ['x', 'y'].includes(args.key);
+const key = `dotfiles.remote.${root.toString()}.${args.name}`;
 let terminal = interactive ? globalThis[key] : undefined;
 if (!terminal || terminal.exitStatus !== undefined) {
   terminal = vscode.window.createTerminal({ name: args.name, cwd: root });

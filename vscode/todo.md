@@ -3,7 +3,7 @@
 devtech !
 `http://10.6.12.95:3128`。
 
-也许，可以原生的尝试一下 vscode 的 git 功能，而不是用 gitui 或者 tig
+Git 快捷键已迁移到 VS Code 内置 Git、Source Control 和 Timeline。
 
 https://aka.ms/vscode-remote/docker 这个东西也是需要学习下的东西的，那么可以理解下，
 此外， computelab 上，docker 的 image 都是放到哪里去的

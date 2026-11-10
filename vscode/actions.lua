@@ -6,7 +6,7 @@ return function(code, root, action)
   local remote_script = table.concat(vim.fn.readfile(root .. "/vscode/remote-terminal.js"), "\n")
   local function terminal(command, name)
     code.eval_async([[
-      const key = 'dotfiles.terminal.' + args.cwd + '.' + args.name + '.' + args.file;
+      const key = 'dotfiles.terminal.' + args.cwd + '.' + args.name;
       let terminal = args.interactive ? globalThis[key] : undefined;
       if (!terminal || terminal.exitStatus !== undefined) {
         terminal = vscode.window.createTerminal({ name: args.name, cwd: args.cwd });
@@ -16,8 +16,7 @@ return function(code, root, action)
       terminal.show();
     ]], { args = {
       command = command, name = name, cwd = python.project_root(0),
-      file = name == "Git file history" and vim.api.nvim_buf_get_name(0) or "",
-      interactive = vim.tbl_contains({ "Git status", "Git file history", "IPython", "Yazi" }, name),
+      interactive = vim.tbl_contains({ "IPython", "Yazi" }, name),
     } })
   end
   local function term_map(key, build, name, save, lhs)
@@ -43,15 +42,8 @@ return function(code, root, action)
     end)
   end
   local file = function() return vim.fn.shellescape(vim.api.nvim_buf_get_name(0)) end
-  local function git(command)
-    -- Always resolve from the current file, not a stale terminal cwd.
-    local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(0)) or vim.fn.getcwd()
-    return "git -C " .. vim.fn.shellescape(dir) .. " " .. command
-  end
   action("<space>ga", "git.stageAll")
   action("<space>gp", "git.push")
-  action("<space>gg", "workbench.view.scm")
-  -- FIXME 这里 git 配置都相当诡异
   action("<space>gh", "git.viewChanges")
   action("<space>gH", "git.viewStagedChanges")
   action("<space>gd", "git.openChange")
@@ -64,7 +56,17 @@ return function(code, root, action)
   -- Despite its name, VS Code reverts whole hunks intersecting the selection.
   action(",hr", "git.revertSelectedRanges")
   action("<space>gx", "git.blame.toggleEditorDecoration")
-  action("<space>sg", "workbench.view.scm")
+  for _, key in ipairs({ "<space>gg", "<space>sg", "<space>gs" }) do
+    action(key, "runCommands", "n", { commands = {
+      "workbench.scm.focus", "workbench.scm.action.focusNextResourceGroup",
+    } })
+  end
+  map("n", "<space>gl", function()
+    code.eval_async([[
+      const uri = vscode.window.activeTextEditor?.document.uri;
+      if (uri) await vscode.commands.executeCommand('files.openTimeline', uri);
+    ]])
+  end, { desc = "Current file history in Timeline" })
   for key, direction in pairs({ ["]c"] = "next", ["[c"] = "previous" }) do
     map("n", key, function()
       code.eval_async([[
@@ -75,15 +77,6 @@ return function(code, root, action)
       ]], { args = { direction = direction } })
     end, { desc = "Go to " .. direction .. " Git change" })
   end
-  term_map("gc", function() return git("commit --signoff") end, "Git commit")
-  for _, key in ipairs({ "gb", "gB" }) do
-    term_map(key, function() return git("blame -- " .. file()) end, "Git blame")
-  end
-  term_map("gm", function()
-    return git("blame -L " .. vim.api.nvim_win_get_cursor(0)[1] .. ",+1 -- " .. file())
-  end, "Git line blame")
-  term_map("gs", function() return git("status --short") .. " && tig status" end, "Git status")
-  term_map("gl", function() return "tig -- " .. file() end, "Git file history")
   term_map("x", python.ipython_command, "IPython")
   term_map("lt", python.pytest_command, "pytest file", true)
   term_map("lT", function() return python.pytest_command(python.current_test_target()) end, "pytest nearest", true)

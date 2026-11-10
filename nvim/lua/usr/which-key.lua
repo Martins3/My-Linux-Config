@@ -71,7 +71,6 @@ wk.add({
   { "<space>ga", "<cmd>Git add -A<cr>",                                desc = "git stage all changes" },
   { "<space>gb", "<cmd>Gitsigns blame <cr>",                           desc = "git blame" },
   { "<space>gB", "<cmd>Git blame <cr>",                                desc = "git blame" },
-  { "<space>gc", "<cmd>Git commit --signoff<cr>",                      desc = "git commit" },
   { "<space>gg", "<cmd>GitConflictListQf<cr>",                         desc = "git conflict quick fix" },
   { "<space>gh", "<cmd>lua require('gitsigns').setqflist('all') <cr>", desc = "git show hook" },
   { "<space>gm", "<cmd>GitMessenger<cr>",                              desc = "git blame of current line" },
