@@ -56,11 +56,9 @@ return function(code, root, action)
   -- Despite its name, VS Code reverts whole hunks intersecting the selection.
   action(",hr", "git.revertSelectedRanges")
   action("<space>gx", "git.blame.toggleEditorDecoration")
-  for _, key in ipairs({ "<space>gg", "<space>sg", "<space>gs" }) do
-    action(key, "runCommands", "n", { commands = {
-      "workbench.scm.focus", "workbench.scm.action.focusNextResourceGroup",
-    } })
-  end
+  action("<space>gs", "runCommands", "n", { commands = {
+    "workbench.scm.focus", "workbench.scm.action.focusNextResourceGroup",
+  } })
   map("n", "<space>gl", function()
     code.eval_async([[
       const uri = vscode.window.activeTextEditor?.document.uri;

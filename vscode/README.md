@@ -166,13 +166,13 @@ Git 快捷键全部使用 VS Code 内置 Git、Source Control 和 Timeline 功�
 
 在 Changes 中按 Enter 打开 diff，右侧普通模式下 `,hs` 暂存光标所在 hunk，`,hl` 只暂存当前行；用 `V` 选择若干行后按 `,hs` 只暂存选中行。在 Staged Changes 的 diff 右侧，`,hu` 取消当前行的暂存，Visual 模式下取消选中行的暂存；选中完整 hunk 即取消该块的暂存。`,hr` 还原光标所在的整个未暂存 hunk。以上保留 Neovim 的 `s/u/r` 和插入模式按键。
 
-Source Control 使用单键操作。`空格 gg / sg / gs` 打开视图并直接聚焦改动列表，提交信息输入框保持正常输入。
+Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改动列表，提交信息输入框保持正常输入。
 
 | 位置 | 按键 | 操作 |
 | --- | --- | --- |
-| 改动列表 | `j / k` | 下一项 / 上一项 |
+| 改动列表 | `j / k` 或 `↓ / ↑` | 下一项 / 上一项，并自动预览所选文件的 diff；焦点保留在列表 |
 | 改动列表 | `h / l` | 折叠 / 展开分组或目录 |
-| 改动列表 | `o / Enter` | 打开所选文件的 diff |
+| 改动列表 | `o / Enter` | 进入所选文件的 diff 编辑区 |
 | 改动列表 | `d / D` | 全部未暂存 / 已暂存改动的 diff |
 | 改动列表 | `a` | 暂存全部改动 |
 | 改动列表 | `U` | 取消全部暂存 |
@@ -195,7 +195,7 @@ Source Control 使用单键操作。`空格 gg / sg / gs` 打开视图并直接�
 | `gd` | 查看当前文件的 Git diff |
 | `gS` | 暂存当前文件；Visual 模式下只暂存选区中的改动 |
 | `gx` | 切换 VS Code 行尾 blame 装饰，默认关闭 |
-| `gg / sg / gs` | 打开原生 Source Control 面板 |
+| `gs` | 打开原生 Source Control 面板 |
 | `gh / gH` | 未暂存/已暂存改动的多文件 diff 汇总；编辑器和 Changes 等非输入区域均可使用，没有相应改动时由 VS Code 提示 |
 | `gl` | 当前文件的原生 Timeline 历史视图 |
 | `lt / lT / lp` | pytest 当前文件、最近测试、项目；复用原 `.venv`/uv 解释器选择逻辑，先保存当前文件 |

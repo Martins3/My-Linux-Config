@@ -366,12 +366,34 @@
   },
   {
     "key": "j",
-    "command": "list.focusDown",
+    "command": "runCommands",
+    "args": {
+      "commands": ["list.focusDown", "list.selectAndPreserveFocus"]
+    },
     "when": "focusedView == workbench.scm && listFocus && !inputFocus"
   },
   {
     "key": "k",
-    "command": "list.focusUp",
+    "command": "runCommands",
+    "args": {
+      "commands": ["list.focusUp", "list.selectAndPreserveFocus"]
+    },
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "down",
+    "command": "runCommands",
+    "args": {
+      "commands": ["list.focusDown", "list.selectAndPreserveFocus"]
+    },
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
+    "key": "up",
+    "command": "runCommands",
+    "args": {
+      "commands": ["list.focusUp", "list.selectAndPreserveFocus"]
+    },
     "when": "focusedView == workbench.scm && listFocus && !inputFocus"
   },
   {
