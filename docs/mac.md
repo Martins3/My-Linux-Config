@@ -123,6 +123,10 @@ Ghostty 配置显式绑定 `Ctrl+Shift+C / Ctrl+Shift+V` 为复制、粘贴，
 
 VS Code 合并原生窗口标签后，`Alt+1…9` 按标签栏从左到右选择项目窗口，`Alt+0` 选择第 10 个，不存在的编号不操作。Hammerspoon 使用 `hs.window:focusTab`，只拦截 VS Code 前台的这组按键，其他应用仍使用原有键位。Alt 是逻辑 Option；在当前交换配置下，与 tmux 的 Alt+数字使用相同的实体键位置。
 
+`config/hammerspoon/vscode-tab-numbers.lua` 在原生项目标签右侧叠加编号，与 `focusTab` 读取同一组 `AXTabs`，第 10 个显示 `0`。仅在 VS Code 前台显示，每 250 ms 更新位置；关闭、合并或调整标签顺序后自动更新。编号不接收鼠标事件，拖动期间暂时隐藏，切到其他应用后移除。编号不修改窗口标题或项目设置；超过第 10 个仍显示位置，但没有对应的 Alt 单数字快捷键。原生标签隐藏或溢出且没有可用位置时不绘制。修改后重载 Hammerspoon。
+
+可运行 `nvim --headless -u NONE -l config/hammerspoon/check-vscode-tab-numbers.lua` 验证编号与标签顺序、关闭、溢出和前台切换；这项检查使用接口替身，实际显示仍应在 macOS 标签栏确认。
+
 修改后，在 Hammerspoon 菜单选择 Reload Config，并从 Ghostty 菜单重新加载配置。
 Hammerspoon 需要辅助功能权限，并应启用登录时启动。
 

@@ -143,6 +143,7 @@ def main():
         "ms-python.python",
         "ms-python.vscode-pylance",
         "charliermarsh.ruff",
+        "myriad-dreamin.tinymist",
     ):
         print(run(CODE, "--install-extension", extension))
     generated = ROOT / "generated/snippets.code-snippets"

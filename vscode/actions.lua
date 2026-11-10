@@ -110,12 +110,14 @@ return function(code, root, action)
     local ft = vim.bo.filetype
     if ft == "markdown" then
       code.action("markdown.showPreviewToSide")
+    elseif ft == "typst" then
+      code.action("typst-preview.preview")
     elseif ft == "sh" or ft == "python" then
       return "chmod +x " .. file()
     elseif ft == "cpp" then
       return runner.command("insights %s", vim.api.nvim_buf_get_name(0)):gsub(" %$end$", "")
     else
-      code.notify("当前文件类型尚未迁移 ,x；Typst 预览需要 Tinymist 扩展。")
+      code.notify("当前文件类型尚未迁移 ,x。")
     end
   end, "File action", true, ",x")
   -- Project-specific commands remain in VS Code tasks, rather than guessing.

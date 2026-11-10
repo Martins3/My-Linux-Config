@@ -7,7 +7,8 @@
     "llvm-vs-code-extensions.vscode-clangd",
     "ms-python.python",
     "ms-python.vscode-pylance",
-    "charliermarsh.ruff"
+    "charliermarsh.ruff",
+    "myriad-dreamin.tinymist"
   ],
   "remote.SSH.useExecServer": false,
   "remote.SSH.remotePlatform": {
@@ -33,6 +34,10 @@
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff"
   },
+  "[typst]": {
+    "editor.defaultFormatter": "myriad-dreamin.tinymist"
+  },
+  "tinymist.formatterMode": "typstyle",
   "[markdown]": {
     "editor.quickSuggestions": {
       "other": "on",
@@ -51,6 +56,7 @@
   "editor.hideCursorInOverviewRuler": true,
   "outline.showVariables": false,
   "outline.showConstants": false,
+  "outline.icons": false,
   "workbench.editor.enablePreview": false,
   "workbench.editor.limit.enabled": true,
   "workbench.editor.limit.value": 6,
@@ -89,8 +95,14 @@
     "asvetliakov.vscode-neovim": 1
   },
   "terminal.integrated.commandsToSkipShell": [
-    "workbench.action.terminal.toggleTerminal"
+    "workbench.action.terminal.toggleTerminal",
+    "workbench.action.terminal.focusPreviousPane",
+    "workbench.action.terminal.focusNextPane",
+    "workbench.action.terminal.new",
+    "workbench.action.terminal.split",
+    "workbench.action.terminal.sendSequence"
   ],
+  "terminal.integrated.allowChords": true,
   "remote.SSH.useLocalServer": true,
   "remote.SSH.enableDynamicForwarding": false,
   "git.blame.editorDecoration.enabled": false,

@@ -181,6 +181,9 @@ assert(evaluations[#evaluations][2].args.command:find("commit --signoff", 1, tru
 vim.bo.filetype = "markdown"
 keys(",x")
 equal(calls[#calls][1], "markdown.showPreviewToSide")
+vim.bo.filetype = "typst"
+keys(",x")
+equal(calls[#calls][1], "typst-preview.preview")
 vim.bo.filetype = "python"
 keys(",x")
 assert(evaluations[#evaluations][2].args.command:find("chmod +x", 1, true))

@@ -1,6 +1,9 @@
 -- Cycle standard, visible windows in the focused macOS Space without a picker.
 -- Ctrl+L intentionally replaces the application shortcut (including shell clear).
 
+-- Allow the local `hs` CLI to inspect and validate the running configuration.
+require("hs.ipc")
+
 local log = hs.logger.new("space-window-cycle", "warning")
 
 local cycleSpace = nil
@@ -94,6 +97,8 @@ for index = 1, 9 do
     vscodeTabIndex[hs.keycodes.map[tostring(index)]] = index
 end
 vscodeTabIndex[hs.keycodes.map["0"]] = 10
+
+vscodeTabNumbers = require("vscode-tab-numbers").start()
 
 vscodeWindowTabs = hs.eventtap.new({
     hs.eventtap.event.types.keyDown,

@@ -97,6 +97,12 @@ await run('leader_x');
 assert.equal(terminals.length, terminalCount);
 assert.equal(commands.at(-1)[0], 'markdown.showPreviewToSide');
 assert.equal(commands.at(-1)[1], doc.uri);
+doc.languageId = 'typst';
+const inspectedBeforePreview = inspected.length;
+await run('leader_x');
+assert.equal(terminals.length, terminalCount);
+assert.equal(inspected.length, inspectedBeforePreview);
+assert.deepEqual(commands.at(-1), ['typst-preview.preview', doc.uri]);
 // Permission/network failures must not silently fall back to a different root.
 vscode.workspace.fs.stat = async () => { throw Object.assign(new Error('Denied'), { code: 'NoPermissions' }); };
 await assert.rejects(run('lt'), /Denied/);

@@ -12,6 +12,10 @@ if (args.key === 'leader_x' && doc.languageId === 'markdown') {
   await vscode.commands.executeCommand('markdown.showPreviewToSide', uri);
   return;
 }
+if (args.key === 'leader_x' && doc.languageId === 'typst') {
+  await vscode.commands.executeCommand('typst-preview.preview', uri);
+  return;
+}
 const directory = path => path.slice(0, path.lastIndexOf('/')) || '/';
 const parent = value => value.with({ path: directory(value.path) });
 const child = (value, name) => vscode.Uri.joinPath(value, name);

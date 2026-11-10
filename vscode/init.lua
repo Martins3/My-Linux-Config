@@ -79,7 +79,6 @@ for key, command in pairs({
   [",k"] = "workbench.action.selectTheme",
   -- Migrate bookmarks.nvim keys; mm marks immediately, mM adds a note.
   ["ma"] = "bookmarks.listFromAllFiles",
-  [",m"] = "bookmarks.listFromAllFiles",
   ["mm"] = "bookmarks.toggle",
   ["mM"] = "bookmarks.toggleLabeled",
   ["mc"] = "bookmarksExplorer.focus",

@@ -10,7 +10,7 @@
 
 安装器会为 VS Code 设置 `ApplePressAndHoldEnabled=false`，让按住 `h/j/k/l` 连续移动。首次应用此项需要用 **Cmd-Q 完整退出 VS Code 后重新打开**，仅 Reload Window 不够；此设置只作用于 VS Code，不改变其他应用的长按行为。
 
-安装器备份用户配置、本目录配置和扩展版本，合并设置及快捷键到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json` 软链接到本目录同名文件。通过 VS Code CLI 安装 VSCode Neovim、Catppuccin、Remote-SSH、Codex、Python、Pylance 和 Ruff，使用市场默认版本及正常更新机制，再卸载存在冲突的 VSCodeVim。Lua 插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立；首次从 `plugins.json` 中的上游地址克隆，不固定提交。已有插件需要更新时，在各自目录运行 `git pull --ff-only`。
+安装器备份用户配置、本目录配置和扩展版本，合并设置及快捷键到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json` 软链接到本目录同名文件。通过 VS Code CLI 安装 VSCode Neovim、Catppuccin、Remote-SSH、Codex、Python、Pylance、Ruff 和 Tinymist，使用市场默认版本及正常更新机制，再卸载存在冲突的 VSCodeVim。Lua 插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立；首次从 `plugins.json` 中的上游地址克隆，不固定提交。已有插件需要更新时，在各自目录运行 `git pull --ff-only`。
 
 链接建立后，编辑本目录的设置或快捷键即可由 VS Code 自动读取，无需再次运行安装器；在 VS Code 设置界面中的修改也会写入仓库。Lua/JS 修改仍需重载窗口。新机器或恢复断开的链接时再运行安装器；绝对路径会按当前机器更新。已有 JSONC 注释时安装器拒绝写入，需要手工合并。首次链接保留用户独有设置，冲突项以仓库为准；快捷键按相同按键/条件合并。
 
@@ -50,7 +50,7 @@ Nano-vLLM 的一次性环境配置记录：`ipp1-2271:/home/xueshih/data/nano-vl
 
 当前验收目标为 `ssh xueshih@ipp1-2161`，项目 `/home/xueshih/data/nv`，Linux/GCC 13.3。Remote-SSH 已安装，安装器也包含它。通过 Remote-SSH 打开该目录，选择任意当前 C++ 文件，在普通模式按空格 `lr`：先保存，再在远端执行 `g++ -std=c++20 -g <当前文件> -o <同名.out> -lpthread`，编译成功后在源码目录运行。编译和程序输出显示在集成终端，Ctrl-t 收起后保留输出/任务。计算在远端完成，本机负责编辑与操作。
 
-Remote-SSH 的默认扩展列表包含 clangd、Python、Pylance 和 Ruff。连接远端后，由 VS Code 安装这些扩展，不再维护下载语言服务器或合并远端设置的脚本。
+Remote-SSH 的默认扩展列表包含 clangd、Python、Pylance、Ruff 和 Tinymist。连接远端后，由 VS Code 安装这些扩展，不再维护下载语言服务器或合并远端设置的脚本。
 
 C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时按扩展提示安装，或运行 **clangd: Download language server**，更新使用 **clangd: Check for language server update**。参见[官方安装说明](https://github.com/clangd/vscode-clangd#setup)。项目编译参数通过构建系统生成的 `compile_commands.json` 提供；单文件所需参数可使用 `.clangd` 配置，不由安装器猜测 GCC 目录。
 
@@ -66,6 +66,12 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 
 实施约束：优先复用 Neovim 的纯编辑逻辑、VS Code 原生命令和 Remote 文件接口；单项功能若需要超过约 300 行额外兼容代码，先保留差异并讨论取舍，不继续堆补丁。
 
+## Typst
+
+使用 [Tinymist Typst](https://myriad-dreamin.github.io/tinymist/frontend/vscode.html) 提供 `.typ` 高亮、补全、诊断、跳转、格式化和实时预览。本机安装器与 Remote SSH 默认扩展列表均包含 `myriad-dreamin.tinymist`；当前已连接的远端若尚未安装，可在扩展面板选择安装到 SSH 主机。
+
+普通模式 `,x` 保存文件后执行 `typst-preview.preview`，在 VS Code 内打开实时预览，支持本地及远端文件，不调用浏览器。格式化沿用 `空格 lf`（VS Code Format Document），默认 formatter 为 Tinymist / typstyle；导出 PDF 使用命令面板 **Tinymist: Export PDF**。PDF 是导出产物，日常编辑直接使用内置预览，不需要额外 PDF 阅读器。多文件文档可通过 Tinymist 的 Pin Main 功能固定入口。
+
 ## 同窗口切换项目
 
 每个项目单独打开为一个文件夹，通过 `,c` 调用原生 **File: Open Recent**，选择文件夹列表中的 `vllm` 或 `linux`，按 Enter 在当前窗口切换。`window.openFoldersInNewWindow` 设为 `off`，普通打开项目会复用当前窗口。编辑器内的映射修改后需重载一次窗口。
@@ -74,7 +80,25 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 
 Mac 也已启用 `window.nativeTabs`：完整退出 VS Code 再启动后，可通过 **Window → Merge All Windows** 把多个项目窗口合并为原生窗口标签页。每个标签页仍是独立工作区，切换已有项目标签页不需要重新加载。该功能会采用原生标题栏；`,c` 仍用于替换当前标签页的项目。
 
-Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项目，`Alt+0` 选择第 10 个；不存在的编号不操作。使用 Hammerspoon 的 `hs.window:focusTab`，仅 VS Code 前台生效，编辑器、侧栏、Codex 和集成终端均可使用；其他应用保留原有 Alt 键位。这里 Alt 是逻辑 Option，与 tmux 使用相同的实体键位置。配置源在 `config/hammerspoon/init.lua`，修改后重载 Hammerspoon。这组跨项目窗口快捷键仅限 Mac，不写入跨平台的 VS Code keybindings.json。
+Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项目，`Alt+0` 选择第 10 个；不存在的编号不操作。使用 Hammerspoon 的 `hs.window:focusTab`，仅 VS Code 前台生效，编辑器、侧栏、Codex 和集成终端均可使用；其他应用保留原有 Alt 键位。这里 Alt 是逻辑 Option，与 tmux 使用相同的实体键位置。配置源在 `config/hammerspoon/init.lua`，修改后重载 Hammerspoon。这组跨项目窗口快捷键仅限 Mac，不写入跨平台的 VS Code keybindings.json。原生项目标签右侧显示动态编号，使用同一组 AXTabs 顺序，每 250 ms 更新；第 10 个显示 0。关闭、拖动、合并后自动更新；拖动期间暂时隐藏，切到其他应用后移除。实现位于 `config/hammerspoon/vscode-tab-numbers.lua`，重载 Hammerspoon 生效。
+
+## 终端的 tmux 键位
+
+使用 VS Code 集成终端的原生命令，仅在终端获得焦点时生效。本地及 Remote SSH 共用这些键位，无需启动 tmux。
+
+| 按键 | 操作 |
+| --- | --- |
+| `Alt+h / Alt+k` | 当前终端组的前一个分屏（左/上） |
+| `Alt+j / Alt+l` | 当前终端组的后一个分屏（下/右） |
+| `Ctrl+h`，松开后按 `c` | 新建终端组，相当于新建 tmux window |
+| `Ctrl+h`，松开后按 `%` 或 `"` | 在当前组中新建分屏；US 键位分别为 Shift+5、Shift+' |
+| `Ctrl+h Ctrl+h` | 向终端内的程序发送一次原始 Ctrl+h |
+| `Ctrl+n / Ctrl+p` | 下一个/上一个终端组，保留已有映射 |
+| `Ctrl+t` | 收起终端面板；从文件树或编辑器按下时打开并聚焦终端 |
+
+`Ctrl+h` 是 VS Code 两段式快捷键的前缀，单独按下会等待第二键；输入错误后可按 Escape 取消。Backspace 仍按原来的方式删除字符。`terminal.integrated.allowChords=true` 允许终端接收前缀，方向切换等命令加入 `commandsToSkipShell`，避免按键被 shell 或终端内程序消费。进入真正的 tmux 时，`Ctrl+h Ctrl+h` 可将前缀送给里面的 tmux。
+
+原生终端组的分屏是单行或单列，方向取决于面板位置；`%` 和 `"` 都执行同一个原生分屏命令，不能分别创建 tmux 的左右/上下分屏，也不支持嵌套二维网格。`Alt+数字` 继续按 macOS 原生项目标签顺序切换 VS Code 项目窗口，不用于终端组编号。这些操作也不提供 tmux 的 detach/attach 会话功能。
 
 ## 快捷键对照
 
@@ -104,7 +128,7 @@ Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项�
 | `,k` | 选择配色主题 | 使用 VS Code 主题选择器 |
 | `,a` | 整理系统剪贴板中的 GDB backtrace | 与终端 Neovim 共用 `usr/backtrace.lua`，写回系统剪贴板 |
 | `ma` / `,m`、`mm`、`mM`、`mc` | 查找书签、直接切换书签、添加带备注的书签、打开书签栏 | `mm` 无需输入，再按取消；栏内 `mc` / `q` 收起，Tab 返回编辑区；由 Bookmarks 扩展跨会话保存，支持 Remote SSH |
-| `,x` | Markdown 预览、Python/shell 加执行权限、C++ Insights | 跟随文件类型，本地及 Linux 远端均适配；Typst 分支仍需配置 |
+| `,x` | Markdown 预览、Python/shell 加执行权限、C++ Insights | 跟随文件类型，本地及 Linux 远端均适配；Typst 在 VS Code 内实时预览 |
 | 空格 `1…9/0`、Tab | 指定第 1–10 个编辑组、循环聚焦编辑组和侧栏 | Tab：各编辑组 → 文件树 → Source Control 的 Changes 列表 → Outline → 第一个编辑组；跳过隐藏的视图，编辑器内仅普通模式生效；不存在的编号不操作 |
 | `cg / cs / cm / cn` | 向右分屏、向下分屏、只保留编辑区、大纲 | `cm` 合并组、收起两侧栏并保留标签；文件树和 Outline 内也可使用 |
 | `ca` 后按 `hjkl` | 连续调整当前分屏，Esc/q/Enter 退出 | 使用 VS Code 原生调整步长；其他键退出后继续按原映射执行 |
@@ -161,7 +185,7 @@ Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支
 | `t7 / t8` | 切换第 75/81 列标尺；不修改文本折行 |
 | `q` | 有终端时阻止退出；无终端时保存全部并关闭 VS Code 窗口。VS Code API 无法完全复用原终端前台进程判断 |
 
-另补齐 `gx` 打开链接。Ctrl-t 通过 VS Code 原生快捷键显示/隐藏终端，在编辑器和终端获得焦点时均生效，收起后保留任务；该命令设置为不传给 shell。交互工具重复调用会聚焦已有终端，不会向运行中的工具重复输入启动命令；运行/测试命令每次创建新终端，避免混入已有任务。
+另补齐 `gx` 打开链接。Ctrl-t 使用 VS Code 原生命令：焦点在编辑器、文件树等终端以外的区域时执行 `workbench.action.terminal.focus`，打开并明确聚焦终端；终端已显示时直接接回终端输入，避免输入仍落在文件树。焦点在终端时再次按 Ctrl-t 收起面板，保留任务；收起命令设置为不传给 shell。交互工具重复调用会聚焦已有终端，不会向运行中的工具重复输入启动命令；运行/测试命令每次创建新终端，避免混入已有任务。
 
 文件树内 `h` 与原 nvim-tree 的 `parent_close` 一致：展开的目录直接折叠；文件或已折叠的目录则移到父目录并立即折叠。`j/k/l`、`a/d/r` 保留扩展自带行为；补齐 `o` 打开文件/切换目录、`p` 打开文件且保留树焦点、`yn/yy/yp` 复制文件名/绝对/相对路径、Ctrl-r 刷新、`R` 收起全部目录、Tab 依次聚焦可见的 Source Control、Outline，最后回到第一个编辑组。Source Control 的 Changes 列表内也支持这个循环，提交信息输入框保留原有 Tab 行为。`I` 切换 Git 忽略过滤（通过用户设置，跨窗口和重启保留）；`?` 打开筛选后的 VS Code 文件树快捷键列表。扩展自带 `y/x/p` 的复制剪切粘贴与原文件树不同，其中 `p` 已改为原习惯，粘贴文件请用原生菜单或 Cmd-v。
 
@@ -169,7 +193,7 @@ Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支
 
 仍未迁移的空格命令：`at`（翻译）、`tb`（textwidth 硬折行）、`tg`（休息提醒）、`tm`（表格模式）、`tr`（rsync）、`ts`（拼写检查）、`tt`（透明背景）。原配置中 `e` 只出现在 lazy 加载键列表，没有实际映射，不计作可迁移功能。
 
-此外仍未迁移：Git 文件专用搜索（原 `,F`，现改为相对路径搜索）、`,h/i/j` 等 Telescope 列表，which-key 提示、undo tree、Shell snippets、Typst 的 `,x` 预览。函数头跳转已用 `gj` 和语言服务实现；输入法自动切换已禁用。书签使用 [Bookmarks](https://github.com/alefragnani/vscode-bookmarks) 扩展，本机安装即可用于 Remote SSH；默认保存在 VS Code 工作区状态中，不向项目写入文件，也不自动导入旧 Neovim 书签。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
+此外仍未迁移：Git 文件专用搜索（原 `,F`，现改为相对路径搜索）、`,h/i/j` 等 Telescope 列表，which-key 提示、undo tree、Shell snippets。函数头跳转已用 `gj` 和语言服务实现；输入法自动切换已禁用。书签使用 [Bookmarks](https://github.com/alefragnani/vscode-bookmarks) 扩展，本机安装即可用于 Remote SSH；默认保存在 VS Code 工作区状态中，不向项目写入文件，也不自动导入旧 Neovim 书签。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
 
 视觉/编辑差异：已安装并启用 Catppuccin Frappé，与 Neovim 使用同一配色分支；语法高亮仍由 VS Code 语言支持决定，不保证逐 token 相同。编辑器与集成终端使用 FiraCode Nerd Font，当前编辑器字号 22，集成终端字号 18；如果曾用快捷键临时缩放终端，实际观感可能仍有差异。`formatoptions` 对 VS Code 插入模式的自动续写注释不生效。原 `undofile` 的跨进程撤销不能当作 VS Code hot-exit/本地历史的同义功能，仍需单独选择方案。
 
