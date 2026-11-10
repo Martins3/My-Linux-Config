@@ -184,6 +184,7 @@ Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改�
 | 改动列表 | `h / l` | 折叠 / 展开分组或目录 |
 | 改动列表 | `o / Enter` | 进入所选文件的 diff 编辑区 |
 | 改动列表 | `d / D` | 全部未暂存 / 已暂存改动的 diff |
+| 改动列表的文件项 | `s` | 暂存所选文件；在 Staged Changes 中取消该文件的暂存，然后返回列表 |
 | 改动列表 | `a` | 暂存全部改动 |
 | 改动列表 | `U` | 取消全部暂存 |
 | 改动列表 | `r` | 刷新 |
@@ -194,7 +195,7 @@ Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改�
 | 已暂存 diff 右侧，普通模式 | `u` | 取消当前整个文件的暂存，然后返回改动列表 |
 | diff 右侧，普通模式 | `q` | 返回改动列表 |
 
-导航和 Git 列表操作只在 `focusedView == workbench.scm && listFocus && !inputFocus` 时生效；`q` 适用于 Source Control 的全部非输入区域。`Esc` 在 Source Control 中（包括提交消息框）都能收起视图并返回编辑区；若补全列表或 Quick Open 正在显示，先由原生 Escape 行为处理。仓库 clean、没有改动列表时也可用 Escape 离开。提交消息保留，输入框中的 `q` 仍是普通字符；终端及普通源码编辑器沿用原有键位。diff 中 `s/u/q` 使用上下文快捷键，优先于这些键在 Neovim 普通模式中的动作；视觉模式保留原映射。单文件操作先打开对应 diff，使 Git 原生命令的文件目标明确；直接向列表绑定 `git.stage` / `git.unstage` 可能误用最后一个编辑器文件，因此未提供列表内直接暂存高亮项的快捷键。需要改动块或行级操作时继续使用 `,hs / ,hl / ,hu`。多仓库时，原生 Git 命令可能要求选择仓库。
+导航和 Git 列表操作只在 `focusedView == workbench.scm && listFocus && !inputFocus` 时生效；`q` 适用于 Source Control 的全部非输入区域。`Esc` 在 Source Control 中（包括提交消息框）都能收起视图并返回编辑区；若补全列表或 Quick Open 正在显示，先由原生 Escape 行为处理。仓库 clean、没有改动列表时也可用 Escape 离开。提交消息保留，输入框中的 `q` 仍是普通字符；终端及普通源码编辑器沿用原有键位。diff 中 `s/u/q` 使用上下文快捷键，优先于这些键在 Neovim 普通模式中的动作；视觉模式保留原映射。列表内 `s` 先打开所选文件的 diff，再把该 diff 的右侧 URI 显式交给 `git.stageFile` / `git.unstageFile`，避免直接调用 `git.stage` / `git.unstage` 时误用最后一个编辑器文件；可展开或折叠的分组、目录不响应此快捷键。需要改动块或行级操作时继续使用 `,hs / ,hl / ,hu`。多仓库时，原生 Git 命令可能要求选择仓库。
 
 `Git: Revert Selected Ranges` 和 `Diff Editor: Revert` 都会还原选区碰到的整个 hunk，因此未将它们绑定成“仅还原选中行”。目前没有配置精确的行级还原。
 
@@ -252,6 +253,8 @@ Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改�
 2026-11-10 在隔离的真实 VS Code 1.144.1 窗口验证相对路径选择器：根目录与嵌套 `.ignore`、忽略目录、通配符、`!` 否定规则及 `.gitignore` 均按原生规则过滤；修改 `.ignore` 后缓存立即失效，下次打开去掉新忽略的文件。`,f` 的原生命令映射另由 `check.lua` 核对。
 
 `node vscode/tests/check-files.mjs` 验证跨组文件选择、去重、特殊标签过滤、目标编辑组和越界编号。当前编号基于所有组的标签顺序；移动或关闭标签会改变编号。
+
+`node vscode/tests/check-scm-stage.mjs` 验证列表内单文件暂存切换、异步打开 diff 时不误用旧编辑器、部分暂存、新建/删除文件、远端 URI 及临时预览清理。列表 `s` 通过空白临时预览隔离旧编辑器，打开所选文件后自动清理；原生列表打开命令不会等待文件加载，因此不能只顺序调用打开和暂存命令。
 
 原 Vim 的对应行为在 `nvim/lua/usr/nvim-treesitter.lua`：`gj` 调用 Tree-sitter 的 `goto_previous_start("@function.outer")`；VS Code 按当前约定使用 `gl`，由语言服务提供函数边界。`gr` 仍查询引用。
 

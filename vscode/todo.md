@@ -10,4 +10,4 @@ https://aka.ms/vscode-remote/docker 这个东西也是需要学习下的东西�
 
 打开多个项目如何操作，通过 merge all 的操作方法，我还是不能理解
 
-gitlens 做什么用，似乎增加了很多花里胡哨的功能
+gitlens 做什么用，似乎增加了很多花里胡哨的功能，到时候看看吧

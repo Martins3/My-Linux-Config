@@ -45,6 +45,10 @@ if not vim.g.vscode then
   return
 end
 local code = require("vscode")
+local scm_stage_script = table.concat(vim.fn.readfile(root .. "/vscode/scm-stage.js"), "\n")
+vim.api.nvim_create_user_command("DotfilesSCMToggleStage", function()
+  code.eval_async(scm_stage_script)
+end, {})
 vim.g.clipboard = vim.g.vscode_clipboard
 local backtrace = dofile(root .. "/nvim/lua/usr/backtrace.lua")
 map("n", ",a", function()
