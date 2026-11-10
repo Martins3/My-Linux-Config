@@ -89,6 +89,16 @@ def link_config(path, source, value):
     path.symlink_to(source)
 
 
+def merge_tasks(current, managed):
+    """Keep user tasks and inputs; repository task labels are managed."""
+    if current.get("version", "2.0.0") != "2.0.0":
+        raise ValueError("Existing tasks.json must use version 2.0.0; merge manually")
+    labels = {task["label"] for task in managed["tasks"]}
+    return {**current, **managed, "tasks": [
+        task for task in current.get("tasks", []) if task.get("label") not in labels
+    ] + managed["tasks"]}
+
+
 def main():
     nvim = shutil.which("nvim")
     if not nvim or not Path(CODE).is_file():
@@ -97,18 +107,24 @@ def main():
     # Refuse to discard comments or unrelated settings in JSONC files.
     settings_path = USER / "settings.json"
     keys_path = USER / "keybindings.json"
+    tasks_path = USER / "tasks.json"
     snippets_path = USER / "snippets/dotfiles.code-snippets"
     snippets = convert_snippets(ROOT.parent / "nvim/snippets")
     try:
         settings = json.loads(settings_path.read_text()) if settings_path.exists() else {}
         keys = json.loads(keys_path.read_text()) if keys_path.exists() else []
+        tasks = json.loads(tasks_path.read_text()) if tasks_path.exists() else {}
     except json.JSONDecodeError as exc:
-        raise SystemExit("Existing settings contain JSONC; merge manually using README.md") from exc
+        raise SystemExit("Existing VS Code configuration contains JSONC; merge manually using README.md") from exc
     managed_keys = json.loads((ROOT / "keybindings.json").read_text())
     keys = [k for k in keys if not any(
         k.get("key") == m["key"] and k.get("when") == m.get("when") for m in managed_keys
     )] + managed_keys
     settings.update(json.loads((ROOT / "settings.json").read_text()))
+    try:
+        tasks = merge_tasks(tasks, json.loads((ROOT / "tasks.json").read_text()))
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     settings.update({
         "vscode-neovim.neovimExecutablePaths.darwin": nvim,
         "vscode-neovim.neovimInitVimPaths.darwin": str(ROOT / "init.lua"),
@@ -126,10 +142,10 @@ def main():
             run("git", "clone", url, str(target))
     backup = USER / ("dotfiles-backup-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
     backup.mkdir()
-    for path in (settings_path, keys_path, snippets_path):
+    for path in (settings_path, keys_path, tasks_path, snippets_path):
         if path.exists():
             shutil.copy2(path, backup / path.name)
-    for name in ("settings.json", "keybindings.json"):
+    for name in ("settings.json", "keybindings.json", "tasks.json"):
         shutil.copy2(ROOT / name, backup / ("repository-" + name))
     extensions = run(CODE, "--list-extensions", "--show-versions")
     (backup / "extensions.txt").write_text(extensions)
@@ -138,6 +154,7 @@ def main():
         "asvetliakov.vscode-neovim",
         "Catppuccin.catppuccin-vsc",
         "ms-vscode-remote.remote-ssh",
+        "ms-vscode.cmake-tools",
         "openai.chatgpt",
         "alefragnani.Bookmarks",
         "ms-python.python",
@@ -154,6 +171,7 @@ def main():
     link_config(snippets_path, generated, snippets)
     link_config(settings_path, ROOT / "settings.json", settings)
     link_config(keys_path, ROOT / "keybindings.json", keys)
+    link_config(tasks_path, ROOT / "tasks.json", tasks)
     # macOS otherwise treats held movement keys as accent-menu input.
     run("defaults", "write", "com.microsoft.VSCode", "ApplePressAndHoldEnabled", "-bool", "false")
     if any(line.lower().startswith("vscodevim.vim@") for line in extensions.splitlines()):

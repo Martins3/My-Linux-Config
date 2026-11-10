@@ -1,0 +1,256 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Dotfiles: Build C",
+      "type": "process",
+      "command": "gcc",
+      "args": [
+        "-Wall",
+        "-fno-omit-frame-pointer",
+        "-pg",
+        "-g",
+        "${file}",
+        "-o",
+        "${fileDirname}/${fileBasenameNoExtension}.out",
+        "-lpthread",
+        "-lm"
+      ],
+      "options": {
+        "cwd": "${fileDirname}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "focus": false,
+        "panel": "dedicated"
+      },
+      "hide": true,
+      "osx": {
+        "args": [
+          "-Wall",
+          "-fno-omit-frame-pointer",
+          "-g",
+          "${file}",
+          "-o",
+          "${fileDirname}/${fileBasenameNoExtension}.out",
+          "-lpthread",
+          "-lm"
+        ]
+      }
+    },
+    {
+      "label": "Dotfiles: Run C",
+      "type": "process",
+      "command": "${fileDirname}/${fileBasenameNoExtension}.out",
+      "options": {
+        "cwd": "${fileDirname}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      },
+      "dependsOn": "Dotfiles: Build C"
+    },
+    {
+      "label": "Dotfiles: Build C++",
+      "type": "process",
+      "command": "g++",
+      "args": [
+        "-std=c++20",
+        "-g",
+        "${file}",
+        "-o",
+        "${fileDirname}/${fileBasenameNoExtension}.out",
+        "-lpthread"
+      ],
+      "options": {
+        "cwd": "${fileDirname}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "focus": false,
+        "panel": "dedicated"
+      },
+      "hide": true
+    },
+    {
+      "label": "Dotfiles: Run C++",
+      "type": "process",
+      "command": "${fileDirname}/${fileBasenameNoExtension}.out",
+      "options": {
+        "cwd": "${fileDirname}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      },
+      "dependsOn": "Dotfiles: Build C++"
+    },
+    {
+      "label": "Dotfiles: Build CUDA",
+      "type": "process",
+      "command": "nvcc",
+      "args": [
+        "-std=c++17",
+        "-O2",
+        "-g",
+        "${file}",
+        "-o",
+        "${fileDirname}/${fileBasenameNoExtension}.out"
+      ],
+      "options": {
+        "cwd": "${fileDirname}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "focus": false,
+        "panel": "dedicated"
+      },
+      "hide": true
+    },
+    {
+      "label": "Dotfiles: Run CUDA",
+      "type": "process",
+      "command": "${fileDirname}/${fileBasenameNoExtension}.out",
+      "options": {
+        "cwd": "${fileDirname}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      },
+      "dependsOn": "Dotfiles: Build CUDA"
+    },
+    {
+      "label": "Dotfiles: Run Shell",
+      "type": "process",
+      "command": "bash",
+      "args": [
+        "${file}"
+      ],
+      "options": {
+        "cwd": "${fileDirname}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Dotfiles: Run Lua",
+      "type": "process",
+      "command": "lua",
+      "args": [
+        "${file}"
+      ],
+      "options": {
+        "cwd": "${fileDirname}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Dotfiles: Run R",
+      "type": "process",
+      "command": "Rscript",
+      "args": [
+        "${file}"
+      ],
+      "options": {
+        "cwd": "${fileDirname}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Dotfiles: Run Nix",
+      "type": "process",
+      "command": "nix",
+      "args": [
+        "eval",
+        "-f",
+        "${file}"
+      ],
+      "options": {
+        "cwd": "${fileDirname}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Dotfiles: Yazi",
+      "type": "process",
+      "command": "yazi",
+      "args": [
+        "${fileDirname}"
+      ],
+      "options": {
+        "cwd": "${fileDirname}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Dotfiles: Make executable",
+      "type": "process",
+      "command": "chmod",
+      "args": [
+        "+x",
+        "${file}"
+      ],
+      "options": {
+        "cwd": "${fileDirname}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Dotfiles: C++ Insights",
+      "type": "process",
+      "command": "insights",
+      "args": [
+        "${file}"
+      ],
+      "options": {
+        "cwd": "${fileDirname}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      }
+    }
+  ]
+}

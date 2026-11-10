@@ -1,47 +1,9 @@
--- Additional space mappings. Only pure command builders are reused from usr/.
-return function(code, root, action)
+-- Additional mappings delegate execution to VS Code extensions and Tasks.
+return function(code, action)
   local map = vim.keymap.set
-  local python = dofile(root .. "/nvim/lua/usr/python.lua")
-  local runner = dofile(root .. "/nvim/lua/usr/runner.lua")
-  local remote_script = table.concat(vim.fn.readfile(root .. "/vscode/remote-terminal.js"), "\n")
-  local function terminal(command, name)
-    code.eval_async([[
-      const key = 'dotfiles.terminal.' + args.cwd + '.' + args.name;
-      let terminal = args.interactive ? globalThis[key] : undefined;
-      if (!terminal || terminal.exitStatus !== undefined) {
-        terminal = vscode.window.createTerminal({ name: args.name, cwd: args.cwd });
-        globalThis[key] = terminal;
-        terminal.sendText(args.command);
-      }
-      terminal.show();
-    ]], { args = {
-      command = command, name = name, cwd = python.project_root(0),
-      interactive = vim.tbl_contains({ "IPython", "Yazi" }, name),
-    } })
+  local function task(label)
+    code.action("workbench.action.tasks.runTask", { args = { label } })
   end
-  local function term_map(key, build, name, save, lhs)
-    map("n", lhs or ("<space>" .. key), function()
-      if code.eval("return vscode.window.activeTextEditor?.document.uri.scheme === 'vscode-remote'") == true then
-        code.eval_async(remote_script, { args = { key = key, name = name, save = save or false } })
-        return
-      end
-      local workspace = code.eval([[
-        const doc = vscode.window.activeTextEditor?.document;
-        return doc && vscode.workspace.getWorkspaceFolder(doc.uri)?.uri.fsPath;
-      ]])
-      local cwd = workspace or vim.fs.dirname(vim.api.nvim_buf_get_name(0))
-      if cwd and cwd ~= "" then vim.api.nvim_set_current_dir(cwd) end
-      if save then
-        code.call("workbench.action.files.save")
-        if code.eval("return vscode.window.activeTextEditor?.document.isDirty") == true then
-          return
-        end
-      end
-      local command = build()
-      if command then terminal(command, name) end
-    end)
-  end
-  local file = function() return vim.fn.shellescape(vim.api.nvim_buf_get_name(0)) end
   action("<space>ga", "git.stageAll")
   action("<space>gp", "git.push")
   action("<space>gh", "git.viewChanges")
@@ -75,43 +37,46 @@ return function(code, root, action)
       ]], { args = { direction = direction } })
     end, { desc = "Go to " .. direction .. " Git change" })
   end
-  term_map("x", python.ipython_command, "IPython")
-  term_map("lt", python.pytest_command, "pytest file", true)
-  term_map("lT", function() return python.pytest_command(python.current_test_target()) end, "pytest nearest", true)
-  term_map("lp", function()
-    local dir = python.project_root(0)
-    return "cd " .. vim.fn.shellescape(dir) .. " && " .. python.pytest_cmd(dir)
-  end, "pytest project", true)
-  term_map("y", function()
-    return "yazi " .. vim.fn.shellescape(vim.fs.dirname(vim.api.nvim_buf_get_name(0)) or vim.fn.getcwd())
-  end, "Yazi")
-  term_map("lr", function()
+  action("<space>x", "python.startREPL")
+  action("<space>lt", "testing.runCurrentFile")
+  action("<space>lT", "testing.runAtCursor")
+  action("<space>lp", "testing.runAll")
+  action("<space>y", "workbench.action.tasks.runTask", "n", { "Dotfiles: Yazi" })
+  map("n", "<space>lr", function()
     local ft = vim.bo.filetype
-    if ft == "python" then return python.run_file_command() end
-    if runner[ft] then return runner[ft]():gsub(" %$end$", "") end
-    local tools = { sh = "bash", lua = "lua", r = "Rscript", nix = "nix eval -f" }
-    if tools[ft] then return tools[ft] .. " " .. file() end
-    if ft == "html" then
-      code.eval_async("await vscode.env.openExternal(vscode.window.activeTextEditor.document.uri)")
-      return
+    if ft == "python" then
+      code.action("python.execInTerminal")
+    else
+      local labels = {
+        c = "C", cpp = "C++", cuda = "CUDA", sh = "Shell", lua = "Lua", r = "R", nix = "Nix",
+      }
+      if labels[ft] then task("Dotfiles: Run " .. labels[ft])
+      else code.action("workbench.action.tasks.runTask") end
     end
-    code.notify("RunFile: no migrated runner for " .. ft)
-  end, "Run file", true)
-  term_map("leader_x", function()
+  end, { desc = "Run file with Python or a VS Code Task" })
+  map("n", ",x", function()
+    code.call("workbench.action.files.save")
+    if code.eval("return vscode.window.activeTextEditor?.document.isDirty") == true then return end
     local ft = vim.bo.filetype
     if ft == "markdown" then
-      code.action("markdown.showPreviewToSide")
+      code.eval_async([[
+        const editor = vscode.window.activeTextEditor;
+        if (!editor) return;
+        const { document, viewColumn, selection } = editor;
+        await vscode.commands.executeCommand('markdown.showPreviewToSide', document.uri);
+        await vscode.window.showTextDocument(document, { viewColumn, selection, preserveFocus: false });
+      ]])
     elseif ft == "typst" then
       code.action("typst-preview.preview")
     elseif ft == "sh" or ft == "python" then
-      return "chmod +x " .. file()
+      task("Dotfiles: Make executable")
     elseif ft == "cpp" then
-      return runner.command("insights %s", vim.api.nvim_buf_get_name(0)):gsub(" %$end$", "")
+      task("Dotfiles: C++ Insights")
     else
       code.notify("当前文件类型尚未迁移 ,x。")
     end
-  end, "File action", true, ",x")
-  -- Project-specific commands remain in VS Code tasks, rather than guessing.
+  end, { desc = "Preview or run a file action" })
+  -- Project-specific commands use Tasks supplied by the project or its extensions.
   action("<space>lR", "workbench.action.tasks.runTask")
   action("<space>ad", "editor.action.trimTrailingWhitespace")
   map("n", "ca", function()

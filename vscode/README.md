@@ -10,9 +10,9 @@
 
 安装器会为 VS Code 设置 `ApplePressAndHoldEnabled=false`，让按住 `h/j/k/l` 连续移动。首次应用此项需要用 **Cmd-Q 完整退出 VS Code 后重新打开**，仅 Reload Window 不够；此设置只作用于 VS Code，不改变其他应用的长按行为。
 
-安装器备份用户配置、本目录配置和扩展版本，合并设置及快捷键到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json` 软链接到本目录同名文件。通过 VS Code CLI 安装 VSCode Neovim、Catppuccin、Remote-SSH、Codex、Python、Pylance、Ruff 和 Tinymist，使用市场默认版本及正常更新机制，再卸载存在冲突的 VSCodeVim。Lua 插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立；首次从 `plugins.json` 中的上游地址克隆，不固定提交。已有插件需要更新时，在各自目录运行 `git pull --ff-only`。
+安装器备份用户配置、本目录配置和扩展版本，合并设置、快捷键及 Tasks 到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json`、`tasks.json` 软链接到本目录同名文件。通过 VS Code CLI 安装 VSCode Neovim、Catppuccin、Remote-SSH、CMake Tools、Codex、Python、Pylance、Ruff 和 Tinymist，使用市场默认版本及正常更新机制，再卸载存在冲突的 VSCodeVim。Lua 插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立；首次从 `plugins.json` 中的上游地址克隆，不固定提交。已有插件需要更新时，在各自目录运行 `git pull --ff-only`。
 
-链接建立后，编辑本目录的设置或快捷键即可由 VS Code 自动读取，无需再次运行安装器；在 VS Code 设置界面中的修改也会写入仓库。Lua/JS 修改仍需重载窗口。新机器或恢复断开的链接时再运行安装器；绝对路径会按当前机器更新。已有 JSONC 注释时安装器拒绝写入，需要手工合并。首次链接保留用户独有设置，冲突项以仓库为准；快捷键按相同按键/条件合并。
+链接建立后，编辑本目录的设置、快捷键或 Tasks 即可由 VS Code 自动读取，无需再次运行安装器；在 VS Code 设置界面中的修改也会写入仓库。Lua/JS 修改仍需重载窗口。新机器或恢复断开的链接时再运行安装器；绝对路径会按当前机器更新。已有 JSONC 注释时安装器拒绝写入，需要手工合并。首次链接保留用户独有设置，冲突项以仓库为准；快捷键按相同按键/条件合并，Tasks 按 label 合并，保留用户自建任务及 inputs。
 
 个人项目默认信任：用户设置 `security.workspace.trust.enabled=false` 关闭 Workspace Trust，本地和 Remote SSH 打开项目都无需逐个确认。修改后执行 **Developer: Reload Window**；新机器安装本目录配置后沿用。此设置对所有打开的项目生效，陌生仓库也不会进入 Restricted Mode；如需恢复检查，将其改为 `true`。参见 [Workspace Trust 官方说明](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust#can-i-disable-the-workspace-trust-feature)。
 
@@ -44,25 +44,31 @@ Mac 本机需要安装主扩展 `openai.chatgpt`；`openai.codex-audio` 只提�
 
 Python、Pylance 和 Ruff 直接由上面的安装器安装，不固定版本。Ruff 是 Python 默认格式化器，普通模式空格 `lf` 格式化文件，可视模式格式化选区；使用[官方扩展配置](https://docs.astral.sh/ruff/editors/setup/)。Remote SSH 使用远端扩展和远端 Python 环境。在命令面板运行 **Python: Select Interpreter**，选择项目实际使用的解释器；依赖缺失时先检查解释器是否选对。
 
+空格 `lr` 调用 Python 扩展的 **Run Python File in Terminal**，空格 `x` 调用 **Start Terminal REPL**；后者现在是标准 Python REPL。运行、REPL 和 pytest 都由扩展使用已选解释器，Lua 不再寻找 `.venv`、探测 uv 或选择 Python。uv 项目也应通过 **Python: Select Interpreter** 选择实际环境。
+
+空格 `lt / lT / lp` 分别调用原生 Testing 的当前文件、光标处、全部测试。默认启用 pytest，运行前保存文件；首次在项目中执行 **Python: Configure Tests** 确认测试目录，pytest 需安装在所选环境中。测试定位来自扩展发现结果，不再按文本正则猜测函数；`lp` 运行当前工作区发现的全部测试，结果显示在 Testing 界面。项目可覆盖 `python.testing.*` 设置。参见 [Python 运行](https://code.visualstudio.com/docs/python/run)和 [Python 测试](https://code.visualstudio.com/docs/python/testing)。
+
 Nano-vLLM 的一次性环境配置记录：`ipp1-2271:/home/xueshih/data/nano-vllm/.venv` 链接到已有的 `/home/xueshih/data/codex-nano-vllm-setup/.venv`，项目 `.vscode/settings.json` 的 `python.defaultInterpreterPath` 指向 `${workspaceFolder}/.venv/bin/python`。VS Code 当前选择的也是这个解释器。该链接供现有运行快捷键复用，不由安装器维护，也不需要修改 Nano-vLLM 源码。已有解释器选择以 **Python: Select Interpreter** 为准。
 
 ## Remote 使用方式
 
 当前验收目标为 `ssh xueshih@ipp1-2161`，项目 `/home/xueshih/data/nv`，Linux/GCC 13.3。Remote-SSH 已安装，安装器也包含它。通过 Remote-SSH 打开该目录，选择任意当前 C++ 文件，在普通模式按空格 `lr`：先保存，再在远端执行 `g++ -std=c++20 -g <当前文件> -o <同名.out> -lpthread`，编译成功后在源码目录运行。编译和程序输出显示在集成终端，Ctrl-t 收起后保留输出/任务。计算在远端完成，本机负责编辑与操作。
 
-Remote-SSH 的默认扩展列表包含 clangd、Python、Pylance、Ruff 和 Tinymist。连接远端后，由 VS Code 安装这些扩展，不再维护下载语言服务器或合并远端设置的脚本。
+Remote-SSH 的默认扩展列表包含 clangd、CMake Tools、Python、Pylance、Ruff 和 Tinymist。连接远端后，由 VS Code 安装这些扩展，不再维护下载语言服务器或合并远端设置的脚本。
 
 C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时按扩展提示安装，或运行 **clangd: Download language server**，更新使用 **clangd: Check for language server update**。参见[官方安装说明](https://github.com/clangd/vscode-clangd#setup)。项目编译参数通过构建系统生成的 `compile_commands.json` 提供；单文件所需参数可使用 `.clangd` 配置，不由安装器猜测 GCC 目录。
 
-单文件运行器保持原 Neovim 编译参数；需要多个源文件、Vulkan 等额外库或项目构建步骤的文件仍需空格 `lR` 选择项目 Task，不把整个项目当成每个文件都能单独链接。
+`tasks.json` 提供 C/C++/CUDA 单文件编译和运行，以及 Shell、Lua、R、Nix、Yazi、chmod 和 C++ Insights。所有任务都是原生 `process` Task，命令和参数分别声明，路径中的空格、引号由 VS Code 处理。编译是运行任务的依赖，编译失败时不执行旧 `.out`。C++ 使用 C++20，CUDA 使用 C++17；C 保留原编译参数，仅 macOS 去掉不支持的 `-pg`。任务在当前文件目录执行，运行前由 `task.saveBeforeRun=always` 保存文件。
+
+需要多个源文件、额外库或特殊 CUDA flags 时，在项目 `.vscode/tasks.json` 中声明任务，用空格 `lR` 选择；未提供默认运行 Task 的文件类型（包括 HTML）也打开同一个选择器。采用 CMake 的项目使用微软 [CMake Tools](https://github.com/microsoft/vscode-cmake-tools) 的 Configure、Build、Run Without Debugging 或其贡献的 Tasks，构建目标来自项目自身。参见 [VS Code Tasks](https://code.visualstudio.com/docs/debugtest/tasks)。
 
 采用 VSCode Neovim 官方默认架构：本机 Neovim 处理按键和文本，Remote SSH/Dev Containers 处理文件、语言服务及集成终端。无需在远端复制整套 Neovim 配置，也无需把 `remote.extensionKind` 改为 workspace；当前 macOS 的 Neovim 路径用于本机扩展宿主。连接扩展和所需语言扩展需按实际远端环境安装。
 
 已禁用输入法自动切换，Insert 与 Normal 模式切换时保留当前输入法。修改后重载 VS Code 窗口生效。
 
-远程文件的空格 `x/lt/lT/lp/y/lr` 通过 `remote-terminal.js` 访问 VS Code 的远程 URI 和文件接口，使用远端集成终端执行；不会用本机文件系统寻找远端 `.venv`。Python 优先使用最近项目的 `.venv/bin/python`，其次在有 uv 项目标记时使用 `uv run`，否则使用远端 python3。uv/IPython/pytest/Yazi/编译器需安装在远端，Python 选择不读取 VS Code Python 扩展的解释器设置，保持与原 Neovim 规则接近。
+本地和远端文件使用相同的扩展命令与用户 Tasks；Remote SSH 工作区的任务由 VS Code 在远端终端执行。已删除 `remote-terminal.js`，VS Code 配置也不再加载 Neovim 的 Python/runner 命令构造器。pytest、Yazi、编译器及其他任务工具需安装在实际执行的机器上。
 
-当前远端命令生成适配 Linux/POSIX shell。CUDA 支持普通单文件 nvcc 运行；特殊目录 Makefile、额外 CUDA flags，以及远程 HTML 预览请用空格 `lR` 的项目 Task。Windows 远端、复杂构建和远程桌面工具不增加大量兼容代码。交互终端按远端主机、项目及必要的文件名区分，避免跨项目复用旧会话。
+内置 Tasks 面向 macOS/Linux，使用 PATH 中的工具；需要 Windows 工具链时在项目任务中声明。Task 的终端、重复运行和取消交给 VS Code 管理；Yazi 通过专用 Task 启动，重复触发运行中的任务时由 VS Code 提示处理。Ctrl-t 可收起终端并保留任务。
 
 实施约束：优先复用 Neovim 的纯编辑逻辑、VS Code 原生命令和 Remote 文件接口；单项功能若需要超过约 300 行额外兼容代码，先保留差异并讨论取舍，不继续堆补丁。
 
@@ -144,6 +150,8 @@ Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项�
 | Ctrl-o、Ctrl-i、空格 `i` | 返回、前进 | VS Code 历史；Ctrl-i 直接由 VS Code 处理 |
 | 空格 `tw / th` | 切换折行、清除 Vim 搜索高亮 | `th` 不清除 VS Code 查找框的匹配 |
 
+Markdown 的 `,x` 打开侧边预览后，将焦点恢复到原源码分屏并保留选区，避免 Vim 按键落入预览 Webview；本地与 Remote SSH 使用相同行为。在预览页按 `Esc` 可通过原生 `markdown.showSource` 返回源码。
+
 默认绝对行号、不折行、当前行高亮、取消预览标签，右侧文件树逐层显示目录，并与 nvim-tree 一样隐藏 Git 忽略文件。各分屏的标签栏隐藏，使用 `,b` 或 `Ctrl+B` 按文件名选择全局已打开文件，在当前分屏切换；编辑器内 `Ctrl+B` 仅在普通模式生效，也支持文件树等非输入区域，保留输入框和终端的原有行为。VS Code 的原生标签仍分别属于各编辑组。补全列表打开时 Tab/Shift-Tab 切换候选，Enter 确认；没有候选时保留片段跳转和缩进。离开编辑器或窗口失焦时自动保存；无文件名的新文档仍需手动选择保存位置。
 
 关闭光标所在符号的自动引用高亮和选中文本的同词高亮，隐藏每个编辑器分屏右侧的纵向滚动条及位置标记栏，滚动条宽度设为 0，并隐藏光标位置标记；鼠标滚轮、键盘滚动、主动搜索和 `gr` 查引用仍可使用。
@@ -178,12 +186,13 @@ Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改�
 | 改动列表 | `U` | 取消全部暂存 |
 | 改动列表 | `r` | 刷新 |
 | 改动列表 | `p` | Push |
-| 改动列表 | `q / Esc` | 收起 Source Control 并返回编辑区 |
+| Source Control 非输入区域 | `q` | 收起 Source Control 并返回编辑区 |
+| Source Control（含提交消息框、clean 仓库） | `Esc` | 收起 Source Control 并返回编辑区，保留提交消息 |
 | 未暂存 diff 右侧，普通模式 | `s` | 暂存当前整个文件，然后返回改动列表 |
 | 已暂存 diff 右侧，普通模式 | `u` | 取消当前整个文件的暂存，然后返回改动列表 |
 | diff 右侧，普通模式 | `q` | 返回改动列表 |
 
-列表操作只在 `focusedView == workbench.scm && listFocus && !inputFocus` 时生效；输入框、终端及普通源码编辑器沿用原有键位。diff 中 `s/u/q` 使用上下文快捷键，优先于这些键在 Neovim 普通模式中的动作；视觉模式保留原映射。单文件操作先打开对应 diff，使 Git 原生命令的文件目标明确；直接向列表绑定 `git.stage` / `git.unstage` 可能误用最后一个编辑器文件，因此未提供列表内直接暂存高亮项的快捷键。需要改动块或行级操作时继续使用 `,hs / ,hl / ,hu`。多仓库时，原生 Git 命令可能要求选择仓库。
+导航和 Git 列表操作只在 `focusedView == workbench.scm && listFocus && !inputFocus` 时生效；`q` 适用于 Source Control 的全部非输入区域。`Esc` 在 Source Control 中（包括提交消息框）都能收起视图并返回编辑区；若补全列表或 Quick Open 正在显示，先由原生 Escape 行为处理。仓库 clean、没有改动列表时也可用 Escape 离开。提交消息保留，输入框中的 `q` 仍是普通字符；终端及普通源码编辑器沿用原有键位。diff 中 `s/u/q` 使用上下文快捷键，优先于这些键在 Neovim 普通模式中的动作；视觉模式保留原映射。单文件操作先打开对应 diff，使 Git 原生命令的文件目标明确；直接向列表绑定 `git.stage` / `git.unstage` 可能误用最后一个编辑器文件，因此未提供列表内直接暂存高亮项的快捷键。需要改动块或行级操作时继续使用 `,hs / ,hl / ,hu`。多仓库时，原生 Git 命令可能要求选择仓库。
 
 `Git: Revert Selected Ranges` 和 `Diff Editor: Revert` 都会还原选区碰到的整个 hunk，因此未将它们绑定成“仅还原选中行”。目前没有配置精确的行级还原。
 
@@ -198,15 +207,15 @@ Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改�
 | `gs` | 打开原生 Source Control 面板 |
 | `gh / gH` | 未暂存/已暂存改动的多文件 diff 汇总；编辑器和 Changes 等非输入区域均可使用，没有相应改动时由 VS Code 提示 |
 | `gl` | 当前文件的原生 Timeline 历史视图 |
-| `lt / lT / lp` | pytest 当前文件、最近测试、项目；复用原 `.venv`/uv 解释器选择逻辑，先保存当前文件 |
-| `x` | 项目环境中的 IPython |
-| `lr` | 运行当前文件，支持原有 Python/C/C++/CUDA/sh/Lua/R/Nix/HTML 路线；编译参数复用原 runner |
+| `lt / lT / lp` | Testing 当前文件、光标处、工作区全部测试；Python 使用所选解释器和 pytest |
+| `x` | Python 扩展的终端 REPL，使用所选解释器 |
+| `lr` | Python 调用官方运行命令；C/C++/CUDA/sh/Lua/R/Nix 使用用户 Task，其他类型打开 Task 选择器 |
 | `lR` | 选择 VS Code Task；项目命令需要配置 tasks.json，不再读取 code_runner 的项目表 |
 | `y` | 终端 Yazi；不具有原插件打开文件后自动接回编辑器的能力 |
 | `t7 / t8` | 切换第 75/81 列标尺；不修改文本折行 |
 | `q` | 有终端时阻止退出；无终端时保存全部并关闭 VS Code 窗口。VS Code API 无法完全复用原终端前台进程判断 |
 
-另补齐 `gx` 打开链接。Ctrl-t 使用 VS Code 原生命令：焦点在编辑器、文件树等终端以外的区域时执行 `workbench.action.terminal.focus`，打开并明确聚焦终端；终端已显示时直接接回终端输入，避免输入仍落在文件树。焦点在终端时再次按 Ctrl-t 收起面板，保留任务；收起命令设置为不传给 shell。交互工具重复调用会聚焦已有终端，不会向运行中的工具重复输入启动命令；运行/测试命令每次创建新终端，避免混入已有任务。
+另补齐 `gx` 打开链接。Ctrl-t 使用 VS Code 原生命令：焦点在编辑器、文件树等终端以外的区域时执行 `workbench.action.terminal.focus`，打开并明确聚焦终端；终端已显示时直接接回终端输入，避免输入仍落在文件树。焦点在终端时再次按 Ctrl-t 收起面板，保留任务；收起命令设置为不传给 shell。运行任务使用各自的专用终端，已结束的终端由 Tasks 复用；Python 运行和 REPL 的终端由 Python 扩展管理，测试由 Testing 管理。
 
 文件树内 `h` 与原 nvim-tree 的 `parent_close` 一致：展开的目录直接折叠；文件或已折叠的目录则移到父目录并立即折叠。`j/k/l`、`a/d/r` 保留扩展自带行为；补齐 `o` 打开文件/切换目录、`p` 打开文件且保留树焦点、`yn/yy/yp` 复制文件名/绝对/相对路径、Ctrl-r 刷新、`R` 收起全部目录、Tab 依次聚焦可见的 Source Control、Outline，最后回到第一个编辑组。Source Control 的 Changes 列表内也支持这个循环，提交信息输入框保留原有 Tab 行为。`I` 切换 Git 忽略过滤（通过用户设置，跨窗口和重启保留）；`?` 打开筛选后的 VS Code 文件树快捷键列表。扩展自带 `y/x/p` 的复制剪切粘贴与原文件树不同，其中 `p` 已改为原习惯，粘贴文件请用原生菜单或 Cmd-v。
 
@@ -218,7 +227,7 @@ Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改�
 
 视觉/编辑差异：已安装并启用 Catppuccin Frappé，与 Neovim 使用同一配色分支；语法高亮仍由 VS Code 语言支持决定，不保证逐 token 相同。编辑器与集成终端使用 FiraCode Nerd Font，当前编辑器字号 22，集成终端字号 18；如果曾用快捷键临时缩放终端，实际观感可能仍有差异。`formatoptions` 对 VS Code 插入模式的自动续写注释不生效。原 `undofile` 的跨进程撤销不能当作 VS Code hot-exit/本地历史的同义功能，仍需单独选择方案。
 
-已为 ipp1-2161 的 C/C++ 安装并验证 clangd 扩展与服务；Python/Pylance/Ruff 的安装和远端环境配置见本文的 Python 环境一节。其他语言也需对应扩展。没有 provider 时 VS Code 会提示或不返回结果。IPython、pytest、Yazi、编译器也需在终端环境中可用。Neovim 内部不重复启动 LSP。
+已为 ipp1-2161 的 C/C++ 安装并验证 clangd 扩展与服务；Python/Pylance/Ruff 的安装和远端环境配置见本文的 Python 环境一节。其他语言也需对应扩展。没有 provider 时 VS Code 会提示或不返回结果。pytest、Yazi、编译器也需在执行机器中可用。Neovim 内部不重复启动 LSP。
 
 用户已确认 `S` 跨分屏可正常使用，保留原映射。已在真实 Remote 窗口验证 C++ 语言服务，以及分屏关闭、全局 buffer 删除和布局保留。Leap 标签颜色、跨应用剪贴板、未保存文档提示和失焦保存等细节仍可能与终端 Vim 有观感差异；这些细节未逐项进行 GUI 人工验收，后续按实际使用反馈调整，不宣称完全等价。
 
@@ -240,9 +249,13 @@ Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改�
 
 `python3 vscode/tests/check-snippets.py` 验证 C/C++/Markdown 全部 18 个自定义片段的覆盖率、CUDA 作用域、数字占位符、Markdown 反引号和 C 字符串转义；存在已安装的 friendly-snippets 时，还检查通用库的 CUDA/C++ 循环、Python 函数和 Shell 条件片段。这些是转换与文件内容检查，不代替在编辑器中试用补全排序和片段展开。
 
-`node vscode/tests/check-remote.mjs` 用模拟远端文件接口验证 `.venv`/uv 选择、嵌套项目、带空格/引号路径、最近测试目标、保存取消、跨主机会话隔离和编译命令。这些检查不建立实际 SSH/容器连接；真实 Remote 连接、远端工具及语言服务仍需在目标环境验收。
+`node vscode/tests/check-preview.mjs` 验证本地及远端 Markdown 预览保留原分屏、选区和焦点；`python3 vscode/tests/check-install.py` 验证用户 Tasks、inputs 的保留、同名任务更新及安装链接的幂等性。`check.lua` 核对原生 Python、Testing 和 Tasks 的快捷键分派，不模拟 VS Code 内部的测试发现或远端进程管理。真实 Remote 连接、工具和扩展仍需在目标环境验收。
 
-2026-10-30 已在 `xueshih@ipp1-2161:/home/xueshih/data/nv` 完成实际验收：SSH 运行器编译并运行 `decltype.cpp`、`fold-expression.cpp` 的受控副本（包含带空格/引号路径）；随后在真实 VS Code Remote 窗口打开 `cpp/template/fold-expression.cpp`，输入空格 `lr`，从集成终端确认 `sum = 10`、左折叠 `5`、右折叠 `9`。临时测试副本已清理。该记录证明单文件运行主流程，尚不涵盖各语言扩展的导航/补全能力。
+2026-11-10 在隔离的真实 VS Code 1.144.1 窗口验收本次迁移：用户 Tasks 成功加载，C/C++ 在带空格和单引号的目录及文件名下编译、运行，运行前保存未保存的改动；故意制造编译错误后确认旧 `.out` 未执行；chmod Task 处理同样的路径正常。Python 2026.10.0 使用临时项目选定的 `.venv` 运行文件；原生 Testing 分别验证当前文件的两个测试、光标所在的单个测试、跨文件全部三个测试。临时项目与用户工作区隔离。
+
+同日通过真实 Remote SSH 窗口在 `ipp1-2265` 的临时目录验收相同用户 Tasks：本机配置直接加载，远端 C/C++ 编译及运行、保存、带空格/单引号路径、编译失败不执行旧产物和 chmod 全部通过，C 任务使用 Linux 的 `-pg` 参数。临时目录已清理。CUDA、R、Nix、Yazi 和 C++ Insights 的真实工具运行，以及远端 Python/Testing 尚未逐项验收，仍以执行机器上的工具安装和项目配置为准。
+
+2026-10-30 曾在 `xueshih@ipp1-2161:/home/xueshih/data/nv` 验收旧 SSH 运行器：编译并运行 `decltype.cpp`、`fold-expression.cpp` 的受控副本（包含带空格/引号路径）；随后在真实 VS Code Remote 窗口打开 `cpp/template/fold-expression.cpp`，输入空格 `lr`，确认预期输出。临时测试副本已清理。此历史记录不作为本次原生 Tasks 迁移的验收依据。
 
 同日 C++ 语言服务验收：`decltype.cpp` 的定义查询返回 1 个位置、引用及重命名预览各 4 处，符号列表与格式化 provider 正常；实际按 `gd` 从调用处跳到第 62 行定义。受控文件用于验证实际 `cg`、`q`、`bd`：删除文件 buffer 后其 3 个视图全部关闭，3 个分屏仍保留，随后可逐个关闭空分屏。重命名和格式化仅查询预览，未修改项目源文件。
 

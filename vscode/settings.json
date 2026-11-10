@@ -5,6 +5,7 @@
   "security.workspace.trust.enabled": false,
   "remote.SSH.defaultExtensions": [
     "llvm-vs-code-extensions.vscode-clangd",
+    "ms-vscode.cmake-tools",
     "ms-python.python",
     "ms-python.vscode-pylance",
     "charliermarsh.ruff",
@@ -20,6 +21,7 @@
   "editor.lineNumbers": "on",
   "editor.cursorBlinking": "solid",
   "terminal.integrated.cursorBlinking": false,
+  "terminal.integrated.showExitAlert": false,
   "editor.inlayHints.enabled": "off",
   "accessibility.signalOptions.volume": 0,
   "accessibility.signals.terminalBell": {
@@ -27,6 +29,10 @@
   },
   "python-envs.terminal.autoActivationType": "command",
   "python.terminal.activateEnvironment": true,
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "testing.saveBeforeTest": true,
+  "task.saveBeforeRun": "always",
   "terminal.integrated.profiles.linux": {
     "zsh": {
       "path": "zsh"

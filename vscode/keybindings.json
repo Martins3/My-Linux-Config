@@ -447,7 +447,7 @@
     "args": {
       "commands": ["workbench.action.closeSidebar", "workbench.action.focusActiveEditorGroup"]
     },
-    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+    "when": "focusedView == workbench.scm && !inputFocus"
   },
   {
     "key": "escape",
@@ -455,7 +455,7 @@
     "args": {
       "commands": ["workbench.action.closeSidebar", "workbench.action.focusActiveEditorGroup"]
     },
-    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+    "when": "(focusedView == workbench.scm || editorLangId == scminput) && !suggestWidgetVisible && !inQuickOpen"
   },
   {
     "key": "s",
@@ -550,6 +550,11 @@
     "key": "escape",
     "command": "closeReferenceSearch",
     "when": "referenceSearchVisible || inReferenceSearchEditor"
+  },
+  {
+    "key": "escape",
+    "command": "markdown.showSource",
+    "when": "activeWebviewPanelId == markdown.preview && !inputFocus && !inQuickOpen"
   },
   {
     "key": "q",

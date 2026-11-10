@@ -3,6 +3,7 @@ local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 local calls = {}
 local evaluations = {}
 local remote = false
+local dirty = false
 local clipboard = { {}, "v" }
 local messages = {}
 local input_switches = {}
@@ -32,7 +33,7 @@ package.preload.vscode = function()
     call = function(command) calls[#calls + 1] = { command } end,
     eval = function(script)
       if script:find("uri.scheme", 1, true) then return remote end
-      if script:find("document.isDirty", 1, true) then return false end
+      if script:find("document.isDirty", 1, true) then return dirty end
       return vim.fn.getcwd()
     end,
     eval_async = function(script, opts) evaluations[#evaluations + 1] = { script, opts } end,
@@ -174,14 +175,34 @@ equal(#calls, count + 2)
 equal(calls[count + 1][1], "workbench.action.increaseViewWidth")
 equal(calls[count + 2][1], "workbench.action.increaseViewHeight")
 vim.api.nvim_buf_set_name(0, vim.fn.getcwd() .. "/a file's test.py")
-keys("<space>lt")
-assert(evaluations[#evaluations][2].args.command:find("pytest", 1, true))
-assert(evaluations[#evaluations][2].args.command:find(vim.fn.shellescape(vim.api.nvim_buf_get_name(0)), 1, true))
-equal(evaluations[#evaluations][2].args.name, "pytest file")
--- Git uses the same native actions for local and remote files, never a terminal.
+-- Execution and Git use the same native actions locally and remotely.
 for _, is_remote in ipairs({ false, true }) do
   remote = is_remote
   local before = #evaluations
+  local cwd = vim.fn.getcwd()
+  for lhs, command in pairs({
+    ["<space>lt"] = "testing.runCurrentFile", ["<space>lT"] = "testing.runAtCursor",
+    ["<space>lp"] = "testing.runAll", ["<space>x"] = "python.startREPL",
+    ["<space>lR"] = "workbench.action.tasks.runTask",
+  }) do
+    keys(lhs)
+    equal(calls[#calls][1], command)
+  end
+  keys("<space>y")
+  equal(calls[#calls], { "workbench.action.tasks.runTask", { args = { "Dotfiles: Yazi" } } })
+  vim.bo.filetype = "python"
+  keys("<space>lr")
+  equal(calls[#calls][1], "python.execInTerminal")
+  for ft, label in pairs({ c = "C", cpp = "C++", cuda = "CUDA", sh = "Shell", lua = "Lua", r = "R", nix = "Nix" }) do
+    vim.bo.filetype = ft
+    keys("<space>lr")
+    equal(calls[#calls], { "workbench.action.tasks.runTask", { args = { "Dotfiles: Run " .. label } } })
+  end
+  vim.bo.filetype = "html"
+  keys("<space>lr")
+  equal(calls[#calls], { "workbench.action.tasks.runTask" })
+  equal(#evaluations, before)
+  equal(vim.fn.getcwd(), cwd)
   keys("<space>gs")
   equal(calls[#calls], { "runCommands", { args = { commands = {
     "workbench.scm.focus", "workbench.scm.action.focusNextResourceGroup",
@@ -196,20 +217,26 @@ end
 remote = false
 vim.bo.filetype = "markdown"
 keys(",x")
-equal(calls[#calls][1], "markdown.showPreviewToSide")
+local preview_script = evaluations[#evaluations][1]
+assert(preview_script:find("markdown.showPreviewToSide", 1, true))
+assert(preview_script:find("showTextDocument(document, { viewColumn, selection, preserveFocus: false })", 1, true))
 vim.bo.filetype = "typst"
 keys(",x")
 equal(calls[#calls][1], "typst-preview.preview")
 vim.bo.filetype = "python"
 keys(",x")
-assert(evaluations[#evaluations][2].args.command:find("chmod +x", 1, true))
-assert(evaluations[#evaluations][2].args.command:find(vim.fn.shellescape(vim.api.nvim_buf_get_name(0)), 1, true))
-remote = true
-keys("<space>lt")
-equal(evaluations[#evaluations][2].args.key, "lt")
-equal(evaluations[#evaluations][2].args.save, true)
-assert(evaluations[#evaluations][2].args.command == nil)
-remote = false
+equal(calls[#calls], { "workbench.action.tasks.runTask", { args = { "Dotfiles: Make executable" } } })
+vim.bo.filetype = "cpp"
+keys(",x")
+equal(calls[#calls], { "workbench.action.tasks.runTask", { args = { "Dotfiles: C++ Insights" } } })
+-- A cancelled/failed save must not launch a preview or a file action.
+dirty = true
+local before_calls, before_evals = #calls, #evaluations
+keys(",x")
+equal(#calls, before_calls + 1)
+equal(calls[#calls][1], "workbench.action.files.save")
+equal(#evaluations, before_evals)
+dirty = false
 keys("<space>q")
 assert(evaluations[#evaluations][1]:find("vscode.window.terminals.length", 1, true))
 equal(vim.lsp.get_clients(), {})
