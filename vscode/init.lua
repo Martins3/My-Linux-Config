@@ -129,6 +129,10 @@ action("cm", "runCommands", "n", { commands = {
   "workbench.action.focusActiveEditorGroup",
 } })
 -- Ctrl-I is handled by VS Code keybindings; Neovim aliases it to Tab.
+local open_file_script = table.concat(vim.fn.readfile(root .. "/vscode/open-file.js"), "\n")
+map("n", "gf", function()
+  code.eval_async(open_file_script, { args = { path = vim.fn.expand("<cfile>") } })
+end, { desc = "Open Git diff source / file path under cursor" })
 local files_script = table.concat(vim.fn.readfile(root .. "/vscode/files.js"), "\n")
 local find_files_script = table.concat(vim.fn.readfile(root .. "/vscode/find-files.js"), "\n")
 map("n", ",F", function()

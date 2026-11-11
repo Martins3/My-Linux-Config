@@ -49,7 +49,7 @@
     "when": "terminalFocus"
   },
   {
-    "key": "ctrl+h shift+5",
+    "key": "ctrl+h shift+9",
     "command": "workbench.action.terminal.split",
     "when": "terminalFocus"
   },
@@ -193,6 +193,16 @@
       ]
     },
     "when": "filesExplorerFocus && !inputFocus && !treeElementCanCollapse && treeElementHasParent"
+  },
+  {
+    "key": "l",
+    "command": "list.expand",
+    "when": "filesExplorerFocus && !inputFocus && explorerResourceIsFolder"
+  },
+  {
+    "key": "enter",
+    "command": "list.toggleExpand",
+    "when": "filesExplorerFocus && !inputFocus && explorerResourceIsFolder"
   },
   {
     "key": "o",

@@ -101,14 +101,14 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 | `Alt+h / Alt+k` | 当前终端组的前一个分屏（左/上） |
 | `Alt+j / Alt+l` | 当前终端组的后一个分屏（下/右） |
 | `Ctrl+h`，松开后按 `c` | 新建终端组，相当于新建 tmux window |
-| `Ctrl+h`，松开后按 `%` 或 `"` | 在当前组中新建分屏；US 键位分别为 Shift+5、Shift+' |
+| `Ctrl+h`，松开后按 `(` 或 `"` | 在当前组中新建分屏；US 键位分别为 Shift+9、Shift+' |
 | `Ctrl+h Ctrl+h` | 向终端内的程序发送一次原始 Ctrl+h |
 | `Ctrl+n / Ctrl+p` | 下一个/上一个终端组，保留已有映射 |
 | `Ctrl+t` | 收起终端面板；从文件树或编辑器按下时打开并聚焦终端 |
 
 `Ctrl+h` 是 VS Code 两段式快捷键的前缀，单独按下会等待第二键；输入错误后可按 Escape 取消。Backspace 仍按原来的方式删除字符。`terminal.integrated.allowChords=true` 允许终端接收前缀，方向切换等命令加入 `commandsToSkipShell`，避免按键被 shell 或终端内程序消费。进入真正的 tmux 时，`Ctrl+h Ctrl+h` 可将前缀送给里面的 tmux。
 
-原生终端组的分屏是单行或单列，方向取决于面板位置；`%` 和 `"` 都执行同一个原生分屏命令，不能分别创建 tmux 的左右/上下分屏，也不支持嵌套二维网格。`Alt+数字` 继续按 macOS 原生项目标签顺序切换 VS Code 项目窗口，不用于终端组编号。这些操作也不提供 tmux 的 detach/attach 会话功能。
+原生终端组的分屏是单行或单列，方向取决于面板位置；`(` 和 `"` 都执行同一个原生分屏命令，不能分别创建 tmux 的左右/上下分屏，也不支持嵌套二维网格。`Alt+数字` 继续按 macOS 原生项目标签顺序切换 VS Code 项目窗口，不用于终端组编号。这些操作也不提供 tmux 的 detach/attach 会话功能。
 
 ## 快捷键对照
 
@@ -205,12 +205,17 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 | 未暂存 diff 右侧，普通模式 | `s` | 暂存当前整个文件，然后返回改动列表 |
 | 已暂存 diff 右侧，普通模式 | `u` | 取消当前整个文件的暂存，然后返回改动列表 |
 | diff 右侧，普通模式 | `q` | 返回改动列表 |
+| Git diff 编辑区，普通模式 | `gf` | 打开对应的工作区文件，沿用当前光标行列，聚焦源码编辑区 |
 | diff 编辑区，普通模式 | `Shift+J / Shift+K` | 在已打开的 Git diff 中切换下一个 / 上一个文件，按标签和编辑组顺序循环，跳过普通文件 |
 | diff 编辑区，普通模式 | `空格 f t` | 展示并聚焦 Source Control，保留列表原有位置；普通文件中仍打开文件树 |
 
 `s/u` 完成后只恢复列表焦点，不再强制跳到资源分组标题；diff 中 `q` 返回列表也保留原有位置。关闭 `scm.autoReveal`，避免切换或清理 diff 编辑器时自动改写列表选中项。文件暂存或取消暂存后从原列表消失时，后续焦点由原生列表更新处理。
 
 `Shift+J/K` 保留目标 diff 的左右 revision 和所在编辑组，包括暂存/未暂存版本及 Remote SSH URI；左右两侧普通模式均可使用，普通文件及 Visual/Insert 模式保留 Neovim 原行为。它切换已打开的 diff 文件；文件内改动块仍使用 `]c` / `[c`。
+
+在 Git diff 右侧用 `]c` / `[c` 选择 hunk，再按 `gf` 打开工作区源码，按 `i` 开始编辑。`gf` 调用原生 `git.openFile`，沿用行号而不做版本间行号转换；若 Index 与工作区之间已有增删行，位置可能偏移，左侧旧版本同理。
+
+普通源码中的 `gf` 打开光标下的文件路径（Neovim 的 `<cfile>`）：相对路径先按当前文件目录查找，再查当前工作区根目录及其他工作区根目录；绝对路径直接打开。本地和 Remote SSH 均通过 VS Code 文件接口读取，远端路径保留对应主机；在当前编辑组打开，找不到文件时显示提示，不创建文件。跳转声明仍使用 `gD`。Visual/Insert 模式不变。修改后执行 **Neovim: Restart Extension** 或 **Developer: Reload Window** 生效。
 
 导航和 Git 列表操作只在 `focusedView == workbench.scm && listFocus && !inputFocus` 时生效；`q` 适用于 Source Control 的全部非输入区域。`q` / `Esc` 离开 Source Control 时，先运行原生 `git.closeAllDiffEditors` 清理各编辑组中的 Git diff（包括多文件 diff 汇总），再收起视图并返回编辑区；普通源码标签保留。鼠标收起侧栏不触发这组快捷键的清理。若补全列表或 Quick Open 正在显示，先由原生 Escape 行为处理。仓库 clean、没有改动列表时也可用 Escape 离开。终端及普通源码编辑器沿用原有键位。diff 中 `s/u/q` 使用上下文快捷键，优先于这些键在 Neovim 普通模式中的动作；视觉模式保留原映射。列表内 `s` 先打开所选文件的 diff，再把该 diff 的右侧 URI 显式交给 `git.stageFile` / `git.unstageFile`，避免直接调用 `git.stage` / `git.unstage` 时误用最后一个编辑器文件；可展开或折叠的分组、目录不响应此快捷键。需要改动块或行级操作时继续使用 `,hs / ,hl / ,hu`。多仓库时，原生 Git 命令可能要求选择仓库。
 
@@ -237,7 +242,7 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 
 另补齐 `gx` 打开链接。Ctrl-t 使用 VS Code 原生命令：焦点在编辑器、文件树等终端以外的区域时执行 `workbench.action.terminal.focus`，打开并明确聚焦终端；终端已显示时直接接回终端输入，避免输入仍落在文件树。焦点在终端时再次按 Ctrl-t 收起面板，保留任务；收起命令设置为不传给 shell。运行任务使用各自的专用终端，已结束的终端由 Tasks 复用；Python 运行和 REPL 的终端由 Python 扩展管理，测试由 Testing 管理。
 
-文件树内 `h` 与原 nvim-tree 的 `parent_close` 一致：展开的目录直接折叠；文件或已折叠的目录则移到父目录并立即折叠。`j/k/l`、`a/d/r` 保留扩展自带行为；补齐 `o` 打开文件/切换目录、`p` 打开文件且保留树焦点、`yn/yy/yp` 复制文件名/绝对/相对路径、Ctrl-r 刷新、`R` 收起全部目录、Tab 依次聚焦可见的 Source Control、Outline，最后回到第一个编辑组。Source Control 的 Changes 列表内也支持这个循环，提交信息输入框保留原有 Tab 行为。`I` 切换 Git 忽略过滤（通过用户设置，跨窗口和重启保留）；`?` 打开筛选后的 VS Code 文件树快捷键列表。扩展自带 `y/x/p` 的复制剪切粘贴与原文件树不同，其中 `p` 已改为原习惯，粘贴文件请用原生菜单或 Cmd-v。
+文件树内 `h` 与原 nvim-tree 的 `parent_close` 一致：展开的目录直接折叠；文件或已折叠的目录则移到父目录并立即折叠。目录上 `l` 显式展开，已展开时进入第一个子项；`Enter` 切换展开/折叠，均不依赖全局 `workbench.tree.expandMode`。文件上的 `l/Enter` 和 `j/k`、`a/d/r` 保留扩展自带行为；补齐 `o` 打开文件/切换目录、`p` 打开文件且保留树焦点、`yn/yy/yp` 复制文件名/绝对/相对路径、Ctrl-r 刷新、`R` 收起全部目录、Tab 依次聚焦可见的 Source Control、Outline，最后回到第一个编辑组。Source Control 的 Changes 列表内也支持这个循环，提交信息输入框保留原有 Tab 行为。`I` 切换 Git 忽略过滤（通过用户设置，跨窗口和重启保留）；`?` 打开筛选后的 VS Code 文件树快捷键列表。扩展自带 `y/x/p` 的复制剪切粘贴与原文件树不同，其中 `p` 已改为原习惯，粘贴文件请用原生菜单或 Cmd-v。
 
 ## 差异和下一轮
 
@@ -272,6 +277,8 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 `node vscode/tests/check-files.mjs` 验证跨组文件选择、去重、特殊标签过滤、目标编辑组和越界编号。当前编号基于所有组的标签顺序；移动或关闭标签会改变编号。
 
 `node vscode/tests/check-buffer-limit.mjs` 验证 6 个普通文件在连续浏览 diff 后仍保留、普通文件 LRU、远端/Notebook、未保存/sticky 保护、会话恢复和监听清理。`node vscode/tests/check-diff-navigation.mjs` 验证跨组 Git diff 切换、首尾循环、暂存/远端 URI、过滤普通文件及连续按键。
+
+`gf` 的 JavaScript 实现位于 `vscode/open-file.js`，由 `init.lua` 加载。`node vscode/tests/check-open-file.mjs` 验证相对/绝对路径、工作区查找顺序、远端主机保留、缺失/目录/权限处理、异步焦点保护及 Git diff 分派。
 
 `node vscode/tests/check-scm-stage.mjs` 验证列表内单文件暂存切换、异步打开 diff 时不误用旧编辑器、部分暂存、新建/删除文件、远端 URI 及临时预览清理。列表 `s` 通过空白临时预览隔离旧编辑器，打开所选文件后自动清理；原生列表打开命令不会等待文件加载，因此不能只顺序调用打开和暂存命令。
 
