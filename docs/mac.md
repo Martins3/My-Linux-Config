@@ -116,6 +116,8 @@ VS Code 的 `Ctrl+C` / `Ctrl+V` 均由 Hammerspoon 原样传递：Neovim 使用�
 复制粘贴通过 `vscode/keybindings.json` 配置为 `Ctrl+Shift+C` / `Ctrl+Shift+V`，
 也可使用 `Command+C` / `Command+V`。
 
+VS Code 的 `Ctrl+F` 也原样传递，文件普通模式交给 Neovim 向下翻页；文件内搜索使用 `/` 或 `Command+F`。
+
 Ghostty 配置显式绑定 `Ctrl+Shift+C / Ctrl+Shift+V` 为复制、粘贴，
 `Ctrl+C` 仍用于中断当前前台命令，`Ctrl+V` 保留终端原有语义。
 其他终端需要在各自配置中设置复制粘贴快捷键。

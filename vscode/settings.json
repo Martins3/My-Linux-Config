@@ -89,9 +89,13 @@
   "workbench.editor.editorActionsLocation": "hidden",
   "explorer.compactFolders": false,
   "explorer.excludeGitIgnore": true,
+
   "search.useIgnoreFiles": true,
-  "search.quickOpen.includeHistory": false,
   "search.experimental.useIgnoreFilesInFindFiles": true,
+  
+  "search.quickOpen.includeHistory": true,
+  "search.quickOpen.history.filterSortOrder": "recency",
+
   "workbench.tree.indent": 20,
   "workbench.tree.renderIndentGuides": "always",
   "workbench.tree.expandMode": "doubleClick",
@@ -110,7 +114,6 @@
   "terminal.integrated.fontSize": 13,
   "terminal.integrated.fontFamily": "'FiraCode Nerd Font', monospace",
   "terminal.integrated.suggest.enabled": false,
-  "chat.disableAIFeatures": true,
   "chatgpt.commentCodeLensEnabled": false,
   "editor.minimap.enabled": false,
   "workbench.colorTheme": "Catppuccin Frappé",

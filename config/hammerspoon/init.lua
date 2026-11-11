@@ -178,8 +178,9 @@ linuxClipboardKeys = hs.eventtap.new({
     local bundleID = app:bundleID()
     -- FIXME 这个我没看懂
     if bundleID == "com.microsoft.VSCode"
-        and (key == hs.keycodes.map.c or key == hs.keycodes.map.v) then
-        -- Preserve Neovim mode controls and integrated terminal Control keys.
+        and (key == hs.keycodes.map.c or key == hs.keycodes.map.v
+            or key == hs.keycodes.map.f) then
+        -- Preserve Neovim mode controls, page motions and terminal Control keys.
         return false
     end
     if browserApps[bundleID] and flags.shift

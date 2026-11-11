@@ -120,6 +120,8 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 
 `Ctrl+C` / `Ctrl+V` 保留原有语义：Neovim 中 `Ctrl+C` 退出当前模式，普通模式下 `Ctrl+V` 进入块选择，插入模式下用于输入下一个字符的字面值；集成终端中 `Ctrl+C` 中断程序，`Ctrl+V` 保留 shell 的原有行为。Hammerspoon 对 VS Code 的这两个按键均不做 Command 转换。复制粘贴使用 `Ctrl+Shift+C` / `Ctrl+Shift+V` 或 `Command+C` / `Command+V`。
 
+`Ctrl+F` 在 VS Code 中同样原样传递，文件普通模式使用 Neovim 向下翻页；文件内搜索使用 Vim 的 `/`，或 `Command+F` 打开原生搜索框。
+
 以下编辑器映射在普通模式生效；带“选区”的条目也支持可视模式。插入模式保留 VS Code 原生补全、片段和快捷键。
 
 `,f / ,F / ,c / ,b / ,g` 也可在欢迎页、文件树等没有编辑器焦点的区域使用，通过 VS Code 快捷键处理；`,F`、`,b` 需要 Neovim 已初始化且处于普通模式。输入框和终端除外。编辑器内仍交给 Neovim，避免截断其他逗号前缀映射。普通模式依次按逗号、`f`，中间不输入空格；编辑器内按键间隔需小于原配置的 300ms。
