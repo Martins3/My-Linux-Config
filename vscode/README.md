@@ -185,6 +185,8 @@ Git 快捷键全部使用 VS Code 内置 Git、Source Control 和 Timeline 功�
 
 Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改动列表。
 
+Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生列表以文件名为主标签，目录路径作为旁边的灰色说明；没有设置可将每行改成连续的完整路径（如 `src/foo/bar.ts`）。`scm.defaultViewMode` 只能选择列表或目录树，`scm.defaultViewSortKey=path` 只改变排序，不能改变标签格式。本次保留现有展示，不切换目录树，也不引入自定义界面。
+
 `workbench.tree.expandMode=doubleClick` 让导航使用的 `list.selectAndPreserveFocus` 不再切换分组或目录的折叠状态；鼠标单击选中，双击或点击箭头展开/折叠，键盘 `h/l` 继续手动控制。这是全局树设置，也作用于文件树。原生 `j/k` 和方向键仍会经过分组标题，目前不会自动跳过该行。
 
 | 位置 | 按键 | 操作 |

@@ -15,6 +15,7 @@
 - [tig 基于 vim 模式的快捷键介绍](./docs/tig.md)
 - [2023 年对比一下 ccls 和 clangd](./docs/ccls-vs-clangd.md)
 - 🚧 [NixOS 初步尝试](./docs/nix.md)
+- [./]()
 
 ## ⚙ Install
 
