@@ -448,6 +448,11 @@
     "when": "focusedView == workbench.scm && listFocus && !inputFocus && listHasSelectionOrFocus && !treeElementCanExpand && !treeElementCanCollapse && neovim.init"
   },
   {
+    "key": "c",
+    "command": "git.commit",
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus"
+  },
+  {
     "key": "a",
     "command": "git.stageAll",
     "when": "focusedView == workbench.scm && listFocus && !inputFocus"

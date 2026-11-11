@@ -130,5 +130,6 @@
   "git.blame.editorDecoration.enabled": false,
   "git.openRepositoryInParentFolders": "always",
   "gitlens.graph.details.location": "auto",
-  "gitlens.launchpad.indicator.enabled": false
+  "gitlens.launchpad.indicator.enabled": false,
+  "git.autofetch": true
 }

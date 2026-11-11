@@ -177,7 +177,7 @@ Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 
 
 Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支持源码编辑器和 diff 编辑器。日常可先查看 diff，再暂存文件或选区。
 
-Git 快捷键全部使用 VS Code 内置 Git、Source Control 和 Timeline 功能，本地与 Remote SSH 使用同一套命令，不再创建终端运行 Git 命令。Source Control 隐藏提交消息框和列表中的操作按钮（`git.showCommitInput=false`、`scm.showActionButton=false`），避免 `j/k` 导航误入；提交可从命令面板运行 **Git: Commit**，不配置提交快捷键。`空格 gl` 把当前文件 URI 交给 `files.openTimeline`，可查看文件提交历史；Timeline 也可能包含本地保存历史，可用视图筛选器选择 Git。
+Git 快捷键全部使用 VS Code 内置 Git、Source Control 和 Timeline 功能，本地与 Remote SSH 使用同一套命令，不再创建终端运行 Git 命令。Source Control 隐藏提交消息框和列表中的操作按钮（`git.showCommitInput=false`、`scm.showActionButton=false`），避免 `j/k` 导航误入；改动列表中按 `c` 调用 **Git: Commit**，沿用 gitui 的开始提交键，也可从命令面板运行。默认通过提交信息编辑器填写消息；写完保存，再使用编辑器右上角的确认按钮完成提交。`空格 gl` 把当前文件 URI 交给 `files.openTimeline`，可查看文件提交历史；Timeline 也可能包含本地保存历史，可用视图筛选器选择 Git。
 
 原来打开终端查看 blame 的 `空格 gb / gB / gm` 已移除；使用 `空格 gx` 开关原生行尾 blame，悬停查看提交详情。原生行内 blame 与整份文件的终端 blame 不完全相同。参见 [VS Code 原生历史与 blame](https://code.visualstudio.com/docs/sourcecontrol/history)。
 
@@ -196,6 +196,7 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 | 改动列表 | `o / Enter` | 进入所选文件的 diff 编辑区 |
 | 改动列表 | `d / D` | 全部未暂存 / 已暂存改动的 diff |
 | 改动列表的文件项 | `s` | 暂存所选文件；在 Staged Changes 中取消该文件的暂存，然后返回列表 |
+| 改动列表 | `c` | 开始提交，调用原生 Git: Commit（沿用 gitui） |
 | 改动列表 | `a` | 暂存全部改动 |
 | 改动列表 | `U` | 取消全部暂存 |
 | 改动列表 | `r` | 刷新 |
