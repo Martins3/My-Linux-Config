@@ -453,6 +453,14 @@
     "when": "focusedView == workbench.scm && listFocus && !inputFocus"
   },
   {
+    "key": "ctrl+d",
+    "command": "runCommands",
+    "args": {
+      "commands": ["workbench.action.files.save", "git.commitMessageAccept"]
+    },
+    "when": "editorTextFocus && editorLangId == git-commit"
+  },
+  {
     "key": "a",
     "command": "git.stageAll",
     "when": "focusedView == workbench.scm && listFocus && !inputFocus"
