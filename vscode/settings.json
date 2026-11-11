@@ -9,7 +9,8 @@
     "ms-python.python",
     "ms-python.vscode-pylance",
     "charliermarsh.ruff",
-    "myriad-dreamin.tinymist"
+    "myriad-dreamin.tinymist",
+    "DavidAnson.vscode-markdownlint"
   ],
   "remote.SSH.useExecServer": false,
   "remote.SSH.remotePlatform": {
@@ -46,7 +47,10 @@
     "editor.defaultFormatter": "myriad-dreamin.tinymist"
   },
   "tinymist.formatterMode": "typstyle",
+  "markdownlint.severityForError": "Ignore",
+  "markdownlint.severityForWarning": "Ignore",
   "[markdown]": {
+    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint",
     "editor.quickSuggestions": {
       "other": "on",
       "comments": "off",
@@ -66,7 +70,7 @@
   "outline.showConstants": false,
   "outline.icons": false,
   "workbench.editor.enablePreview": false,
-  "workbench.editor.limit.enabled": true,
+  "workbench.editor.limit.enabled": false,
   "workbench.editor.limit.value": 6,
   "workbench.editor.limit.perEditorGroup": false,
   "workbench.editor.limit.excludeDirty": false,
@@ -88,8 +92,12 @@
   "search.experimental.useIgnoreFilesInFindFiles": true,
   "workbench.tree.indent": 20,
   "workbench.tree.renderIndentGuides": "always",
+  "workbench.tree.expandMode": "doubleClick",
   "problems.decorations.enabled": false,
   "git.decorations.enabled": true,
+  "git.showCommitInput": false,
+  "scm.showActionButton": false,
+  "scm.autoReveal": false,
   "editor.tabCompletion": "onlySnippets",
   "editor.snippetSuggestions": "top",
   "editor.suggest.showSnippets": true,
@@ -108,6 +116,7 @@
     "asvetliakov.vscode-neovim": 1
   },
   "terminal.integrated.commandsToSkipShell": [
+    "workbench.action.newWindowTab",
     "workbench.action.terminal.toggleTerminal",
     "workbench.action.terminal.focusPreviousPane",
     "workbench.action.terminal.focusNextPane",

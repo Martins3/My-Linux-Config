@@ -45,10 +45,16 @@ if not vim.g.vscode then
   return
 end
 local code = require("vscode")
+-- The native editor limit also counts SCM diffs and evicts source files.
+code.eval_async(table.concat(vim.fn.readfile(root .. "/vscode/buffer-limit.js"), "\n"), { args = { limit = 6 } })
 local scm_stage_script = table.concat(vim.fn.readfile(root .. "/vscode/scm-stage.js"), "\n")
 vim.api.nvim_create_user_command("DotfilesSCMToggleStage", function()
   code.eval_async(scm_stage_script)
 end, {})
+local diff_navigation_script = table.concat(vim.fn.readfile(root .. "/vscode/diff-navigation.js"), "\n")
+vim.api.nvim_create_user_command("DotfilesGitDiffNavigate", function(opts)
+  code.eval_async(diff_navigation_script, { args = { direction = tonumber(opts.args) } })
+end, { nargs = 1 })
 vim.g.clipboard = vim.g.vscode_clipboard
 local backtrace = dofile(root .. "/nvim/lua/usr/backtrace.lua")
 map("n", ",a", function()

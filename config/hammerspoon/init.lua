@@ -271,32 +271,49 @@ browserControlScroll = hs.eventtap.new({
 end):start()
 
 
--- Linux-style Ctrl+click in Edge and Firefox: open links in tabs.
+-- Linux-style Ctrl+click: browser tabs and VS Code links/definitions.
 -- Track the whole gesture so releasing Control before mouse-up is safe.
-local browserClickActive = false
-browserControlClick = hs.eventtap.new({
+local controlClickApps = {
+    ["com.microsoft.edgemac"] = true,
+    ["org.mozilla.firefox"] = true,
+    ["com.microsoft.VSCode"] = true,
+}
+local controlClickActive = false
+linkControlClick = hs.eventtap.new({
+    hs.eventtap.event.types.mouseMoved,
     hs.eventtap.event.types.leftMouseDown,
     hs.eventtap.event.types.leftMouseDragged,
     hs.eventtap.event.types.leftMouseUp,
 }, function(event)
     local eventType = event:getType()
     local flags = event:getFlags()
+    if eventType == hs.eventtap.event.types.mouseMoved then
+        -- VS Code also checks modifiers while hovering links and symbols.
+        local app = hs.application.frontmostApplication()
+        if app and app:bundleID() == "com.microsoft.VSCode"
+            and flags.ctrl and not flags.cmd and not flags.alt then
+            flags.ctrl = nil
+            flags.cmd = true
+            event:setFlags(flags)
+        end
+        return false
+    end
     if eventType == hs.eventtap.event.types.leftMouseDown then
         local app = hs.application.frontmostApplication()
-        browserClickActive = app ~= nil
-            and browserApps[app:bundleID()] == true
+        controlClickActive = app ~= nil
+            and controlClickApps[app:bundleID()] == true
             and flags.ctrl == true
             and not flags.cmd
             and not flags.alt
     end
-    if not browserClickActive then
+    if not controlClickActive then
         return false
     end
     flags.ctrl = nil
     flags.cmd = true
     event:setFlags(flags)
     if eventType == hs.eventtap.event.types.leftMouseUp then
-        browserClickActive = false
+        controlClickActive = false
     end
     return false
 end):start()

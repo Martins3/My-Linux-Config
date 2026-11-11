@@ -57,7 +57,6 @@ try {
   } finally {
     try {
       await vscode.commands.executeCommand('workbench.scm.focus');
-      await vscode.commands.executeCommand('workbench.scm.action.focusNextResourceGroup');
     } finally {
       globalThis.dotfilesScmStageRunning = false;
     }

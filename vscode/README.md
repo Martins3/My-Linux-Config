@@ -86,7 +86,11 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 
 Mac 也已启用 `window.nativeTabs`：完整退出 VS Code 再启动后，可通过 **Window → Merge All Windows** 把多个项目窗口合并为原生窗口标签页。每个标签页仍是独立工作区，切换已有项目标签页不需要重新加载。该功能会采用原生标题栏；`,c` 仍用于替换当前标签页的项目。
 
+`Ctrl+Shift+T` 在 macOS 下通过原生 **New Window Tab** 新建窗口标签页，编辑器、侧栏和集成终端均可使用。新标签页中可用 `,c` 选择项目。
+
 Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项目，`Alt+0` 选择第 10 个；不存在的编号不操作。使用 Hammerspoon 的 `hs.window:focusTab`，仅 VS Code 前台生效，编辑器、侧栏、Codex 和集成终端均可使用；其他应用保留原有 Alt 键位。这里 Alt 是逻辑 Option，与 tmux 使用相同的实体键位置。配置源在 `config/hammerspoon/init.lua`，修改后重载 Hammerspoon。这组跨项目窗口快捷键仅限 Mac，不写入跨平台的 VS Code keybindings.json。原生项目标签右侧显示动态编号，使用同一组 AXTabs 顺序，每 250 ms 更新；第 10 个显示 0。关闭、拖动、合并后自动更新；拖动期间暂时隐藏，切到其他应用后移除。实现位于 `config/hammerspoon/vscode-tab-numbers.lua`，重载 Hammerspoon 生效。
+
+macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠标左键`，可打开链接或跳转定义，原有 Command 点击仍可使用。映射覆盖 Ctrl 悬停、按下、拖动和释放，Shift 保留；Ctrl 键盘快捷键不受此鼠标映射影响。原来的 Ctrl 点击上下文菜单改用鼠标右键。配置源在 `config/hammerspoon/init.lua`，重载 Hammerspoon 生效，无需重载 VS Code。
 
 ## 终端的 tmux 键位
 
@@ -152,10 +156,13 @@ Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项�
 
 Markdown 的 `,x` 打开侧边预览后，将焦点恢复到原源码分屏并保留选区，避免 Vim 按键落入预览 Webview；本地与 Remote SSH 使用相同行为。在预览页按 `Esc` 可通过原生 `markdown.showSource` 返回源码。
 
+Markdown 使用 [markdownlint](https://github.com/DavidAnson/vscode-markdownlint#fix) 作为原生格式化 provider：普通模式 `空格 lf` 调用 **Format Document** 格式化整份文件，可视模式选中 Markdown 片段后按同一组键调用 **Format Selection**。命令面板和右键菜单中的这两个原生命令也可使用；设置只为 `[markdown]` 指定 formatter。安装器和 Remote SSH 默认扩展列表均包含 `DavidAnson.vscode-markdownlint`，已有远端连接需在远端安装该扩展。格式化应用 markdownlint 支持的自动修复（标题/列表空格、空行、行尾空白等），不改写 fenced code block 内部的语言代码；项目的 `.markdownlint*` 配置继续生效。
+
+默认只使用格式化：`markdownlint.severityForError` 和 `markdownlint.severityForWarning` 均为 `Ignore`，不显示编辑器波浪线或 Problems 中的 markdownlint 诊断。保留规则和 formatter，手动全文/选区格式化继续生效；格式化使用同一套规则计算修复。
+
 文件树每级缩进设为 20px，并始终显示层级参考线，方便区分嵌套目录；使用 `workbench.tree.indent` 和 `workbench.tree.renderIndentGuides`，也会作用于其他采用同类树控件的视图。
 
 默认绝对行号、不折行、当前行高亮、取消预览标签，右侧文件树逐层显示目录，并与 nvim-tree 一样隐藏 Git 忽略文件。各分屏的标签栏隐藏，使用 `,b` 或 `Ctrl+B` 按文件名选择全局已打开文件，在当前分屏切换；编辑器内 `Ctrl+B` 仅在普通模式生效，也支持文件树等非输入区域，保留输入框和终端的原有行为。VS Code 的原生标签仍分别属于各编辑组。补全列表打开时 Tab/Shift-Tab 切换候选，Enter 确认；没有候选时保留片段跳转和缩进。离开编辑器或窗口失焦时自动保存；无文件名的新文档仍需手动选择保存位置。
-
 关闭光标所在符号的自动引用高亮和选中文本的同词高亮，隐藏每个编辑器分屏右侧的纵向滚动条及位置标记栏，滚动条宽度设为 0，并隐藏光标位置标记；鼠标滚轮、键盘滚动、主动搜索和 `gr` 查引用仍可使用。
 
 界面隐藏右侧 Activity Bar、编辑器操作图标、顶部命令中心和布局按钮；空格 `ft` 打开文件树，`,f` 按文件名搜索。macOS 普通窗口的系统标题栏无法通过 VS Code 原生设置完全移除；需要全部隐藏时使用 **View → Appearance → Full Screen**（Ctrl-Cmd-F）。
@@ -168,15 +175,17 @@ Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 
 
 ### 第二轮补齐的空格映射
 
-Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支持源码编辑器和 diff 编辑器。日常可先查看 diff，再暂存文件或选区，然后在 Source Control 中提交。
+Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支持源码编辑器和 diff 编辑器。日常可先查看 diff，再暂存文件或选区。
 
-Git 快捷键全部使用 VS Code 内置 Git、Source Control 和 Timeline 功能，本地与 Remote SSH 使用同一套命令，不再创建终端运行 Git 命令。提交直接使用 Source Control 界面，不配置提交快捷键。`空格 gl` 把当前文件 URI 交给 `files.openTimeline`，可查看文件提交历史；Timeline 也可能包含本地保存历史，可用视图筛选器选择 Git。
+Git 快捷键全部使用 VS Code 内置 Git、Source Control 和 Timeline 功能，本地与 Remote SSH 使用同一套命令，不再创建终端运行 Git 命令。Source Control 隐藏提交消息框和列表中的操作按钮（`git.showCommitInput=false`、`scm.showActionButton=false`），避免 `j/k` 导航误入；提交可从命令面板运行 **Git: Commit**，不配置提交快捷键。`空格 gl` 把当前文件 URI 交给 `files.openTimeline`，可查看文件提交历史；Timeline 也可能包含本地保存历史，可用视图筛选器选择 Git。
 
 原来打开终端查看 blame 的 `空格 gb / gB / gm` 已移除；使用 `空格 gx` 开关原生行尾 blame，悬停查看提交详情。原生行内 blame 与整份文件的终端 blame 不完全相同。参见 [VS Code 原生历史与 blame](https://code.visualstudio.com/docs/sourcecontrol/history)。
 
 在 Changes 中按 Enter 打开 diff，右侧普通模式下 `,hs` 暂存光标所在 hunk，`,hl` 只暂存当前行；用 `V` 选择若干行后按 `,hs` 只暂存选中行。在 Staged Changes 的 diff 右侧，`,hu` 取消当前行的暂存，Visual 模式下取消选中行的暂存；选中完整 hunk 即取消该块的暂存。`,hr` 还原光标所在的整个未暂存 hunk。以上保留 Neovim 的 `s/u/r` 和插入模式按键。
 
-Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改动列表，提交信息输入框保持正常输入。
+Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改动列表。
+
+`workbench.tree.expandMode=doubleClick` 让导航使用的 `list.selectAndPreserveFocus` 不再切换分组或目录的折叠状态；鼠标单击选中，双击或点击箭头展开/折叠，键盘 `h/l` 继续手动控制。这是全局树设置，也作用于文件树。原生 `j/k` 和方向键仍会经过分组标题，目前不会自动跳过该行。
 
 | 位置 | 按键 | 操作 |
 | --- | --- | --- |
@@ -189,13 +198,19 @@ Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改�
 | 改动列表 | `U` | 取消全部暂存 |
 | 改动列表 | `r` | 刷新 |
 | 改动列表 | `p` | Push |
-| Source Control 非输入区域 | `q` | 收起 Source Control 并返回编辑区 |
-| Source Control（含提交消息框、clean 仓库） | `Esc` | 收起 Source Control 并返回编辑区，保留提交消息 |
+| Source Control 非输入区域 | `q` | 关闭 Git diff 编辑器，收起 Source Control 并返回编辑区 |
+| Source Control（含 clean 仓库） | `Esc` | 关闭 Git diff 编辑器，收起 Source Control 并返回编辑区 |
 | 未暂存 diff 右侧，普通模式 | `s` | 暂存当前整个文件，然后返回改动列表 |
 | 已暂存 diff 右侧，普通模式 | `u` | 取消当前整个文件的暂存，然后返回改动列表 |
 | diff 右侧，普通模式 | `q` | 返回改动列表 |
+| diff 编辑区，普通模式 | `Shift+J / Shift+K` | 在已打开的 Git diff 中切换下一个 / 上一个文件，按标签和编辑组顺序循环，跳过普通文件 |
+| diff 编辑区，普通模式 | `空格 f t` | 展示并聚焦 Source Control，保留列表原有位置；普通文件中仍打开文件树 |
 
-导航和 Git 列表操作只在 `focusedView == workbench.scm && listFocus && !inputFocus` 时生效；`q` 适用于 Source Control 的全部非输入区域。`Esc` 在 Source Control 中（包括提交消息框）都能收起视图并返回编辑区；若补全列表或 Quick Open 正在显示，先由原生 Escape 行为处理。仓库 clean、没有改动列表时也可用 Escape 离开。提交消息保留，输入框中的 `q` 仍是普通字符；终端及普通源码编辑器沿用原有键位。diff 中 `s/u/q` 使用上下文快捷键，优先于这些键在 Neovim 普通模式中的动作；视觉模式保留原映射。列表内 `s` 先打开所选文件的 diff，再把该 diff 的右侧 URI 显式交给 `git.stageFile` / `git.unstageFile`，避免直接调用 `git.stage` / `git.unstage` 时误用最后一个编辑器文件；可展开或折叠的分组、目录不响应此快捷键。需要改动块或行级操作时继续使用 `,hs / ,hl / ,hu`。多仓库时，原生 Git 命令可能要求选择仓库。
+`s/u` 完成后只恢复列表焦点，不再强制跳到资源分组标题；diff 中 `q` 返回列表也保留原有位置。关闭 `scm.autoReveal`，避免切换或清理 diff 编辑器时自动改写列表选中项。文件暂存或取消暂存后从原列表消失时，后续焦点由原生列表更新处理。
+
+`Shift+J/K` 保留目标 diff 的左右 revision 和所在编辑组，包括暂存/未暂存版本及 Remote SSH URI；左右两侧普通模式均可使用，普通文件及 Visual/Insert 模式保留 Neovim 原行为。它切换已打开的 diff 文件；文件内改动块仍使用 `]c` / `[c`。
+
+导航和 Git 列表操作只在 `focusedView == workbench.scm && listFocus && !inputFocus` 时生效；`q` 适用于 Source Control 的全部非输入区域。`q` / `Esc` 离开 Source Control 时，先运行原生 `git.closeAllDiffEditors` 清理各编辑组中的 Git diff（包括多文件 diff 汇总），再收起视图并返回编辑区；普通源码标签保留。鼠标收起侧栏不触发这组快捷键的清理。若补全列表或 Quick Open 正在显示，先由原生 Escape 行为处理。仓库 clean、没有改动列表时也可用 Escape 离开。终端及普通源码编辑器沿用原有键位。diff 中 `s/u/q` 使用上下文快捷键，优先于这些键在 Neovim 普通模式中的动作；视觉模式保留原映射。列表内 `s` 先打开所选文件的 diff，再把该 diff 的右侧 URI 显式交给 `git.stageFile` / `git.unstageFile`，避免直接调用 `git.stage` / `git.unstage` 时误用最后一个编辑器文件；可展开或折叠的分组、目录不响应此快捷键。需要改动块或行级操作时继续使用 `,hs / ,hl / ,hu`。多仓库时，原生 Git 命令可能要求选择仓库。
 
 `Git: Revert Selected Ranges` 和 `Diff Editor: Revert` 都会还原选区碰到的整个 hunk，因此未将它们绑定成“仅还原选中行”。目前没有配置精确的行级还原。
 
@@ -246,13 +261,15 @@ Source Control 使用单键操作。`空格 gs` 打开视图并直接聚焦改�
 
 排除规则由 VS Code/ripgrep 原生处理，支持 `.ignore`、嵌套规则、目录和 `!` 否定规则，同时保留 `files.exclude`；旧 `findFiles` API 不自动套用 `search.exclude`。当前配置启用 `search.useIgnoreFiles` 和 VS Code 的实验开关 `search.experimental.useIgnoreFilesInFindFiles`，并用空 include 调用 `workspace.findFiles`，避免正向 `**/*` glob 覆盖 ignore 规则。该开关也会让其他使用旧 `findFiles` API 且未显式禁用排除规则的扩展遵循 ignore 文件。
 
-打开的编辑器使用 VS Code 原生数量限制：所有分屏合计 6 个，超出时自动关闭最久未使用的可关闭编辑器，因此 `,b` 的候选也会减少。同一文件在不同分屏打开会分别计数。未保存、固定（sticky）等不可自动关闭的编辑器会保留，必要时可能暂时超过 6 个；`excludeDirty: false` 让未保存文件也占用额度，避免在 6 个之外额外累积普通文件。
+普通文件标签由 `vscode/buffer-limit.js` 限制为所有分屏合计 6 个；关闭 VS Code 原生 editor limit，避免 Git diff 占用普通文件额度。打开第 7 个普通文件时，关闭最久未使用且已保存、非 sticky、非当前激活的普通文件标签。文本和 Notebook 的本地/Remote SSH 文件计入额度；diff、多文件 diff 汇总、Git 历史、未命名临时预览和其他视图不计数，单独查看 diff 不会关闭普通文件。同一文件在不同分屏打开会分别计数。未保存、sticky 等文件保留，必要时可能暂时超过 6 个；恢复会话时也不立即清理，直到新开普通文件才检查。该逻辑通过 VSCode Neovim 启动，修改后执行 **Neovim: Restart Extension** 或 **Developer: Reload Window** 生效；原有 `q` / `Esc` 离开 Source Control 时清理 Git diff 的行为保留。
 
 `node vscode/tests/check-find-files.mjs` 验证相对路径标签、缓存、ignore 文件与设置变更后的失效、旧扫描隔离、后台刷新及取消、远端 URI、目标编辑组、多根工作区和错误处理；实际模糊排序与大型远端项目的响应时间仍需在 VS Code 中试用。
 
 2026-11-10 在隔离的真实 VS Code 1.144.1 窗口验证相对路径选择器：根目录与嵌套 `.ignore`、忽略目录、通配符、`!` 否定规则及 `.gitignore` 均按原生规则过滤；修改 `.ignore` 后缓存立即失效，下次打开去掉新忽略的文件。`,f` 的原生命令映射另由 `check.lua` 核对。
 
 `node vscode/tests/check-files.mjs` 验证跨组文件选择、去重、特殊标签过滤、目标编辑组和越界编号。当前编号基于所有组的标签顺序；移动或关闭标签会改变编号。
+
+`node vscode/tests/check-buffer-limit.mjs` 验证 6 个普通文件在连续浏览 diff 后仍保留、普通文件 LRU、远端/Notebook、未保存/sticky 保护、会话恢复和监听清理。`node vscode/tests/check-diff-navigation.mjs` 验证跨组 Git diff 切换、首尾循环、暂存/远端 URI、过滤普通文件及连续按键。
 
 `node vscode/tests/check-scm-stage.mjs` 验证列表内单文件暂存切换、异步打开 diff 时不误用旧编辑器、部分暂存、新建/删除文件、远端 URI 及临时预览清理。列表 `s` 通过空白临时预览隔离旧编辑器，打开所选文件后自动清理；原生列表打开命令不会等待文件加载，因此不能只顺序调用打开和暂存命令。
 

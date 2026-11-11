@@ -79,9 +79,9 @@ async function scenario(input, { state, noOpen = false, fail = false, oldInput =
   else await run;
   assert.ok(disposed);
   assert.deepEqual(closed, [scratch]);
-  assert.deepEqual(calls.slice(-2).map(([command]) => command), [
-    'workbench.scm.focus', 'workbench.scm.action.focusNextResourceGroup',
-  ]);
+  assert.equal(calls.at(-1)[0], 'workbench.scm.focus');
+  assert.ok(!calls.some(([command]) => command === 'workbench.scm.action.focusNextResourceGroup'),
+    'stage/unstage must not reset the selection to a resource-group header');
   assert.equal(globalThis.dotfilesScmStageRunning, false);
   return calls.filter(([command]) => command.startsWith('git.'));
 }
@@ -115,4 +115,10 @@ assert.equal(binding.command, 'vscode-neovim.lua');
 for (const condition of ['listFocus', '!inputFocus', '!treeElementCanExpand', '!treeElementCanCollapse']) {
   assert.ok(binding.when.includes(condition));
 }
+for (const key of ['s', 'u', 'q']) {
+  const diffBinding = bindings.find(item => item.key === key && item.when.includes('isInDiffRightEditor'));
+  assert.ok(!diffBinding.args.commands.includes('workbench.scm.action.focusNextResourceGroup'));
+}
+const settings = JSON.parse(await readFile(new URL('../settings.json', import.meta.url), 'utf8'));
+assert.equal(settings['scm.autoReveal'], false, 'editor changes must not reset SCM selection');
 console.log('PASS: selected-file stage/unstage, delayed open, partial staging, remote/new/deleted/notebook files, cleanup');

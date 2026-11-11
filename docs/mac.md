@@ -153,17 +153,18 @@ Edge 的 `Ctrl+T / W / R / Shift+T` 仍由前述原生 App Shortcuts 提供。
 这里统一的是表中的快捷键；浏览器各自的其他快捷键保留原样。
 `Ctrl+L` 在两个浏览器中仍用于全局窗口切换。
 
-#### Edge 与 Firefox 中使用 Ctrl 点击链接
+#### Edge、Firefox 与 VS Code 中使用 Ctrl 点击链接
 
 Hammerspoon 在 Microsoft Edge 或 Firefox 前台时，将 `Ctrl+鼠标左键` 转为 `Command+鼠标左键`，
 用于在新标签页打开链接；`Ctrl+Shift+鼠标左键` 对应 `Command+Shift+鼠标左键`。
-映射覆盖鼠标按下、拖动和释放，仅作用于这两个浏览器的左键操作。
-浏览器中原来的 `Ctrl+左键` 上下文菜单操作因此被替代，需要菜单时使用鼠标右键。
+VS Code 使用相同的左键映射，支持打开链接和跳转定义，并将 Ctrl 悬停的鼠标移动事件转为 Command 悬停。
+映射覆盖鼠标按下、拖动和释放，保留 Shift；原来的 Command 点击仍可使用。
+这三个应用中原来的 `Ctrl+左键` 上下文菜单操作因此被替代，需要菜单时使用鼠标右键。
 
 配置源文件为 `config/hammerspoon/init.lua`，`~/.hammerspoon` 由
 `scripts/macos-workspaces.sh` 链接到该目录。修改后在 Hammerspoon 菜单选择 Reload Config。
 验证时，分别在 Edge 和 Firefox 打开任意带链接的页面，按住 Ctrl 左键点击链接，确认新标签页打开；
-再检查普通左键和右键菜单正常。
+在 VS Code 中按住 Ctrl 移到链接或代码符号上并点击，确认链接打开或跳转定义；再检查 Command 点击、普通左键和右键菜单正常。
 
 #### Edge 与 Firefox 中使用 Ctrl 滚轮缩放网页
 

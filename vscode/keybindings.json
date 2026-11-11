@@ -4,6 +4,11 @@
     "command": "workbench.action.showCommands"
   },
   {
+    "key": "ctrl+shift+t",
+    "command": "workbench.action.newWindowTab",
+    "when": "isMac"
+  },
+  {
     "key": "ctrl+t",
     "command": "workbench.action.terminal.focus",
     "when": "!terminalFocus"
@@ -223,6 +228,11 @@
     "key": "space f t",
     "command": "workbench.action.toggleSidebarVisibility",
     "when": "filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "space f t",
+    "command": "workbench.scm.focus",
+    "when": "editorTextFocus && isInDiffEditor && neovim.init && neovim.mode == normal"
   },
   {
     "key": "space g h",
@@ -451,7 +461,7 @@
     "key": "q",
     "command": "runCommands",
     "args": {
-      "commands": ["workbench.action.closeSidebar", "workbench.action.focusActiveEditorGroup"]
+      "commands": ["git.closeAllDiffEditors", "workbench.action.closeSidebar", "workbench.action.focusActiveEditorGroup"]
     },
     "when": "focusedView == workbench.scm && !inputFocus"
   },
@@ -459,15 +469,27 @@
     "key": "escape",
     "command": "runCommands",
     "args": {
-      "commands": ["workbench.action.closeSidebar", "workbench.action.focusActiveEditorGroup"]
+      "commands": ["git.closeAllDiffEditors", "workbench.action.closeSidebar", "workbench.action.focusActiveEditorGroup"]
     },
     "when": "(focusedView == workbench.scm || editorLangId == scminput) && !suggestWidgetVisible && !inQuickOpen"
+  },
+  {
+    "key": "shift+j",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesGitDiffNavigate 1')",
+    "when": "editorTextFocus && isInDiffEditor && neovim.init && neovim.mode == normal"
+  },
+  {
+    "key": "shift+k",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesGitDiffNavigate -1')",
+    "when": "editorTextFocus && isInDiffEditor && neovim.init && neovim.mode == normal"
   },
   {
     "key": "s",
     "command": "runCommands",
     "args": {
-      "commands": ["git.stage", "workbench.scm.focus", "workbench.scm.action.focusNextResourceGroup"]
+      "commands": ["git.stage", "workbench.scm.focus"]
     },
     "when": "editorTextFocus && isInDiffEditor && isInDiffRightEditor && (resourceScheme == file || resourceScheme == vscode-remote) && neovim.init && neovim.mode == normal"
   },
@@ -475,7 +497,7 @@
     "key": "u",
     "command": "runCommands",
     "args": {
-      "commands": ["git.unstage", "workbench.scm.focus", "workbench.scm.action.focusNextResourceGroup"]
+      "commands": ["git.unstage", "workbench.scm.focus"]
     },
     "when": "editorTextFocus && isInDiffEditor && isInDiffRightEditor && resourceScheme == git && neovim.init && neovim.mode == normal"
   },
@@ -483,7 +505,7 @@
     "key": "q",
     "command": "runCommands",
     "args": {
-      "commands": ["workbench.scm.focus", "workbench.scm.action.focusNextResourceGroup"]
+      "commands": ["workbench.scm.focus"]
     },
     "when": "editorTextFocus && isInDiffEditor && isInDiffRightEditor && neovim.init && neovim.mode == normal"
   },
