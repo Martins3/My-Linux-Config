@@ -96,15 +96,15 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 
 使用 VS Code 集成终端的原生命令，仅在终端获得焦点时生效。本地及 Remote SSH 共用这些键位，无需启动 tmux。
 
-| 按键 | 操作 |
-| --- | --- |
-| `Alt+h / Alt+k` | 当前终端组的前一个分屏（左/上） |
-| `Alt+j / Alt+l` | 当前终端组的后一个分屏（下/右） |
-| `Ctrl+h`，松开后按 `c` | 新建终端组，相当于新建 tmux window |
+| 按键                          | 操作                                               |
+| ----------------------------- | -------------------------------------------------- |
+| `Alt+h / Alt+k`               | 当前终端组的前一个分屏（左/上）                    |
+| `Alt+j / Alt+l`               | 当前终端组的后一个分屏（下/右）                    |
+| `Ctrl+h`，松开后按 `c`        | 新建终端组，相当于新建 tmux window                 |
 | `Ctrl+h`，松开后按 `(` 或 `"` | 在当前组中新建分屏；US 键位分别为 Shift+9、Shift+' |
-| `Ctrl+h Ctrl+h` | 向终端内的程序发送一次原始 Ctrl+h |
-| `Ctrl+n / Ctrl+p` | 下一个/上一个终端组，保留已有映射 |
-| `Ctrl+t` | 收起终端面板；从文件树或编辑器按下时打开并聚焦终端 |
+| `Ctrl+h Ctrl+h`               | 向终端内的程序发送一次原始 Ctrl+h                  |
+| `Ctrl+n / Ctrl+p`             | 下一个/上一个终端组，保留已有映射                  |
+| `Ctrl+t`                      | 收起终端面板；从文件树或编辑器按下时打开并聚焦终端 |
 
 `Ctrl+h` 是 VS Code 两段式快捷键的前缀，单独按下会等待第二键；输入错误后可按 Escape 取消。Backspace 仍按原来的方式删除字符。`terminal.integrated.allowChords=true` 允许终端接收前缀，方向切换等命令加入 `commandsToSkipShell`，避免按键被 shell 或终端内程序消费。进入真正的 tmux 时，`Ctrl+h Ctrl+h` 可将前缀送给里面的 tmux。
 
@@ -124,41 +124,41 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 
 `,f / ,F / ,c / ,b / ,g` 也可在欢迎页、文件树等没有编辑器焦点的区域使用，通过 VS Code 快捷键处理；`,F`、`,b` 需要 Neovim 已初始化且处于普通模式。输入框和终端除外。编辑器内仍交给 Neovim，避免截断其他逗号前缀映射。普通模式依次按逗号、`f`，中间不输入空格；编辑器内按键间隔需小于原配置的 300ms。
 
-| 按键 | 行为 | 还原程度 |
-| --- | --- | --- |
-| Vim 动作、文本对象、寄存器、宏 | 真实 Neovim 编辑 | 原生；插入模式和 `.` 有扩展固有差异 |
-| `,q`、`@j`、`@k` | 录制宏；给单词添加反引号、双引号 | 已测试 |
-| `,y / ,p / ,d` | 系统剪贴板复制、粘贴、删除；支持选区 | 接 VS Code 剪贴板 provider，保留普通寄存器 |
-| `ys / ds / yss` 等 | surround | 已测试；`cs` 留给水平分屏，与原配置一致 |
-| `f / F / t / T` | Leap 增强查找和重复遍历 | 复用原逻辑；已测试 `f/t` 和 `df`、`vf` |
-| `s / S` | Leap 当前窗口、其他 Neovim 窗口跳转 | 保留原映射；用户已确认 `S` 跨分屏可正常使用 |
-| `,f / ,F / ,c / ,b` | 原生快速打开、相对路径搜索、最近项目、全局文件列表 | `,f` 使用原生 Quick Open，输入查询时排除历史候选；`,F` 只查工作区实际文件并遵循 ignore 规则；`Ctrl+B` 也可打开 `,b` 列表，按文件名选择并在当前分屏打开；跨组去重，无 frecency 数据库 |
-| `,g / ,G` | 项目搜索、搜索当前单词 | 底部 Search 面板；遵循 VS Code 排除规则 |
-| `,o / ,s` | 当前文件符号、工作区符号 | 依赖对应语言扩展 |
-| `,k` | 选择配色主题 | 使用 VS Code 主题选择器 |
-| `,a` | 整理系统剪贴板中的 GDB backtrace | 与终端 Neovim 共用 `usr/backtrace.lua`，写回系统剪贴板 |
-| `ma` / `,m`、`mm`、`mM`、`mc` | 查找书签、直接切换书签、添加带备注的书签、打开书签栏 | `mm` 无需输入，再按取消；栏内 `mc` / `q` 收起，Tab 返回编辑区；由 Bookmarks 扩展跨会话保存，支持 Remote SSH |
-| `,x` | Markdown 预览、Python/shell 加执行权限、C++ Insights | 跟随文件类型，本地及 Linux 远端均适配；Typst 在 VS Code 内实时预览 |
-| 空格 `1…9/0`、Tab | 指定第 1–10 个编辑组、循环聚焦编辑组和侧栏 | Tab：各编辑组 → 文件树 → Source Control 的 Changes 列表 → Outline → 第一个编辑组；跳过隐藏的视图，编辑器内仅普通模式生效；不存在的编号不操作 |
-| `cg / cs / cm / cn` | 向右分屏、向下分屏、只保留编辑区、大纲 | `cm` 合并组、收起两侧栏并保留标签；文件树和 Outline 内也可使用 |
-| `ca` 后按 `hjkl` | 连续调整当前分屏，Esc/q/Enter 退出 | 使用 VS Code 原生调整步长；其他键退出后继续按原映射执行 |
-| `q`、空格 `bd` | 关闭当前分屏、删除当前文件 buffer 的全部视图 | `q` 将该组标签保留到另一组，也可关闭空分屏；树内 `q` 收起文件树。`bd` 关闭所有组中同一 URI 的文本标签，保留空分屏及未保存内容确认；退出使用空格 `q` |
-| 空格 `fs / fo / ft` | 保存、文件树定位、打开或聚焦文件树 | 文件树内空格 `ft` 关闭侧边栏；编辑器内 `ft` 打开或聚焦文件树 |
-| `gd / gD / gi / gr / K` | 定义、声明、实现、引用、悬浮文档 | 使用 VS Code 语言服务；`gr` 排除定义和声明，只有一个引用时直接跳转；多个引用时在列表按 Enter 或双击结果跳转并关闭预览；`Esc` 或 `q` 取消 |
-| `gj` | 跳到当前函数头；已在函数头时跳到外层或前一个函数 | 使用 Outline 的语言服务符号，支持方法、构造函数和嵌套函数；跳到函数名所在行的首个非空白字符，保留 `gr` 查引用 |
-| 空格 `la / ln / ls` | 代码操作、重命名、参数提示 | 使用 VS Code 语言服务 |
-| 空格 `lf / lc` | 格式化、注释；支持选区 | 普通模式格式化文件，可视模式格式化选区 |
-| `gn / gN`、空格 `lj / lk` | 当前文件诊断前后 | 对齐 Neovim `goto_next/goto_prev` 的当前 buffer 语义 |
-| `gw`、空格 `lq` | Problems 面板 | 替代 Telescope/loclist |
-| 空格 `sb / sp / sP` | 文件内查找、项目替换、替换当前单词 | `sp` 也支持选区；无 Telescope 模糊逐行列表 |
-| Ctrl-o、Ctrl-i、空格 `i` | 返回、前进 | VS Code 历史；Ctrl-i 直接由 VS Code 处理 |
-| 空格 `tw / th` | 切换折行、清除 Vim 搜索高亮 | `th` 不清除 VS Code 查找框的匹配 |
+| 按键                           | 行为                                                 | 还原程度                                                                                                                                                                             |
+| ------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Vim 动作、文本对象、寄存器、宏 | 真实 Neovim 编辑                                     | 原生；插入模式和 `.` 有扩展固有差异                                                                                                                                                  |
+| `,q`、`@j`、`@k`               | 录制宏；给单词添加反引号、双引号                     | 已测试                                                                                                                                                                               |
+| `,y / ,p / ,d`                 | 系统剪贴板复制、粘贴、删除；支持选区                 | 接 VS Code 剪贴板 provider，保留普通寄存器                                                                                                                                           |
+| `ys / ds / yss` 等             | surround                                             | 已测试；`cs` 留给水平分屏，与原配置一致                                                                                                                                              |
+| `f / F / t / T`                | Leap 增强查找和重复遍历                              | 复用原逻辑；已测试 `f/t` 和 `df`、`vf`                                                                                                                                               |
+| `s / S`                        | Leap 当前窗口、其他 Neovim 窗口跳转                  | 保留原映射；用户已确认 `S` 跨分屏可正常使用                                                                                                                                          |
+| `,f / ,F / ,c / ,b`            | 原生快速打开、相对路径搜索、最近项目、全局文件列表   | `,f` 使用原生 Quick Open，输入查询时排除历史候选；`,F` 只查工作区实际文件并遵循 ignore 规则；`Ctrl+B` 也可打开 `,b` 列表，按文件名选择并在当前分屏打开；跨组去重，无 frecency 数据库 |
+| `,g / ,G`                      | 项目搜索、搜索当前单词                               | 底部 Search 面板；遵循 VS Code 排除规则                                                                                                                                              |
+| `,o / ,s`                      | 当前文件符号、工作区符号                             | 依赖对应语言扩展                                                                                                                                                                     |
+| `,k`                           | 选择配色主题                                         | 使用 VS Code 主题选择器                                                                                                                                                              |
+| `,a`                           | 整理系统剪贴板中的 GDB backtrace                     | 与终端 Neovim 共用 `usr/backtrace.lua`，写回系统剪贴板                                                                                                                               |
+| `ma` / `,m`、`mm`、`mM`、`mc`  | 查找书签、直接切换书签、添加带备注的书签、打开书签栏 | `mm` 无需输入，再按取消；栏内 `mc` / `q` 收起，Tab 返回编辑区；由 Bookmarks 扩展跨会话保存，支持 Remote SSH                                                                          |
+| `,x`                           | Markdown 预览、Python/shell 加执行权限、C++ Insights | 跟随文件类型，本地及 Linux 远端均适配；Typst 在 VS Code 内实时预览                                                                                                                   |
+| 空格 `1…9/0`、Tab              | 指定第 1–10 个编辑组、循环聚焦编辑组和侧栏           | Tab：各编辑组 → 文件树 → Source Control 的 Changes 列表 → Outline → 第一个编辑组；跳过隐藏的视图，编辑器内仅普通模式生效；不存在的编号不操作                                         |
+| `cg / cs / cm / cn`            | 向右分屏、向下分屏、只保留编辑区、大纲               | `cm` 合并组、收起两侧栏并保留标签；文件树和 Outline 内也可使用                                                                                                                       |
+| `ca` 后按 `hjkl`               | 连续调整当前分屏，Esc/q/Enter 退出                   | 使用 VS Code 原生调整步长；其他键退出后继续按原映射执行                                                                                                                              |
+| `q`、空格 `bd`                 | 关闭当前分屏、删除当前文件 buffer 的全部视图         | `q` 将该组标签保留到另一组，也可关闭空分屏；树内 `q` 收起文件树。`bd` 关闭所有组中同一 URI 的文本标签，保留空分屏及未保存内容确认；退出使用空格 `q`                                  |
+| 空格 `fs / fo / ft`            | 保存、文件树定位、打开或聚焦文件树                   | 文件树内空格 `ft` 关闭侧边栏；编辑器内 `ft` 打开或聚焦文件树                                                                                                                         |
+| `gd / gD / gi / gr / K`        | 定义、声明、实现、引用、悬浮文档                     | 使用 VS Code 语言服务；`gr` 排除定义和声明，只有一个引用时直接跳转；多个引用时在列表按 Enter 或双击结果跳转并关闭预览；`Esc` 或 `q` 取消                                             |
+| `gj`                           | 跳到当前函数头；已在函数头时跳到外层或前一个函数     | 使用 Outline 的语言服务符号，支持方法、构造函数和嵌套函数；跳到函数名所在行的首个非空白字符，保留 `gr` 查引用                                                                        |
+| 空格 `la / ln / ls`            | 代码操作、重命名、参数提示                           | 使用 VS Code 语言服务                                                                                                                                                                |
+| 空格 `lf / lc`                 | 格式化、注释；支持选区                               | 普通模式格式化文件，可视模式格式化选区；Markdown 始终格式化全文                                                                                                                      |
+| `gn / gN`、空格 `lj / lk`      | 当前文件诊断前后                                     | 对齐 Neovim `goto_next/goto_prev` 的当前 buffer 语义                                                                                                                                 |
+| `gw`、空格 `lq`                | Problems 面板                                        | 替代 Telescope/loclist                                                                                                                                                               |
+| 空格 `sb / sp / sP`            | 文件内查找、项目替换、替换当前单词                   | `sp` 也支持选区；无 Telescope 模糊逐行列表                                                                                                                                           |
+| Ctrl-o、Ctrl-i、空格 `i`       | 返回、前进                                           | VS Code 历史；Ctrl-i 直接由 VS Code 处理                                                                                                                                             |
+| 空格 `tw / th`                 | 切换折行、清除 Vim 搜索高亮                          | `th` 不清除 VS Code 查找框的匹配                                                                                                                                                     |
 
 Markdown 的 `,x` 打开侧边预览后，将焦点恢复到原源码分屏并保留选区，避免 Vim 按键落入预览 Webview；本地与 Remote SSH 使用相同行为。在预览页按 `Esc` 可通过原生 `markdown.showSource` 返回源码。
 
-Markdown 使用 [markdownlint](https://github.com/DavidAnson/vscode-markdownlint#fix) 作为原生格式化 provider：普通模式 `空格 lf` 调用 **Format Document** 格式化整份文件，可视模式选中 Markdown 片段后按同一组键调用 **Format Selection**。命令面板和右键菜单中的这两个原生命令也可使用；设置只为 `[markdown]` 指定 formatter。安装器和 Remote SSH 默认扩展列表均包含 `DavidAnson.vscode-markdownlint`，已有远端连接需在远端安装该扩展。格式化应用 markdownlint 支持的自动修复（标题/列表空格、空行、行尾空白等），不改写 fenced code block 内部的语言代码；项目的 `.markdownlint*` 配置继续生效。
+Markdown 使用 [Prettier](https://github.com/prettier/prettier-vscode) 格式化，不启用 Markdown lint。普通、可视模式的 `空格 lf` 均调用原生 **Format Document**，整理整份文档的列表、缩进、空行和表格；命令面板和右键菜单中的 Format Document 同样可用。Prettier 不支持 Markdown 的 Format Selection，所以可视模式也格式化全文，避免选区命令误用 Ruff 的 Markdown provider；其他语言的可视模式 `空格 lf` 保留原生选区格式化映射。若日志提示 Markdown 格式化需要 preview mode，请检查 `[markdown].editor.defaultFormatter` 是否被改为 Ruff，并恢复为 `esbenp.prettier-vscode`。
 
-默认只使用格式化：`markdownlint.severityForError` 和 `markdownlint.severityForWarning` 均为 `Ignore`，不显示编辑器波浪线或 Problems 中的 markdownlint 诊断。保留规则和 formatter，手动全文/选区格式化继续生效；格式化使用同一套规则计算修复。
+设置只为 `[markdown]` 指定 Prettier，保留手动格式化（`editor.formatOnSave=false`）；`prettier.proseWrap=preserve` 保留正文换行，`prettier.embeddedLanguageFormatting=off` 不改写 fenced code block 内的代码。`prettier.useEditorConfig=false` 避免只有缩进配置的 `.editorconfig` 使扩展跳过上述 VS Code 默认参数；项目自己的 Prettier 配置仍优先于这些默认值。安装器和 Remote SSH 默认扩展列表均包含 `esbenp.prettier-vscode`；安装器会卸载旧的 markdownlint，已有远端连接需安装 Prettier 并卸载 markdownlint。预览继续使用原生功能，`,x` 行为不变。修改后执行 **Developer: Reload Window**。
 
 文件树每级缩进设为 20px，并始终显示层级参考线，方便区分嵌套目录；使用 `workbench.tree.indent` 和 `workbench.tree.renderIndentGuides`，也会作用于其他采用同类树控件的视图。
 
@@ -189,27 +189,27 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 
 `workbench.tree.expandMode=doubleClick` 让导航使用的 `list.selectAndPreserveFocus` 不再切换分组或目录的折叠状态；鼠标单击选中，双击或点击箭头展开/折叠，键盘 `h/l` 继续手动控制。这是全局树设置，也作用于文件树。原生 `j/k` 和方向键仍会经过分组标题，目前不会自动跳过该行。
 
-| 位置 | 按键 | 操作 |
-| --- | --- | --- |
-| 改动列表 | `j / k` 或 `↓ / ↑` | 下一项 / 上一项，并自动预览所选文件的 diff；焦点保留在列表 |
-| 改动列表 | `h / l` | 折叠 / 展开分组或目录 |
-| 改动列表 | `o / Enter` | 进入所选文件的 diff 编辑区 |
-| 改动列表 | `d / D` | 全部未暂存 / 已暂存改动的 diff |
-| 改动列表的文件项 | `s` | 暂存所选文件；在 Staged Changes 中取消该文件的暂存，然后返回列表 |
-| 改动列表 | `c` | 开始提交，调用原生 Git: Commit（沿用 gitui） |
-| 提交信息编辑器，普通/插入模式 | `Ctrl+d` | 保存提交消息并确认提交（沿用 gitui） |
-| 改动列表 | `a` | 暂存全部改动 |
-| 改动列表 | `U` | 取消全部暂存 |
-| 改动列表 | `r` | 刷新 |
-| 改动列表 | `p` | Push |
-| Source Control 非输入区域 | `q` | 关闭 Git diff 编辑器，收起 Source Control 并返回编辑区 |
-| Source Control（含 clean 仓库） | `Esc` | 关闭 Git diff 编辑器，收起 Source Control 并返回编辑区 |
-| 未暂存 diff 右侧，普通模式 | `s` | 暂存当前整个文件，然后返回改动列表 |
-| 已暂存 diff 右侧，普通模式 | `u` | 取消当前整个文件的暂存，然后返回改动列表 |
-| diff 右侧，普通模式 | `q` | 返回改动列表 |
-| Git diff 编辑区，普通模式 | `gf` | 打开对应的工作区文件，沿用当前光标行列，聚焦源码编辑区 |
-| diff 编辑区，普通模式 | `Shift+J / Shift+K` | 在已打开的 Git diff 中切换下一个 / 上一个文件，按标签和编辑组顺序循环，跳过普通文件 |
-| diff 编辑区，普通模式 | `空格 f t` | 展示并聚焦 Source Control，保留列表原有位置；普通文件中仍打开文件树 |
+| 位置                            | 按键                | 操作                                                                                |
+| ------------------------------- | ------------------- | ----------------------------------------------------------------------------------- |
+| 改动列表                        | `j / k` 或 `↓ / ↑`  | 下一项 / 上一项，并自动预览所选文件的 diff；焦点保留在列表                          |
+| 改动列表                        | `h / l`             | 折叠 / 展开分组或目录                                                               |
+| 改动列表                        | `o / Enter`         | 进入所选文件的 diff 编辑区                                                          |
+| 改动列表                        | `d / D`             | 全部未暂存 / 已暂存改动的 diff                                                      |
+| 改动列表的文件项                | `s`                 | 暂存所选文件；在 Staged Changes 中取消该文件的暂存，然后返回列表                    |
+| 改动列表                        | `c`                 | 开始提交，调用原生 Git: Commit（沿用 gitui）                                        |
+| 提交信息编辑器，普通/插入模式   | `Ctrl+d`            | 保存提交消息并确认提交（沿用 gitui）                                                |
+| 改动列表                        | `a`                 | 暂存全部改动                                                                        |
+| 改动列表                        | `U`                 | 取消全部暂存                                                                        |
+| 改动列表                        | `r`                 | 刷新                                                                                |
+| 改动列表                        | `p`                 | Push                                                                                |
+| Source Control 非输入区域       | `q`                 | 关闭 Git diff 编辑器，收起 Source Control 并返回编辑区                              |
+| Source Control（含 clean 仓库） | `Esc`               | 关闭 Git diff 编辑器，收起 Source Control 并返回编辑区                              |
+| 未暂存 diff 右侧，普通模式      | `s`                 | 暂存当前整个文件，然后返回改动列表                                                  |
+| 已暂存 diff 右侧，普通模式      | `u`                 | 取消当前整个文件的暂存，然后返回改动列表                                            |
+| diff 右侧，普通模式             | `q`                 | 返回改动列表                                                                        |
+| Git diff 编辑区，普通模式       | `gf`                | 打开对应的工作区文件，沿用当前光标行列，聚焦源码编辑区                              |
+| diff 编辑区，普通模式           | `Shift+J / Shift+K` | 在已打开的 Git diff 中切换下一个 / 上一个文件，按标签和编辑组顺序循环，跳过普通文件 |
+| diff 编辑区，普通模式           | `空格 f t`          | 展示并聚焦 Source Control，保留列表原有位置；普通文件中仍打开文件树                 |
 
 `s/u` 完成后只恢复列表焦点，不再强制跳到资源分组标题；diff 中 `q` 返回列表也保留原有位置。关闭 `scm.autoReveal`，避免切换或清理 diff 编辑器时自动改写列表选中项。文件暂存或取消暂存后从原列表消失时，后续焦点由原生列表更新处理。
 
@@ -223,24 +223,24 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 
 `Git: Revert Selected Ranges` 和 `Diff Editor: Revert` 都会还原选区碰到的整个 hunk，因此未将它们绑定成“仅还原选中行”。目前没有配置精确的行级还原。
 
-| 按键（均以空格开头） | 行为及差异 |
-| --- | --- |
-| `aa / ad` | 插入 UUID HTML 注释、去除行尾空白 |
-| `bc` | 关闭不可见且未修改的文本标签；保留可见文件和特殊标签 |
-| `ga / gp` | Git stage all、push；使用 VS Code Git 的当前仓库上下文 |
-| `gd` | 查看当前文件的 Git diff |
-| `gS` | 暂存当前文件；Visual 模式下只暂存选区中的改动 |
-| `gx` | 切换 VS Code 行尾 blame 装饰，默认关闭 |
-| `gs` | 打开原生 Source Control 面板 |
-| `gh / gH` | 未暂存/已暂存改动的多文件 diff 汇总；编辑器和 Changes 等非输入区域均可使用，没有相应改动时由 VS Code 提示 |
-| `gl` | 当前文件的原生 Timeline 历史视图 |
-| `lt / lT / lp` | Testing 当前文件、光标处、工作区全部测试；Python 使用所选解释器和 pytest |
-| `x` | Python 扩展的终端 REPL，使用所选解释器 |
-| `lr` | Python 调用官方运行命令；C/C++/CUDA/sh/Lua/R/Nix 使用用户 Task，其他类型打开 Task 选择器 |
-| `lR` | 选择 VS Code Task；项目命令需要配置 tasks.json，不再读取 code_runner 的项目表 |
-| `y` | 终端 Yazi；不具有原插件打开文件后自动接回编辑器的能力 |
-| `t7 / t8` | 切换第 75/81 列标尺；不修改文本折行 |
-| `q` | 有终端时阻止退出；无终端时保存全部并关闭 VS Code 窗口。VS Code API 无法完全复用原终端前台进程判断 |
+| 按键（均以空格开头） | 行为及差异                                                                                                |
+| -------------------- | --------------------------------------------------------------------------------------------------------- |
+| `aa / ad`            | 插入 UUID HTML 注释、去除行尾空白                                                                         |
+| `bc`                 | 关闭不可见且未修改的文本标签；保留可见文件和特殊标签                                                      |
+| `ga / gp`            | Git stage all、push；使用 VS Code Git 的当前仓库上下文                                                    |
+| `gd`                 | 查看当前文件的 Git diff                                                                                   |
+| `gS`                 | 暂存当前文件；Visual 模式下只暂存选区中的改动                                                             |
+| `gx`                 | 切换 VS Code 行尾 blame 装饰，默认关闭                                                                    |
+| `gs`                 | 打开原生 Source Control 面板                                                                              |
+| `gh / gH`            | 未暂存/已暂存改动的多文件 diff 汇总；编辑器和 Changes 等非输入区域均可使用，没有相应改动时由 VS Code 提示 |
+| `gl`                 | 当前文件的原生 Timeline 历史视图                                                                          |
+| `lt / lT / lp`       | Testing 当前文件、光标处、工作区全部测试；Python 使用所选解释器和 pytest                                  |
+| `x`                  | Python 扩展的终端 REPL，使用所选解释器                                                                    |
+| `lr`                 | Python 调用官方运行命令；C/C++/CUDA/sh/Lua/R/Nix 使用用户 Task，其他类型打开 Task 选择器                  |
+| `lR`                 | 选择 VS Code Task；项目命令需要配置 tasks.json，不再读取 code_runner 的项目表                             |
+| `y`                  | 终端 Yazi；不具有原插件打开文件后自动接回编辑器的能力                                                     |
+| `t7 / t8`            | 切换第 75/81 列标尺；不修改文本折行                                                                       |
+| `q`                  | 有终端时阻止退出；无终端时保存全部并关闭 VS Code 窗口。VS Code API 无法完全复用原终端前台进程判断         |
 
 另补齐 `gx` 打开链接。Ctrl-t 使用 VS Code 原生命令：焦点在编辑器、文件树等终端以外的区域时执行 `workbench.action.terminal.focus`，打开并明确聚焦终端；终端已显示时直接接回终端输入，避免输入仍落在文件树。焦点在终端时再次按 Ctrl-t 收起面板，保留任务；收起命令设置为不传给 shell。运行任务使用各自的专用终端，已结束的终端由 Tasks 复用；Python 运行和 REPL 的终端由 Python 扩展管理，测试由 Testing 管理。
 
@@ -276,11 +276,15 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 
 2026-11-10 在隔离的真实 VS Code 1.144.1 窗口验证相对路径选择器：根目录与嵌套 `.ignore`、忽略目录、通配符、`!` 否定规则及 `.gitignore` 均按原生规则过滤；修改 `.ignore` 后缓存立即失效，下次打开去掉新忽略的文件。`,f` 的原生命令映射另由 `check.lua` 核对。
 
-`node vscode/tests/check-files.mjs` 验证跨组文件选择、去重、特殊标签过滤、目标编辑组和越界编号。当前编号基于所有组的标签顺序；移动或关闭标签会改变编号。
+`,b` / `Ctrl+B` 的文件列表排除 `git:` URI 的暂存区 `(Index)` 和历史快照，保留本地及 Remote SSH 文件；过滤依据是 URI，名称含 `Index` 的普通文件仍显示。修改后执行 **Neovim: Restart Extension** 或 **Developer: Reload Window** 生效。
+
+`node vscode/tests/check-files.mjs` 验证跨组文件选择、去重、Git 快照及特殊标签过滤、普通 Index 文件名保留、目标编辑组和越界编号。当前编号基于所有组的标签顺序；移动或关闭标签会改变编号。
 
 `node vscode/tests/check-buffer-limit.mjs` 验证 6 个普通文件在连续浏览 diff 后仍保留、普通文件 LRU、远端/Notebook、未保存/sticky 保护、会话恢复和监听清理。`node vscode/tests/check-diff-navigation.mjs` 验证跨组 Git diff 切换、首尾循环、暂存/远端 URI、过滤普通文件及连续按键。
 
 `gf` 的 JavaScript 实现位于 `vscode/open-file.js`，由 `init.lua` 加载。`node vscode/tests/check-open-file.mjs` 验证相对/绝对路径、工作区查找顺序、远端主机保留、缺失/目录/权限处理、异步焦点保护及 Git diff 分派。
+
+2026-11-11 在隔离的真实 VS Code 1.145.2 窗口通过 `--extensionTestsPath` 运行 `vscode/tests/check-markdown.cjs`，加载当前用户设置、VSCode Neovim 1.20.1、Prettier 12.4.0 和 Ruff，并在临时工作区放入本仓库的 `.editorconfig`。实际在普通、可视模式发送 `空格 lf`，确认两种模式均由 Prettier 完成全文排版，标题、列表和表格排版生效，正文换行及 fenced JavaScript 代码保持不变，重复格式化无额外修改，且无 Markdown lint 诊断。Ruff 同时启用时未出现 Markdown range/preview 警告，Markdown 默认 formatter 保持为 Prettier。该集成检查仅适用于隔离工作区，会创建 `formatting.md` 和 `formatting-visual.md`，并在工作区父目录输出 `format-report.json`；不代替 Remote SSH 端的实际扩展安装检查。
 
 `node vscode/tests/check-scm-stage.mjs` 验证列表内单文件暂存切换、异步打开 diff 时不误用旧编辑器、部分暂存、新建/删除文件、远端 URI 及临时预览清理。列表 `s` 通过空白临时预览隔离旧编辑器，打开所选文件后自动清理；原生列表打开命令不会等待文件加载，因此不能只顺序调用打开和暂存命令。
 

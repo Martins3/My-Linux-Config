@@ -142,6 +142,11 @@ equal(vim.fn.getreg("+"), "- root\n  - leaf")
 equal(messages[#messages], "Backtrace 已整理到系统剪贴板")
 keys("viw<space>lf")
 equal(calls[#calls][1], "editor.action.formatSelection")
+local previous_filetype = vim.bo.filetype
+vim.bo.filetype = "markdown"
+keys("<Esc>viw<space>lf")
+equal(calls[#calls][1], "editor.action.formatDocument")
+vim.bo.filetype = previous_filetype
 keys("<Esc>viw<space>lc")
 equal(calls[#calls][1], "editor.action.commentLine")
 keys("<Esc>")

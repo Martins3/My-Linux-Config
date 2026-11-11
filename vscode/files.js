@@ -12,6 +12,8 @@ for (const group of vscode.window.tabGroups.all) {
   for (const tab of group.tabs) {
     if (!(tab.input instanceof vscode.TabInputText)) continue;
     const uri = tab.input.uri;
+    // Standalone Index/history snapshots also use TabInputText.
+    if (uri.scheme === 'git') continue;
     const key = uri.toString();
     if (!current.has(key)) current.set(key, { label: tab.label, description: uri.fsPath, uri });
   }

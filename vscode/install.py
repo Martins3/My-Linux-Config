@@ -161,7 +161,7 @@ def main():
         "ms-python.vscode-pylance",
         "charliermarsh.ruff",
         "myriad-dreamin.tinymist",
-        "DavidAnson.vscode-markdownlint",
+        "esbenp.prettier-vscode",
     ):
         print(run(CODE, "--install-extension", extension))
     generated = ROOT / "generated/snippets.code-snippets"
@@ -178,6 +178,8 @@ def main():
     if any(line.lower().startswith("vscodevim.vim@") for line in extensions.splitlines()):
         # CLI has no persistent disable option. Save the version for rollback.
         print(run(CODE, "--uninstall-extension", "vscodevim.vim"))
+    if any(line.lower().startswith("davidanson.vscode-markdownlint@") for line in extensions.splitlines()):
+        print(run(CODE, "--uninstall-extension", "DavidAnson.vscode-markdownlint"))
     print(f"Installed. Backup: {backup}\nFully quit and reopen VS Code to apply macOS key repeat.")
 
 

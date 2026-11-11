@@ -10,7 +10,7 @@
     "ms-python.vscode-pylance",
     "charliermarsh.ruff",
     "myriad-dreamin.tinymist",
-    "DavidAnson.vscode-markdownlint"
+    "esbenp.prettier-vscode"
   ],
   "remote.SSH.useExecServer": false,
   "remote.SSH.remotePlatform": {
@@ -47,10 +47,12 @@
     "editor.defaultFormatter": "myriad-dreamin.tinymist"
   },
   "tinymist.formatterMode": "typstyle",
-  "markdownlint.severityForError": "Ignore",
-  "markdownlint.severityForWarning": "Ignore",
+  "prettier.useEditorConfig": false,
   "[markdown]": {
-    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint",
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": false,
+    "prettier.proseWrap": "preserve",
+    "prettier.embeddedLanguageFormatting": "off",
     "editor.quickSuggestions": {
       "other": "on",
       "comments": "off",

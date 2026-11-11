@@ -4,7 +4,9 @@ import { readFile } from 'node:fs/promises';
 const source = await readFile(new URL('../files.js', import.meta.url), 'utf8');
 const execute = new (Object.getPrototypeOf(async function () {}).constructor)('vscode', 'args', source);
 class TabInputText {
-  constructor(path) { this.uri = { fsPath: path, toString: () => path }; }
+  constructor(path, scheme = 'file') {
+    this.uri = { fsPath: path, scheme, toString: () => `${scheme}:${path}` };
+  }
 }
 const tab = path => ({ label: path, input: new TabInputText(path) });
 const opened = [];
@@ -35,10 +37,25 @@ assert.equal(opened.pop()[0], 'b.md');
 selectedIndex = 9;
 await execute(vscode, {});
 assert.equal(opened.length, 0);
+// Standalone Git snapshots are text tabs too. Exclude them by URI scheme,
+// while keeping real source files even if their names contain "Index".
+const index = { label: 'a.md (Index)', input: new TabInputText('a.md', 'git') };
+const history = { label: 'a.md (HEAD)', input: new TabInputText('a.md?ref=HEAD', 'git') };
+window.tabGroups.all = [{ tabs: [index, history, tab('a.md'), tab('Index.md'),
+  tab('notes (Index).md'), { label: 'diff', input: { original: {}, modified: {} } }] }];
+selectedIndex = 0;
+await execute(vscode, {});
+assert.deepEqual(pickerItems.map(item => item.label), ['a.md', 'Index.md', 'notes (Index).md']);
+assert.equal(opened.pop()[0], 'a.md');
+window.tabGroups.all = [{ tabs: [index, history] }];
+await execute(vscode, {});
+assert.deepEqual(pickerItems, []);
+assert.equal(opened.length, 0);
 // Identical remote paths on different hosts are different files. Keep the URI,
 // not just fsPath, when opening in the current editor group.
 const remote = authority => {
   const item = tab('/project/file.py');
+  item.input.uri.scheme = 'vscode-remote';
   item.input.uri.toString = () => `vscode-remote://${authority}/project/file.py`;
   return item;
 };
@@ -92,4 +109,4 @@ for (const path of ['/remote/path/file name.cpp', 'C:\\project\\file name.cpp', 
   await copy(vscode);
   assert.equal(clipboard, path.endsWith('/') ? 'folder' : 'file name.cpp');
 }
-console.log('PASS: global/remote file picker, deduplication, current group, cancellation, group focus');
+console.log('PASS: global/remote file picker, Git snapshot filtering, real Index filenames, deduplication, current group, cancellation, group focus');
