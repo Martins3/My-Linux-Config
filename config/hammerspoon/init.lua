@@ -123,6 +123,19 @@ vscodeWindowTabs = hs.eventtap.new({
     return true
 end):start()
 
+-- New VS Code project windows (clab, `code -n`, Open Recent Cmd+Enter) join the native tabs.
+-- This also re-merges a tab moved out with "Move Tab to New Window".
+vscodeWindowMerge = hs.window.filter.new(false)
+    :setAppFilter("Code", { allowRoles = "AXStandardWindow" })
+    :subscribe(hs.window.filter.windowCreated, function()
+        hs.timer.doAfter(0.5, function()
+            local app = hs.application.get("com.microsoft.VSCode")
+            if app then
+                app:selectMenuItem({ "Window", "Merge All Windows" })
+            end
+        end)
+    end)
+
 
 -- Linux copy/paste/cut/find shortcuts in GUI apps; terminal Control keys pass through.
 local terminalApps = {

@@ -142,7 +142,7 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 | `,a`                           | 整理系统剪贴板中的 GDB backtrace                     | 与终端 Neovim 共用 `usr/backtrace.lua`，写回系统剪贴板                                                                                                                               |
 | `ma` / `,m`、`mm`、`mM`、`mc`  | 查找书签、直接切换书签、添加带备注的书签、打开书签栏 | `mm` 无需输入，再按取消；栏内 `mc` / `q` 收起，Tab 返回编辑区；由 Bookmarks 扩展跨会话保存，支持 Remote SSH                                                                          |
 | `,x`                           | Markdown 预览、Python/shell 加执行权限、C++ Insights | 跟随文件类型，本地及 Linux 远端均适配；Typst 在 VS Code 内实时预览                                                                                                                   |
-| 空格 `1…9/0`、Tab              | 指定第 1–10 个编辑组、循环聚焦编辑组和侧栏           | Tab：各编辑组 → 文件树 → Source Control 的 Changes 列表 → Outline → 第一个编辑组；跳过隐藏的视图，编辑器内仅普通模式生效；不存在的编号不操作                                         |
+| 空格 `1…9/0`、Tab              | 按统一编号聚焦侧栏或编辑组、循环切换                 | 数字：左侧栏 → 各编辑组 → 右侧栏，隐藏侧栏跳过，`0` 为第 10 区；Tab：各编辑组 → 文件树 → Source Control → Outline → 第一个编辑组；编辑器内仅普通模式生效，不存在的编号不操作 |
 | `cg / cs / cm / cn`            | 向右分屏、向下分屏、只保留编辑区、大纲               | `cm` 合并组、收起两侧栏并保留标签；文件树和 Outline 内也可使用                                                                                                                       |
 | `ca` 后按 `hjkl`               | 连续调整当前分屏，Esc/q/Enter 退出                   | 使用 VS Code 原生调整步长；其他键退出后继续按原映射执行                                                                                                                              |
 | `q`、空格 `bd`                 | 关闭当前分屏、删除当前文件 buffer 的全部视图         | `q` 将该组标签保留到另一组，也可关闭空分屏；树内 `q` 收起文件树。`bd` 关闭所有组中同一 URI 的文本标签，保留空分屏及未保存内容确认；退出使用空格 `q`                                  |
@@ -173,6 +173,12 @@ Markdown 使用 [Prettier](https://github.com/prettier/prettier-vscode) 格式�
 文件树关闭 Problems 的错误、警告装饰，保留 Git 的状态颜色和标记（如 M/U）；编辑器中的诊断提示及 Problems 面板仍可正常使用。
 
 Outline 单独放在左侧 Secondary Side Bar，文件树留在右侧 Primary Side Bar。`cn` 聚焦 Outline，Outline 内 Tab 回到第一个编辑组，`q` 收起左栏。大纲隐藏变量和常量，保留类、函数、方法等结构；原生过滤按符号类型生效，模块级变量和常量也会隐藏。视图位置由 VS Code 的用户布局状态保存，不在 settings.json 中；新机器需对 Outline 执行一次 Move View → New Secondary Side Bar。
+
+`空格 数字` 将可见侧栏和编辑组统一编号：例如 Outline、一个编辑组、文件树同时显示时，`空格 1/2/3` 分别聚焦这三处；收起 Outline 后，编辑区变为 1、文件树变为 2。每个侧栏占一个编号，右栏切换到 Source Control 或书签时沿用该编号。编辑组按 VS Code 的布局顺序排列（含空编辑组），`0` 代表第 10 区，越界不创建分屏或打开隐藏侧栏。这组按键在编辑器普通模式、空编辑组和两侧栏的非输入区域生效，输入框、终端和其他 Vim 模式保留原行为；Tab 循环及 `cn` 不变。修改后执行 **Developer: Reload Window**。
+
+`node vscode/tests/check-focus-window.mjs` 验证侧栏开关与左右位置、已有及空编辑组、越界保护、`1…9/0` 和快捷键的输入区域限制；`nvim --headless -u NONE -l vscode/tests/check.lua` 检查原生快捷键到 Lua/JS 的桥接。
+
+编辑器内的 Space 组合全部由 Neovim 解析；原生单个 Space 只记录侧栏是否可见，再一并转发给 Neovim。不要在编辑器内添加原生 `space …` 多段快捷键，否则 VS Code 会截获整个 Space 前缀，使 `空格 gs`、`空格 lr` 等映射失效。侧栏和空编辑组内才使用原生数字组合。`vscode/tests/check-space-prefix.cjs` 可在隔离的真实 VS Code 配置中验证单键转发、`gs`/`lr` 分派及数字聚焦。
 
 Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 内按 `Esc` 收起面板并返回编辑区；结果列表内还可按 `q` 退出，或按 Tab 返回编辑区并保留搜索面板（输入框内的 `q` / Tab 保持原有输入和导航行为）。此位置同样由用户布局状态保存；新机器对 Search 执行 Move View → New Panel，并将 Panel 位置设为 Bottom。
 

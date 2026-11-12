@@ -155,24 +155,30 @@ for _, key in ipairs({ ",b", "<C-b>" }) do
     code.eval_async(files_script, { args = {} })
   end, { desc = "Files across all editor groups" })
 end
-for n = 1, 8 do
-  action("<space>" .. n, "workbench.action.focus" .. ({
-    "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth",
-  })[n] .. "EditorGroup")
-end
-for key, index in pairs({ ["9"] = 8, ["0"] = 9 }) do
+local focus_window_script = table.concat(vim.fn.readfile(root .. "/vscode/focus-window.js"), "\n")
+-- Native Space+digit bindings supply the current visibility of both side bars.
+vim.api.nvim_create_user_command("DotfilesFocusWindow", function(opts)
+  code.eval_async(focus_window_script, { args = {
+    index = tonumber(opts.fargs[1]), sidebars = tonumber(opts.fargs[2]),
+  } })
+end, { nargs = "+" })
+-- Keep all editor Space sequences in Neovim. A native single-Space binding
+-- snapshots sidebar visibility, then forwards Space without reserving a chord.
+for key in ("1234567890"):gmatch(".") do
   map("n", "<space>" .. key, function()
-    code.eval_async([[
-      const groups = vscode.window.tabGroups.all;
-      const target = groups[args.index];
-      if (!target) return;
-      for (let i = 0; i < groups.length; i++) {
-        if (vscode.window.tabGroups.activeTabGroup === target) break;
-        await vscode.commands.executeCommand('workbench.action.focusNextGroup');
-      }
-    ]], { args = { index = index } })
-  end, { desc = "Focus editor group " .. (index + 1) })
+    code.eval_async(focus_window_script, { args = {
+      index = tonumber(key) == 0 and 10 or tonumber(key),
+      sidebars = vim.g.dotfiles_focus_sidebars or 0,
+    } })
+  end, { desc = "Focus visible region " .. key })
 end
+map("n", "<space>ft", function()
+  code.eval_async([[
+    const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+    await vscode.commands.executeCommand(tab?.input instanceof vscode.TabInputTextDiff
+      ? 'workbench.scm.focus' : 'workbench.view.explorer');
+  ]])
+end, { desc = "Focus file tree or Source Control for a diff" })
 map("n", ",G", function()
   code.action("workbench.action.findInFiles", { args = { query = vim.fn.expand("<cword>") } })
 end)

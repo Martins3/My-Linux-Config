@@ -77,26 +77,6 @@ window.tabGroups.close = async (tabs, preserveFocus) => { closed = { tabs, prese
 await execute(vscode, { close: true });
 assert.deepEqual(closed.tabs, [one, duplicate]);
 assert.equal(closed.preserveFocus, true);
-// The ninth/tenth group fallback also works with empty groups and wraps around.
-const lua = await readFile(new URL('../init.lua', import.meta.url), 'utf8');
-const blocks = [...lua.matchAll(/code\.eval_async\(\[\[([\s\S]*?)\]\]/g)].map(match => match[1]);
-const focusSource = blocks.find(block => block.includes('const target = groups[args.index]'));
-assert.ok(focusSource);
-const focus = new (Object.getPrototypeOf(async function () {}).constructor)('vscode', 'args', focusSource);
-const groups = Array.from({ length: 10 }, () => ({}));
-window.tabGroups.all = groups;
-window.tabGroups.activeTabGroup = groups[9];
-vscode.commands = { executeCommand: async command => {
-  assert.equal(command, 'workbench.action.focusNextGroup');
-  const index = groups.indexOf(window.tabGroups.activeTabGroup);
-  window.tabGroups.activeTabGroup = groups[(index + 1) % groups.length];
-} };
-await focus(vscode, { index: 8 });
-assert.equal(window.tabGroups.activeTabGroup, groups[8]);
-await focus(vscode, { index: 9 });
-assert.equal(window.tabGroups.activeTabGroup, groups[9]);
-await focus(vscode, { index: 10 });
-assert.equal(window.tabGroups.activeTabGroup, groups[9]);
 const bindings = JSON.parse(await readFile(new URL('../keybindings.json', import.meta.url), 'utf8'));
 const copyName = bindings.find(binding => binding.key === 'y n');
 assert.equal(copyName.args.commands[0], 'copyFilePath');
@@ -109,4 +89,4 @@ for (const path of ['/remote/path/file name.cpp', 'C:\\project\\file name.cpp', 
   await copy(vscode);
   assert.equal(clipboard, path.endsWith('/') ? 'folder' : 'file name.cpp');
 }
-console.log('PASS: global/remote file picker, Git snapshot filtering, real Index filenames, deduplication, current group, cancellation, group focus');
+console.log('PASS: global/remote file picker, Git snapshot filtering, real Index filenames, deduplication, current group, cancellation');

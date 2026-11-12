@@ -100,7 +100,6 @@ for _, item in ipairs({
   { "mc", "bookmarksExplorer.focus" },
   { "cg", "workbench.action.splitEditorRight" },
   { "q", "workbench.action.closeGroup" },
-  { "<space>8", "workbench.action.focusEighthEditorGroup" },
   { "<Tab>", "workbench.action.focusNextGroup" },
   { "<space>lf", "editor.action.formatDocument" },
   { "<space>ga", "git.stageAll" },
@@ -170,10 +169,18 @@ keys("<C-b>")
 equal(evaluations[#evaluations][2].args, {})
 keys("<space>bd")
 equal(evaluations[#evaluations][2].args.close, true)
-keys("<space>9")
-equal(evaluations[#evaluations][2].args.index, 8)
+vim.cmd("DotfilesFocusWindow 9 3")
+equal(evaluations[#evaluations][1], table.concat(vim.fn.readfile(root .. "/focus-window.js"), "\n"))
+equal(evaluations[#evaluations][2].args, { index = 9, sidebars = 3 })
+vim.cmd("DotfilesFocusWindow 10 0")
+equal(evaluations[#evaluations][2].args, { index = 10, sidebars = 0 })
+vim.g.dotfiles_focus_sidebars = 3
+keys("<space>1")
+equal(evaluations[#evaluations][2].args, { index = 1, sidebars = 3 })
 keys("<space>0")
-equal(evaluations[#evaluations][2].args.index, 9)
+equal(evaluations[#evaluations][2].args, { index = 10, sidebars = 3 })
+keys("<Cmd>lua vim.g.dotfiles_focus_sidebars = 1<CR><space>2")
+equal(evaluations[#evaluations][2].args, { index = 2, sidebars = 1 })
 local count = #calls
 keys("cahjq")
 equal(#calls, count + 2)

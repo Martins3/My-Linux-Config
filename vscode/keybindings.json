@@ -251,11 +251,6 @@
     "when": "filesExplorerFocus && !inputFocus"
   },
   {
-    "key": "space f t",
-    "command": "workbench.scm.focus",
-    "when": "editorTextFocus && isInDiffEditor && neovim.init && neovim.mode == normal"
-  },
-  {
     "key": "space g h",
     "command": "git.viewChanges",
     "when": "!editorTextFocus && !inputFocus && !terminalFocus"
@@ -298,56 +293,268 @@
     "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
   },
   {
-    "key": "space 0",
-    "when": "filesExplorerFocus && !inputFocus && neovim.init && neovim.mode == normal",
-    "command": "vscode-neovim.send",
-    "args": "<Space>0"
+    "key": "space 1",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 1 0')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && !auxiliaryBarVisible"
   },
   {
     "key": "space 1",
-    "when": "filesExplorerFocus && !inputFocus",
-    "command": "workbench.action.focusFirstEditorGroup"
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 1 1')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 1",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 1 2')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && auxiliaryBarVisible"
+  },
+  {
+    "key": "space 1",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 1 3')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && auxiliaryBarVisible"
   },
   {
     "key": "space 2",
-    "when": "filesExplorerFocus && !inputFocus",
-    "command": "workbench.action.focusSecondEditorGroup"
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 2 0')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 2",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 2 1')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 2",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 2 2')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && auxiliaryBarVisible"
+  },
+  {
+    "key": "space 2",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 2 3')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && auxiliaryBarVisible"
   },
   {
     "key": "space 3",
-    "when": "filesExplorerFocus && !inputFocus",
-    "command": "workbench.action.focusThirdEditorGroup"
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 3 0')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 3",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 3 1')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 3",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 3 2')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && auxiliaryBarVisible"
+  },
+  {
+    "key": "space 3",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 3 3')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && auxiliaryBarVisible"
   },
   {
     "key": "space 4",
-    "when": "filesExplorerFocus && !inputFocus",
-    "command": "workbench.action.focusFourthEditorGroup"
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 4 0')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 4",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 4 1')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 4",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 4 2')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && auxiliaryBarVisible"
+  },
+  {
+    "key": "space 4",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 4 3')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && auxiliaryBarVisible"
   },
   {
     "key": "space 5",
-    "when": "filesExplorerFocus && !inputFocus",
-    "command": "workbench.action.focusFifthEditorGroup"
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 5 0')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 5",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 5 1')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 5",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 5 2')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && auxiliaryBarVisible"
+  },
+  {
+    "key": "space 5",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 5 3')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && auxiliaryBarVisible"
   },
   {
     "key": "space 6",
-    "when": "filesExplorerFocus && !inputFocus",
-    "command": "workbench.action.focusSixthEditorGroup"
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 6 0')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 6",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 6 1')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 6",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 6 2')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && auxiliaryBarVisible"
+  },
+  {
+    "key": "space 6",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 6 3')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && auxiliaryBarVisible"
   },
   {
     "key": "space 7",
-    "when": "filesExplorerFocus && !inputFocus",
-    "command": "workbench.action.focusSeventhEditorGroup"
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 7 0')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 7",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 7 1')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 7",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 7 2')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && auxiliaryBarVisible"
+  },
+  {
+    "key": "space 7",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 7 3')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && auxiliaryBarVisible"
   },
   {
     "key": "space 8",
-    "when": "filesExplorerFocus && !inputFocus",
-    "command": "workbench.action.focusEighthEditorGroup"
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 8 0')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 8",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 8 1')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 8",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 8 2')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && auxiliaryBarVisible"
+  },
+  {
+    "key": "space 8",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 8 3')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && auxiliaryBarVisible"
   },
   {
     "key": "space 9",
-    "when": "filesExplorerFocus && !inputFocus && neovim.init && neovim.mode == normal",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 9 0')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 9",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 9 1')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 9",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 9 2')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && auxiliaryBarVisible"
+  },
+  {
+    "key": "space 9",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 9 3')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && auxiliaryBarVisible"
+  },
+  {
+    "key": "space 0",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 10 0')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 0",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 10 1')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space 0",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 10 2')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && !sideBarVisible && auxiliaryBarVisible"
+  },
+  {
+    "key": "space 0",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesFocusWindow 10 3')",
+    "when": "neovim.init && !terminalFocus && !inQuickOpen && !inputFocus && ((editorAreaFocus && activeEditorGroupEmpty) || sideBarFocus || auxiliaryBarFocus) && sideBarVisible && auxiliaryBarVisible"
+  },
+  {
+    "key": "space",
     "command": "vscode-neovim.send",
-    "args": "<Space>9"
+    "args": "<Cmd>lua vim.g.dotfiles_focus_sidebars = 0<CR><Space>",
+    "when": "editorTextFocus && editorLangId != scminput && neovim.init && neovim.mode == normal && !inQuickOpen && !sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space",
+    "command": "vscode-neovim.send",
+    "args": "<Cmd>lua vim.g.dotfiles_focus_sidebars = 1<CR><Space>",
+    "when": "editorTextFocus && editorLangId != scminput && neovim.init && neovim.mode == normal && !inQuickOpen && sideBarVisible && !auxiliaryBarVisible"
+  },
+  {
+    "key": "space",
+    "command": "vscode-neovim.send",
+    "args": "<Cmd>lua vim.g.dotfiles_focus_sidebars = 2<CR><Space>",
+    "when": "editorTextFocus && editorLangId != scminput && neovim.init && neovim.mode == normal && !inQuickOpen && !sideBarVisible && auxiliaryBarVisible"
+  },
+  {
+    "key": "space",
+    "command": "vscode-neovim.send",
+    "args": "<Cmd>lua vim.g.dotfiles_focus_sidebars = 3<CR><Space>",
+    "when": "editorTextFocus && editorLangId != scminput && neovim.init && neovim.mode == normal && !inQuickOpen && sideBarVisible && auxiliaryBarVisible"
   },
   {
     "key": "y n",
