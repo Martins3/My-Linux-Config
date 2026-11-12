@@ -94,6 +94,8 @@ export EDITOR=nvim
 # macOS 系统代理开关，沿用已有代理配置。
 if [[ $OSTYPE == darwin* ]]; then
   alias proxy='bash "$HOME/.dotfiles/scripts/proxy.sh"'
+  # Claude Code 通过 Santa Clara SSH 隧道连接。
+  alias claude-proxy="$HOME/.local/share/ssh-tunnel-monitor/claude-launch.sh"
 fi
 
 alias ls="eza"

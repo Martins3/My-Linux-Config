@@ -136,5 +136,6 @@
   "git.openRepositoryInParentFolders": "always",
   "gitlens.graph.details.location": "auto",
   "gitlens.launchpad.indicator.enabled": false,
-  "git.autofetch": true
+  "git.autofetch": true,
+  "workbench.editor.empty.hint": "hidden"
 }
