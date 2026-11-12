@@ -44,24 +44,35 @@
     "when": "terminalFocus"
   },
   {
-    "key": "ctrl+h c",
+    "key": "ctrl+u c",
     "command": "workbench.action.terminal.new",
     "when": "terminalFocus"
   },
   {
-    "key": "ctrl+h shift+9",
+    "key": "ctrl+u shift+9",
     "command": "workbench.action.terminal.split",
     "when": "terminalFocus"
   },
   {
-    "key": "ctrl+h shift+'",
+    "key": "ctrl+u shift+0",
+    "command": "runCommands",
+    "args": {
+      "commands": [
+        "workbench.action.positionPanelRight",
+        "workbench.action.terminal.split"
+      ]
+    },
+    "when": "terminalFocus && !terminalEditorFocus"
+  },
+  {
+    "key": "ctrl+u shift+'",
     "command": "workbench.action.terminal.split",
     "when": "terminalFocus"
   },
   {
-    "key": "ctrl+h ctrl+h",
+    "key": "ctrl+u ctrl+u",
     "command": "workbench.action.terminal.sendSequence",
-    "args": { "text": "\u0008" },
+    "args": { "text": "\u0015" },
     "when": "terminalFocus"
   },
   {

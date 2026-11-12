@@ -44,7 +44,7 @@ keybinds clear-defaults=true {
         bind "x" { CloseTab; SwitchToMode "normal"; }
     }
     shared_except "locked" "tmux" {
-        bind "Ctrl h" { SwitchToMode "tmux"; }
+        bind "Ctrl u" { SwitchToMode "tmux"; }
     }
     shared_except "locked" {
         bind "Alt left" { MoveFocus "left"; }
@@ -139,6 +139,7 @@ keybinds clear-defaults=true {
         bind "down" { MoveFocus "down"; SwitchToMode "normal"; }
         bind "up" { MoveFocus "up"; SwitchToMode "normal"; }
         bind "right" { MoveFocus "right"; SwitchToMode "normal"; }
+        bind ")" { NewPane "down"; SwitchToMode "normal"; }
         bind "\"" { NewPane "down"; SwitchToMode "normal"; }
         bind "%" { NewPane "right"; SwitchToMode "normal"; }
         bind "&" { CloseTab; SwitchToMode "normal"; }
@@ -150,7 +151,7 @@ keybinds clear-defaults=true {
         bind "e" { TogglePaneEmbedOrFloating; SwitchToMode "normal"; }
         bind "h" { MoveFocus "left"; SwitchToMode "normal"; }
         bind "i" { TogglePanePinned; SwitchToMode "normal"; }
-        bind "Ctrl h" { Write 2; SwitchToMode "normal"; }
+        bind "Ctrl u" { Write 21; SwitchToMode "normal"; }
         bind "j" { MoveFocus "down"; SwitchToMode "normal"; }
         bind "k" { MoveFocus "up"; SwitchToMode "normal"; }
         bind "l" { MoveFocus "right"; SwitchToMode "normal"; }

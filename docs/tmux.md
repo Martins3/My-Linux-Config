@@ -14,10 +14,10 @@
 
 ## 默认常用操作
 
-本配置的 `prefix` 是 `Ctrl-h`；连续按两次 `Ctrl-h` 会向 pane 内的程序发送一次 `Ctrl-h`。
+本配置的 `prefix` 是 `Ctrl-u`；连续按两次 `Ctrl-u` 会向 pane 内的程序发送一次 `Ctrl-u`（例如 shell 中的清行首操作）。`Ctrl-h` 原样传给 pane 内的程序。
 
 - `prefix (` : 左右分屏（原 `%`），继承当前目录
-- `prefix "` : 上下分屏，继承当前目录
+- `prefix )` : 上下分屏（US 键位为 Shift+0），继承当前目录；原 `prefix "` 仍可用
 - `prefix d` : 等价于 tmux detach
 - `prefix &` : kill 当前的 window
 - `prefix x` : kill 当前的 pane

@@ -171,6 +171,16 @@ linuxClipboardKeys = hs.eventtap.new({
         return false
     end
     local key = event:getKeyCode()
+    -- Doubao needs an actual Backspace event while composing Chinese.
+    -- Run before browser history remapping and terminal exclusions so this
+    -- also works in browsers, terminal apps and VS Code's integrated terminal.
+    if key == hs.keycodes.map.h and not flags.shift
+        and hs.keycodes.currentSourceID() == "com.bytedance.inputmethod.doubaoime.pinyin" then
+        flags.ctrl = nil
+        event:setFlags(flags)
+        event:setKeyCode(hs.keycodes.map.delete)
+        return false
+    end
     local app = hs.application.frontmostApplication()
     if not app or terminalApps[app:bundleID()] then
         return false

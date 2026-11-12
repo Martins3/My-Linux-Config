@@ -16,10 +16,11 @@ zellij --layout /home/martins3/.dotfiles/config/zellij/layout/docs.kdl
 
 ## 当前配置常用入口
 
-- `Ctrl h` 进入兼容 tmux 的前缀模式
-- `Ctrl h p` 进入 pane mode
-- `Ctrl h t` 进入 tab mode
-- `Ctrl h o` 进入 session mode
+- `Ctrl u` 进入兼容 tmux 的前缀模式；连续按两次向 pane 发送原始 Ctrl+u（例如 shell 中的清行首操作），Ctrl+h 原样传给 pane 内的程序
+- `Ctrl u )` 上下分屏（US 键位为 Shift+0）；原 `Ctrl u "` 仍可用
+- `Ctrl u p` 进入 pane mode
+- `Ctrl u t` 进入 tab mode
+- `Ctrl u o` 进入 session mode
 - `Ctrl g` 显示或隐藏 floating panes
 - `Ctrl s` 用 `nvim` 打开当前 pane 的 scrollback
 - `Alt [` / `Alt ]` 切换 swap layout
@@ -30,7 +31,7 @@ zellij --layout /home/martins3/.dotfiles/config/zellij/layout/docs.kdl
 ## 这次补上的高级特性
 
 ### 1. Stacked pane
-- `Ctrl h` 然后按 `s`
+- `Ctrl u` 然后按 `s`
 
 效果:
 
@@ -49,12 +50,12 @@ zellij --layout /home/martins3/.dotfiles/config/zellij/layout/docs.kdl
 
 - 先把 pane 变成浮动 pane
 - 可以用 `Ctrl g` 打开 floating 层
-- 或者 `Ctrl h` 然后按 `e`，把当前 pane 在 embed / floating 间切换
+- 或者 `Ctrl u` 然后按 `e`，把当前 pane 在 embed / floating 间切换
 
 然后:
 
 - `Ctrl p` 然后按 `i`
-- 或者 `Ctrl h` 然后按 `i`
+- 或者 `Ctrl u` 然后按 `i`
 
 效果:
 
@@ -66,7 +67,7 @@ zellij --layout /home/martins3/.dotfiles/config/zellij/layout/docs.kdl
 两种用法:
 
 - `Ctrl t` 然后按 `s`
-- `Ctrl h` 然后按 `S`
+- `Ctrl u` 然后按 `S`
 
 效果:
 
