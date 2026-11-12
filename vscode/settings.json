@@ -137,5 +137,6 @@
   "gitlens.graph.details.location": "auto",
   "gitlens.launchpad.indicator.enabled": false,
   "git.autofetch": true,
-  "workbench.editor.empty.hint": "hidden"
+  "workbench.editor.empty.hint": "hidden",
+  "terminal.integrated.initialHint": false
 }
