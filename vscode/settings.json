@@ -158,5 +158,16 @@
   "gitlens.launchpad.indicator.enabled": false,
   "git.autofetch": true,
   "workbench.editor.empty.hint": "hidden",
-  "terminal.integrated.initialHint": false
+  "terminal.integrated.initialHint": false,
+
+  // Built-in Copilot: chat, inline/next-edit suggestions, agents, AI search.
+  "chat.disableAIFeatures": true,
+  "chat.commandCenter.enabled": false,
+  "chat.agent.enabled": false,
+  "chat.mcp.enabled": false,
+  "github.copilot.enable": {
+    "*": false
+  },
+  "github.copilot.nextEditSuggestions.enabled": false,
+  "workbench.settings.showAISearchToggle": false
 }
