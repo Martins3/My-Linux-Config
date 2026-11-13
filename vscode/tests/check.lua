@@ -125,6 +125,7 @@ equal(calls[#calls], { "runCommands", { args = { commands = {
   "workbench.action.joinAllGroups",
   "workbench.action.closeSidebar",
   "workbench.action.closeAuxiliaryBar",
+  "workbench.action.closePanel",
   "workbench.action.focusActiveEditorGroup",
 } } } })
 equal(vim.fn.maparg(",y", "n"), '"+y')

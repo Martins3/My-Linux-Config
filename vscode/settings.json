@@ -141,6 +141,8 @@
   "terminal.integrated.commandsToSkipShell": [
     "workbench.action.newWindowTab",
     "workbench.action.terminal.toggleTerminal",
+    "workbench.action.focusPanel",
+    "workbench.action.closePanel",
     "workbench.action.terminal.focusPreviousPane",
     "workbench.action.terminal.focusNextPane",
     "workbench.action.terminal.new",

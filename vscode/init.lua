@@ -126,6 +126,7 @@ action("cm", "runCommands", "n", { commands = {
   "workbench.action.joinAllGroups",
   "workbench.action.closeSidebar",
   "workbench.action.closeAuxiliaryBar",
+  "workbench.action.closePanel",
   "workbench.action.focusActiveEditorGroup",
 } })
 -- Ctrl-I is handled by VS Code keybindings; Neovim aliases it to Tab.

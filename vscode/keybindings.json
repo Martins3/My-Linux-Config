@@ -10,13 +10,13 @@
   },
   {
     "key": "ctrl+t",
-    "command": "workbench.action.terminal.focus",
-    "when": "!terminalFocus"
+    "command": "workbench.action.focusPanel",
+    "when": "!panelFocus && !terminalFocus"
   },
   {
     "key": "ctrl+t",
-    "command": "workbench.action.terminal.toggleTerminal",
-    "when": "terminalFocus"
+    "command": "workbench.action.closePanel",
+    "when": "panelFocus || terminalFocus"
   },
   {
     "key": "ctrl+shift+n",
@@ -783,6 +783,7 @@
         "workbench.action.joinAllGroups",
         "workbench.action.closeSidebar",
         "workbench.action.closeAuxiliaryBar",
+        "workbench.action.closePanel",
         "workbench.action.focusActiveEditorGroup"
       ]
     },
