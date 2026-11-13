@@ -166,7 +166,6 @@ local browserKeys = {
     [hs.keycodes.map.w] = true,
     [hs.keycodes.map.r] = true,
     [hs.keycodes.map.s] = true,
-    [hs.keycodes.map.h] = true,
 }
 local edgeNativeKeys = {
     [hs.keycodes.map.t] = true,
@@ -215,6 +214,17 @@ linuxClipboardKeys = hs.eventtap.new({
         event:setFlags(flags)
         return false
     end
+    if browserApps[bundleID] and flags.shift and key == hs.keycodes.map.h then
+        -- Keep Ctrl+H available for deletion; Ctrl+Shift+H opens history.
+        flags.ctrl = nil
+        flags.cmd = true
+        if bundleID == "com.microsoft.edgemac" then
+            flags.shift = nil
+            event:setKeyCode(hs.keycodes.map.y)
+        end
+        event:setFlags(flags)
+        return false
+    end
     if browserApps[bundleID] and browserKeys[key] then
         -- Ctrl+Shift+T reopens a tab; leave other Shift combinations alone.
         if flags.shift and key ~= hs.keycodes.map.t then
@@ -225,14 +235,6 @@ linuxClipboardKeys = hs.eventtap.new({
         end
         flags.ctrl = nil
         flags.cmd = true
-        if key == hs.keycodes.map.h then
-            -- macOS history shortcuts differ; Command+H would hide the app.
-            if bundleID == "org.mozilla.firefox" then
-                flags.shift = true
-            else
-                event:setKeyCode(hs.keycodes.map.y)
-            end
-        end
         event:setFlags(flags)
         return false
     end

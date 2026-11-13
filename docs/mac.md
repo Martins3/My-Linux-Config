@@ -140,7 +140,7 @@ Hammerspoon 需要辅助功能权限，并应启用登录时启动。
 将不带其他修饰键的 `Ctrl+H` 转为普通退格键，中文组词尚未上屏时可逐次删除拼音，
 行为与直接按退格键一致。映射同样覆盖终端和 VS Code，支持长按重复删除。
 这是按输入源启用的映射，因此没有候选词或在豆包内切到英文时也执行退格，
-并优先于浏览器的 `Ctrl+H` 历史记录快捷键。切换到其他输入源后恢复原来的快捷键。
+浏览器的历史记录改用 `Ctrl+Shift+H`，避免与退格冲突。切换到其他输入源后恢复原来的快捷键。
 配置位于 `config/hammerspoon/init.lua`，修改后重载 Hammerspoon 生效。
 
 #### Edge 与 Firefox 的统一快捷键
@@ -156,13 +156,13 @@ Hammerspoon 需要辅助功能权限，并应启用登录时启动。
 | `Ctrl+R` | 刷新页面 |
 | `Ctrl+Shift+T` | 重新打开关闭的标签页 |
 | `Ctrl+S` | 保存网页 |
-| `Ctrl+H` | 显示历史记录 |
+| `Ctrl+Shift+H` | 显示历史记录 |
 | `Ctrl+鼠标左键` | 在新标签页打开链接 |
 | `Ctrl+滚轮向上 / 向下` | 缩小 / 放大网页 |
 
 Firefox 的标签页快捷键及两个浏览器的 `Ctrl+S` 由 Hammerspoon 转为对应的 Command 快捷键。
-`Ctrl+H` 在 Edge 中转为 `Command+Y`，在 Firefox 中转为 `Command+Shift+H`，打开历史记录。
-选用豆包输入源时，`Ctrl+H` 优先执行上文的退格映射。
+`Ctrl+Shift+H` 在 Edge 中转为 `Command+Y`，在 Firefox 中转为 `Command+Shift+H`，打开历史记录。
+`Ctrl+H` 不再映射为历史记录；选用豆包输入源时执行上文的退格映射。
 Edge 的 `Ctrl+T / W / R / Shift+T` 仍由前述原生 App Shortcuts 提供。
 这里统一的是表中的快捷键；浏览器各自的其他快捷键保留原样。
 `Ctrl+L` 在两个浏览器中仍用于全局窗口切换。
