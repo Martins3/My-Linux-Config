@@ -17,6 +17,7 @@ return function(code, action)
   action(",hu", "git.unstageSelectedRanges", { "n", "x" })
   -- Despite its name, VS Code reverts whole hunks intersecting the selection.
   action(",hr", "git.revertSelectedRanges")
+  action("<space>gb", "gitlens.toggleFileBlame")
   action("<space>gx", "git.blame.toggleEditorDecoration")
   action("<space>gs", "runCommands", "n", { commands = {
     "workbench.scm.focus", "workbench.scm.action.focusNextResourceGroup",

@@ -10,7 +10,7 @@
 
 安装器会为 VS Code 设置 `ApplePressAndHoldEnabled=false`，让按住 `h/j/k/l` 连续移动。首次应用此项需要用 **Cmd-Q 完整退出 VS Code 后重新打开**，仅 Reload Window 不够；此设置只作用于 VS Code，不改变其他应用的长按行为。
 
-安装器备份用户配置、本目录配置和扩展版本，合并设置、快捷键及 Tasks 到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json`、`tasks.json` 软链接到本目录同名文件。通过 VS Code CLI 安装 VSCode Neovim、Catppuccin、Remote-SSH、CMake Tools、Codex、Python、Pylance、Ruff 和 Tinymist，使用市场默认版本及正常更新机制，再卸载存在冲突的 VSCodeVim。Lua 插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立；首次从 `plugins.json` 中的上游地址克隆，不固定提交。已有插件需要更新时，在各自目录运行 `git pull --ff-only`。
+安装器备份用户配置、本目录配置和扩展版本，合并设置、快捷键及 Tasks 到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json`、`tasks.json` 软链接到本目录同名文件。通过 VS Code CLI 安装 VSCode Neovim、Catppuccin、Remote-SSH、CMake Tools、GitLens、Codex、Python、Pylance、Ruff 和 Tinymist，使用市场默认版本及正常更新机制，再卸载存在冲突的 VSCodeVim。Lua 插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立；首次从 `plugins.json` 中的上游地址克隆，不固定提交。已有插件需要更新时，在各自目录运行 `git pull --ff-only`。
 
 链接建立后，编辑本目录的设置、快捷键或 Tasks 即可由 VS Code 自动读取，无需再次运行安装器；在 VS Code 设置界面中的修改也会写入仓库。Lua/JS 修改仍需重载窗口。新机器或恢复断开的链接时再运行安装器；绝对路径会按当前机器更新。已有 JSONC 注释时安装器拒绝写入，需要手工合并。首次链接保留用户独有设置，冲突项以仓库为准；快捷键按相同按键/条件合并，Tasks 按 label 合并，保留用户自建任务及 inputs。
 
@@ -47,6 +47,8 @@ Python、Pylance 和 Ruff 直接由上面的安装器安装，不固定版本。
 空格 `lr` 调用 Python 扩展的 **Run Python File in Terminal**，空格 `x` 调用 **Start Terminal REPL**；后者现在是标准 Python REPL。运行、REPL 和 pytest 都由扩展使用已选解释器，Lua 不再寻找 `.venv`、探测 uv 或选择 Python。uv 项目也应通过 **Python: Select Interpreter** 选择实际环境。
 
 空格 `lt / lT / lp` 分别调用原生 Testing 的当前文件、光标处、全部测试。默认启用 pytest，运行前保存文件；首次在项目中执行 **Python: Configure Tests** 确认测试目录，pytest 需安装在所选环境中。测试定位来自扩展发现结果，不再按文本正则猜测函数；`lp` 运行当前工作区发现的全部测试，结果显示在 Testing 界面。项目可覆盖 `python.testing.*` 设置。参见 [Python 运行](https://code.visualstudio.com/docs/python/run)和 [Python 测试](https://code.visualstudio.com/docs/python/testing)。
+
+断点调试（launch.json、debugpy、envFile，以及调 SGLang 这类多进程推理框架的注意事项）见 [debug.md](debug.md)。
 
 Nano-vLLM 的一次性环境配置记录：`ipp1-2271:/home/xueshih/data/nano-vllm/.venv` 链接到已有的 `/home/xueshih/data/codex-nano-vllm-setup/.venv`，项目 `.vscode/settings.json` 的 `python.defaultInterpreterPath` 指向 `${workspaceFolder}/.venv/bin/python`。VS Code 当前选择的也是这个解释器。该链接供现有运行快捷键复用，不由安装器维护，也不需要修改 Nano-vLLM 源码。已有解释器选择以 **Python: Select Interpreter** 为准。
 
@@ -186,9 +188,9 @@ Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 
 
 Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支持源码编辑器和 diff 编辑器。日常可先查看 diff，再暂存文件或选区。
 
-Git 快捷键全部使用 VS Code 内置 Git、Source Control 和 Timeline 功能，本地与 Remote SSH 使用同一套命令，不再创建终端运行 Git 命令。Source Control 隐藏提交消息框和列表中的操作按钮（`git.showCommitInput=false`、`scm.showActionButton=false`），避免 `j/k` 导航误入；改动列表中按 `c` 调用 **Git: Commit**，沿用 gitui 的开始提交键，也可从命令面板运行。默认通过提交信息编辑器填写消息；写完按 `Ctrl+d` 保存消息并调用 `git.commitMessageAccept` 完成提交，沿用 gitui 的确认键，普通/插入模式均生效；也可保存后使用编辑器右上角的确认按钮。该快捷键仅在 `git-commit` 编辑器内生效。`空格 gl` 把当前文件 URI 交给 `files.openTimeline`，可查看文件提交历史；Timeline 也可能包含本地保存历史，可用视图筛选器选择 Git。
+Git 快捷键使用 VS Code 内置 Git、Source Control、Timeline 和 GitLens 的整文件 blame，本地与 Remote SSH 使用同一套命令，不再创建终端运行 Git 命令。Source Control 隐藏提交消息框和列表中的操作按钮（`git.showCommitInput=false`、`scm.showActionButton=false`），避免 `j/k` 导航误入；改动列表中按 `c` 调用 **Git: Commit**，沿用 gitui 的开始提交键，也可从命令面板运行。默认通过提交信息编辑器填写消息；写完按 `Ctrl+d` 保存消息并调用 `git.commitMessageAccept` 完成提交，沿用 gitui 的确认键，普通/插入模式均生效；也可保存后使用编辑器右上角的确认按钮。该快捷键仅在 `git-commit` 编辑器内生效。`空格 gl` 把当前文件 URI 交给 `files.openTimeline`，可查看文件提交历史；Timeline 也可能包含本地保存历史，可用视图筛选器选择 Git。
 
-原来打开终端查看 blame 的 `空格 gb / gB / gm` 已移除；使用 `空格 gx` 开关原生行尾 blame，悬停查看提交详情。原生行内 blame 与整份文件的终端 blame 不完全相同。参见 [VS Code 原生历史与 blame](https://code.visualstudio.com/docs/sourcecontrol/history)。
+普通模式下按 `空格 gb` 调用 GitLens 的 `gitlens.toggleFileBlame`，在代码左侧显示整个文件逐行的提交信息，类似 GitHub Blame；再次按下关闭。GitLens 已加入安装器和 Remote SSH 默认扩展列表；已有远端连接需在扩展面板将 GitLens 安装到对应 SSH 主机。修改后执行 **Neovim: Restart Extension** 或 **Developer: Reload Window**。`空格 gB / gm` 保持未映射；`空格 gx` 开关原生行尾 blame，悬停查看提交详情。参见 [GitLens File Blame](https://help.gitkraken.com/gitlens/gitlens-features/#file-blame) 和 [VS Code 原生历史与 blame](https://code.visualstudio.com/docs/sourcecontrol/history)。
 
 在 Changes 中按 Enter 打开 diff，右侧普通模式下 `,hs` 暂存光标所在 hunk，`,hl` 只暂存当前行；用 `V` 选择若干行后按 `,hs` 只暂存选中行。在 Staged Changes 的 diff 右侧，`,hu` 取消当前行的暂存，Visual 模式下取消选中行的暂存；选中完整 hunk 即取消该块的暂存。`,hr` 还原光标所在的整个未暂存 hunk。以上保留 Neovim 的 `s/u/r` 和插入模式按键。
 
@@ -240,6 +242,7 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 | `gd`                 | 查看当前文件的 Git diff                                                                                   |
 | `gS`                 | 暂存当前文件；Visual 模式下只暂存选区中的改动                                                             |
 | `gx`                 | 切换 VS Code 行尾 blame 装饰，默认关闭                                                                    |
+| `gb`                 | GitLens 整文件逐行 blame，显示在代码左侧；再次按下关闭                                                     |
 | `gs`                 | 打开原生 Source Control 面板                                                                              |
 | `gh / gH`            | 未暂存/已暂存改动的多文件 diff 汇总；编辑器和 Changes 等非输入区域均可使用，没有相应改动时由 VS Code 提示 |
 | `gl`                 | 当前文件的原生 Timeline 历史视图                                                                          |

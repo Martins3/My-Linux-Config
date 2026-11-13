@@ -6,6 +6,7 @@
   "remote.SSH.defaultExtensions": [
     "llvm-vs-code-extensions.vscode-clangd",
     "ms-vscode.cmake-tools",
+    "eamodio.gitlens",
     "ms-python.python",
     "ms-python.vscode-pylance",
     "charliermarsh.ruff",

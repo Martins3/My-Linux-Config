@@ -261,8 +261,8 @@ local pending = {
   at = true,
   tb = true, tg = true, tm = true, tr = true, ts = true, tt = true,
 }
--- Source/header switching, Git commit and terminal-only blame mappings were removed.
-local removed = { cc = true, ch = true, cv = true, gb = true, gB = true, gm = true, gc = true, gg = true, sg = true }
+-- Source/header switching, Git commit and unused terminal blame mappings were removed.
+local removed = { cc = true, ch = true, cv = true, gB = true, gm = true, gc = true, gg = true, sg = true }
 for suffix in pairs(removed) do
   equal(vim.fn.maparg(" " .. suffix, "n"), "")
 end

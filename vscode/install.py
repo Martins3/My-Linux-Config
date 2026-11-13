@@ -157,6 +157,7 @@ def main():
         "ms-vscode.cmake-tools",
         "openai.chatgpt",
         "alefragnani.Bookmarks",
+        "eamodio.gitlens",
         "ms-python.python",
         "ms-python.vscode-pylance",
         "charliermarsh.ruff",
