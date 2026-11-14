@@ -69,6 +69,7 @@
   "[markdown]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": false,
+    "editor.wordWrap": "off",
     "prettier.proseWrap": "preserve",
     "prettier.embeddedLanguageFormatting": "off",
     "editor.quickSuggestions": {
