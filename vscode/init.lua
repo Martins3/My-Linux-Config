@@ -91,10 +91,7 @@ for key, command in pairs({
   ["ma"] = "bookmarks.listFromAllFiles",
   ["mm"] = "bookmarks.toggle",
   ["mM"] = "bookmarks.toggleLabeled",
-  ["mc"] = "bookmarksExplorer.focus",
   ["<space>fs"] = "workbench.action.files.save",
-  ["<space>fo"] = "revealInExplorer",
-  ["<space>ft"] = "workbench.view.explorer",
   ["q"] = "workbench.action.closeGroup",
   ["cg"] = "workbench.action.splitEditorRight",
   ["cs"] = "workbench.action.splitEditorDown",
@@ -122,6 +119,8 @@ for key, command in pairs({
 }) do
   action(key, command)
 end
+-- Highlight an item so the list focus is visible; j/k/q/Tab are in keybindings.json.
+action("mc", "runCommands", "n", { commands = { "bookmarksExplorer.focus", "list.focusFirst" } })
 action("cm", "runCommands", "n", { commands = {
   "workbench.action.joinAllGroups",
   "workbench.action.closeSidebar",
@@ -173,13 +172,13 @@ for key in ("1234567890"):gmatch(".") do
     } })
   end, { desc = "Focus visible region " .. key })
 end
+local file_tree_script = table.concat(vim.fn.readfile(root .. "/vscode/file-tree.js"), "\n")
 map("n", "<space>ft", function()
-  code.eval_async([[
-    const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
-    await vscode.commands.executeCommand(tab?.input instanceof vscode.TabInputTextDiff
-      ? 'workbench.scm.focus' : 'workbench.view.explorer');
-  ]])
+  code.eval_async(file_tree_script, { args = { reveal = false } })
 end, { desc = "Focus file tree or Source Control for a diff" })
+map("n", "<space>fo", function()
+  code.eval_async(file_tree_script, { args = { reveal = true } })
+end, { desc = "Reveal file in file tree or Source Control for a diff" })
 map("n", ",G", function()
   code.action("workbench.action.findInFiles", { args = { query = vim.fn.expand("<cword>") } })
 end)

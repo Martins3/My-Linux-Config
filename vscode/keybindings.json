@@ -156,7 +156,12 @@
   {
     "key": "tab",
     "command": "outline.focus",
-    "when": "((editorTextFocus && editorLangId != scminput && neovim.init && neovim.mode == normal) || (editorAreaFocus && activeEditorGroupEmpty && !inputFocus)) && activeEditorGroupLast && !view.workbench.explorer.fileView.visible && !view.workbench.scm.visible && view.outline.visible"
+    "when": "((editorTextFocus && editorLangId != scminput && neovim.init && neovim.mode == normal) || (editorAreaFocus && activeEditorGroupEmpty && !inputFocus)) && activeEditorGroupLast && !view.workbench.explorer.fileView.visible && !view.workbench.scm.visible && !view.bookmarksExplorer.visible && view.outline.visible"
+  },
+  {
+    "key": "tab",
+    "command": "bookmarksExplorer.focus",
+    "when": "((editorTextFocus && editorLangId != scminput && neovim.init && neovim.mode == normal) || (editorAreaFocus && activeEditorGroupEmpty && !inputFocus)) && activeEditorGroupLast && view.bookmarksExplorer.visible"
   },
   {
     "key": "tab",
@@ -757,7 +762,42 @@
   },
   {
     "key": "tab",
-    "command": "workbench.action.focusActiveEditorGroup",
+    "command": "workbench.action.focusFirstEditorGroup",
+    "when": "focusedView == bookmarksExplorer && !inputFocus"
+  },
+  {
+    "key": "tab",
+    "command": "outline.focus",
+    "when": "focusedView == bookmarksExplorer && !inputFocus && view.outline.visible"
+  },
+  {
+    "key": "j",
+    "command": "list.focusDown",
+    "when": "focusedView == bookmarksExplorer && listFocus && !inputFocus"
+  },
+  {
+    "key": "k",
+    "command": "list.focusUp",
+    "when": "focusedView == bookmarksExplorer && listFocus && !inputFocus"
+  },
+  {
+    "key": "h",
+    "command": "list.collapse",
+    "when": "focusedView == bookmarksExplorer && listFocus && !inputFocus"
+  },
+  {
+    "key": "l",
+    "command": "list.expand",
+    "when": "focusedView == bookmarksExplorer && listFocus && !inputFocus"
+  },
+  {
+    "key": "o",
+    "command": "list.select",
+    "when": "focusedView == bookmarksExplorer && listFocus && !inputFocus"
+  },
+  {
+    "key": "escape",
+    "command": "workbench.action.closeSidebar",
     "when": "focusedView == bookmarksExplorer && !inputFocus"
   },
   {

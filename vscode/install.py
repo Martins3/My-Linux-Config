@@ -99,6 +99,28 @@ def merge_tasks(current, managed):
     ] + managed["tasks"]}
 
 
+def strip_bookmark_inline_actions(extensions_dir, cache_dir):
+    """Drop Bookmarks row buttons, which the native list focuses on Tab before keybindings.
+
+    The same commands stay in the item context menu. Returns the patched manifests.
+    """
+    patched = []
+    for manifest in sorted(extensions_dir.glob("alefragnani.bookmarks-*/package.json")):
+        data = json.loads(manifest.read_text())
+        menus = data["contributes"]["menus"]
+        items = menus.get("view/item/context", [])
+        kept = [item for item in items if not item.get("group", "").startswith("inline")]
+        if kept != items:
+            menus["view/item/context"] = kept
+            manifest.write_text(json.dumps(data, indent="\t", ensure_ascii=False) + "\n")
+            patched.append(manifest)
+    if patched:
+        # VS Code otherwise keeps serving the old manifest from its scan cache.
+        for cache in cache_dir.glob("*/extensions.user*.cache"):
+            cache.unlink()
+    return patched
+
+
 def main():
     nvim = shutil.which("nvim")
     if not nvim or not Path(CODE).is_file():
@@ -165,6 +187,8 @@ def main():
         "esbenp.prettier-vscode",
     ):
         print(run(CODE, "--install-extension", extension))
+    for manifest in strip_bookmark_inline_actions(HOME / ".vscode/extensions", USER.parent / "CachedProfilesData"):
+        print(f"Removed Bookmarks inline actions: {manifest}")
     generated = ROOT / "generated/snippets.code-snippets"
     generated.parent.mkdir(parents=True, exist_ok=True)
     if not generated.exists():

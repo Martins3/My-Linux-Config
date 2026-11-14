@@ -97,7 +97,6 @@ for _, item in ipairs({
   { ",m", "bookmarks.listFromAllFiles" },
   { "mm", "bookmarks.toggle" },
   { "mM", "bookmarks.toggleLabeled" },
-  { "mc", "bookmarksExplorer.focus" },
   { "cg", "workbench.action.splitEditorRight" },
   { "q", "workbench.action.closeGroup" },
   { "<Tab>", "workbench.action.focusNextGroup" },
@@ -120,6 +119,8 @@ for _, item in ipairs({
   keys(item[1])
   equal(calls[#calls][1], item[2])
 end
+keys("mc")
+equal(calls[#calls], { "runCommands", { args = { commands = { "bookmarksExplorer.focus", "list.focusFirst" } } } })
 keys("cm")
 equal(calls[#calls], { "runCommands", { args = { commands = {
   "workbench.action.joinAllGroups",
@@ -170,6 +171,11 @@ keys("<C-b>")
 equal(evaluations[#evaluations][2].args, {})
 keys("<space>bd")
 equal(evaluations[#evaluations][2].args.close, true)
+for key, reveal in pairs({ ["<space>ft"] = false, ["<space>fo"] = true }) do
+  keys(key)
+  equal(evaluations[#evaluations][1], table.concat(vim.fn.readfile(root .. "/file-tree.js"), "\n"))
+  equal(evaluations[#evaluations][2].args, { reveal = reveal })
+end
 vim.cmd("DotfilesFocusWindow 9 3")
 equal(evaluations[#evaluations][1], table.concat(vim.fn.readfile(root .. "/focus-window.js"), "\n"))
 equal(evaluations[#evaluations][2].args, { index = 9, sidebars = 3 })

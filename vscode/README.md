@@ -10,7 +10,7 @@
 
 安装器会为 VS Code 设置 `ApplePressAndHoldEnabled=false`，让按住 `h/j/k/l` 连续移动。首次应用此项需要用 **Cmd-Q 完整退出 VS Code 后重新打开**，仅 Reload Window 不够；此设置只作用于 VS Code，不改变其他应用的长按行为。
 
-安装器备份用户配置、本目录配置和扩展版本，合并设置、快捷键及 Tasks 到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json`、`tasks.json` 软链接到本目录同名文件。通过 VS Code CLI 安装 VSCode Neovim、Catppuccin、Remote-SSH、CMake Tools、GitLens、Codex、Python、Pylance、Ruff 和 Tinymist，使用市场默认版本及正常更新机制，再卸载存在冲突的 VSCodeVim。Lua 插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立；首次从 `plugins.json` 中的上游地址克隆，不固定提交。已有插件需要更新时，在各自目录运行 `git pull --ff-only`。
+安装器备份用户配置、本目录配置和扩展版本，合并设置、快捷键及 Tasks 到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json`、`tasks.json` 软链接到本目录同名文件。通过 VS Code CLI 安装 VSCode Neovim、Catppuccin、Remote-SSH、CMake Tools、GitLens、Codex、Python、Pylance、Ruff 和 Tinymist，使用市场默认版本及正常更新机制，再卸载存在冲突的 VSCodeVim。安装器还会删除 Bookmarks 扩展 `package.json` 中书签栏的行内按钮（编辑标签/删除，仍保留在右键菜单），并清除 VS Code 的扩展清单缓存；扩展更新会恢复这些按钮，需重新运行安装器并 Reload Window。Lua 插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立；首次从 `plugins.json` 中的上游地址克隆，不固定提交。已有插件需要更新时，在各自目录运行 `git pull --ff-only`。
 
 链接建立后，编辑本目录的设置、快捷键或 Tasks 即可由 VS Code 自动读取，无需再次运行安装器；在 VS Code 设置界面中的修改也会写入仓库。Lua/JS 修改仍需重载窗口。新机器或恢复断开的链接时再运行安装器；绝对路径会按当前机器更新。已有 JSONC 注释时安装器拒绝写入，需要手工合并。首次链接保留用户独有设置，冲突项以仓库为准；快捷键按相同按键/条件合并，Tasks 按 label 合并，保留用户自建任务及 inputs。
 
@@ -142,13 +142,13 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 | `,o / ,s`                      | 当前文件符号、工作区符号                             | 依赖对应语言扩展                                                                                                                                                                     |
 | `,k`                           | 选择配色主题                                         | 使用 VS Code 主题选择器                                                                                                                                                              |
 | `,a`                           | 整理系统剪贴板中的 GDB backtrace                     | 与终端 Neovim 共用 `usr/backtrace.lua`，写回系统剪贴板                                                                                                                               |
-| `ma` / `,m`、`mm`、`mM`、`mc`  | 查找书签、直接切换书签、添加带备注的书签、打开书签栏 | `mm` 无需输入，再按取消；栏内 `mc` / `q` 收起，Tab 返回编辑区；由 Bookmarks 扩展跨会话保存，支持 Remote SSH                                                                          |
+| `ma` / `,m`、`mm`、`mM`、`mc`  | 查找书签、直接切换书签、添加带备注的书签、打开书签栏 | `mm` 无需输入，再按取消；`mc` 聚焦书签栏并高亮第一项，栏内 `j/k` 上下、`h/l` 折叠/展开、`o`/Enter 跳转，`mc` / `q` / Esc 收起，Tab 与 Source Control 相同地循环到 Outline 或编辑区；书签行内的编辑/删除按钮已移除（原生列表会让 Tab 先进入这些按钮），改用右键菜单；由 Bookmarks 扩展跨会话保存，支持 Remote SSH                                                                          |
 | `,x`                           | Markdown 预览、Python/shell 加执行权限、C++ Insights | 跟随文件类型，本地及 Linux 远端均适配；Typst 在 VS Code 内实时预览                                                                                                                   |
-| 空格 `1…9/0`、Tab              | 按统一编号聚焦侧栏或编辑组、循环切换                 | 数字：左侧栏 → 各编辑组 → 右侧栏，隐藏侧栏跳过，`0` 为第 10 区；Tab：各编辑组 → 文件树 → Source Control → Outline → 第一个编辑组；编辑器内仅普通模式生效，不存在的编号不操作 |
+| 空格 `1…9/0`、Tab              | 按统一编号聚焦侧栏或编辑组、循环切换                 | 数字：左侧栏 → 各编辑组 → 右侧栏，隐藏侧栏跳过，`0` 为第 10 区；Tab：各编辑组 → 文件树 / Source Control / 书签 → Outline → 第一个编辑组；编辑器内仅普通模式生效，不存在的编号不操作 |
 | `cg / cs / cm / cn`            | 向右分屏、向下分屏、只保留编辑区、大纲               | `cm` 合并组、收起两侧栏并保留标签；文件树和 Outline 内也可使用                                                                                                                       |
 | `ca` 后按 `hjkl`               | 连续调整当前分屏，Esc/q/Enter 退出                   | 使用 VS Code 原生调整步长；其他键退出后继续按原映射执行                                                                                                                              |
 | `q`、空格 `bd`                 | 关闭当前分屏、删除当前文件 buffer 的全部视图         | `q` 将该组标签保留到另一组，也可关闭空分屏；树内 `q` 收起文件树。`bd` 关闭所有组中同一 URI 的文本标签，保留空分屏及未保存内容确认；退出使用空格 `q`                                  |
-| 空格 `fs / fo / ft`            | 保存、文件树定位、打开或聚焦文件树                   | 文件树内空格 `ft` 关闭侧边栏；编辑器内 `ft` 打开或聚焦文件树                                                                                                                         |
+| 空格 `fs / fo / ft`            | 保存、文件树定位、打开或聚焦文件树                   | 文件树内空格 `ft` 关闭侧边栏；编辑器内 `ft` 打开或聚焦文件树；Git diff 中 `fo / ft` 改用 Source Control，见下方 Source Control 一节 |
 | `gd / gD / gi / gr / K`        | 定义、声明、实现、引用、悬浮文档                     | 使用 VS Code 语言服务；`gr` 排除定义和声明，只有一个引用时直接跳转；多个引用时在列表按 Enter 或双击结果跳转并关闭预览；`Esc` 或 `q` 取消                                             |
 | `gj`                           | 跳到当前函数头；已在函数头时跳到外层或前一个函数     | 使用 Outline 的语言服务符号，支持方法、构造函数和嵌套函数；跳到函数名所在行的首个非空白字符，保留 `gr` 查引用                                                                        |
 | 空格 `la / ln / ls`            | 代码操作、重命名、参数提示                           | 使用 VS Code 语言服务                                                                                                                                                                |
@@ -221,6 +221,9 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 | Git diff 编辑区，普通模式       | `gf`                | 打开对应的工作区文件，沿用当前光标行列，聚焦源码编辑区                              |
 | diff 编辑区，普通模式           | `Shift+J / Shift+K` | 在已打开的 Git diff 中切换下一个 / 上一个文件，按标签和编辑组顺序循环，跳过普通文件 |
 | diff 编辑区，普通模式           | `空格 f t`          | 展示并聚焦 Source Control，保留列表原有位置；普通文件中仍打开文件树                 |
+| diff 编辑区，普通模式           | `空格 f o`          | 展示并聚焦 Source Control，选中当前 diff 对应的文件；普通文件中仍在文件树中定位     |
+
+`空格 f o` 通过原生 `scm.autoReveal` 选中文件：执行期间临时在用户设置中开启该项，重新显示 Source Control 后恢复原值，其余时间仍保持关闭；因此会短暂收起再展开侧栏，`settings.json` 写入两次但内容不变。原生定位只匹配工作区路径，已暂存 diff（右侧为 Index 的 `git:` URI）无法定位，此时同 `空格 f t` 只聚焦列表。
 
 `s/u` 完成后只恢复列表焦点，不再强制跳到资源分组标题；diff 中 `q` 返回列表也保留原有位置。关闭 `scm.autoReveal`，避免切换或清理 diff 编辑器时自动改写列表选中项。文件暂存或取消暂存后从原列表消失时，后续焦点由原生列表更新处理。
 
@@ -292,7 +295,7 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 
 `node vscode/tests/check-files.mjs` 验证跨组文件选择、去重、Git 快照及特殊标签过滤、普通 Index 文件名保留、目标编辑组和越界编号。当前编号基于所有组的标签顺序；移动或关闭标签会改变编号。
 
-`node vscode/tests/check-buffer-limit.mjs` 验证 6 个普通文件在连续浏览 diff 后仍保留、普通文件 LRU、远端/Notebook、未保存/sticky 保护、会话恢复和监听清理。`node vscode/tests/check-diff-navigation.mjs` 验证跨组 Git diff 切换、首尾循环、暂存/远端 URI、过滤普通文件及连续按键。
+`node vscode/tests/check-buffer-limit.mjs` 验证 6 个普通文件在连续浏览 diff 后仍保留、普通文件 LRU、远端/Notebook、未保存/sticky 保护、会话恢复和监听清理。`node vscode/tests/check-diff-navigation.mjs` 验证跨组 Git diff 切换、首尾循环、暂存/远端 URI、过滤普通文件及连续按键。`空格 f t / f o` 的实现位于 `vscode/file-tree.js`，`node vscode/tests/check-file-tree.mjs` 验证普通文件/diff 分派、临时开启并恢复 `scm.autoReveal`（含失败路径）、暂存/远端/Notebook diff。
 
 `gf` 的 JavaScript 实现位于 `vscode/open-file.js`，由 `init.lua` 加载。`node vscode/tests/check-open-file.mjs` 验证相对/绝对路径、工作区查找顺序、远端主机保留、缺失/目录/权限处理、异步焦点保护及 Git diff 分派。
 
