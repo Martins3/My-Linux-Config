@@ -164,10 +164,10 @@
   "chat.disableAIFeatures": true,
   "chat.commandCenter.enabled": false,
   "chat.agent.enabled": false,
-  "chat.mcp.enabled": false,
   "github.copilot.enable": {
     "*": false
   },
   "github.copilot.nextEditSuggestions.enabled": false,
-  "workbench.settings.showAISearchToggle": false
+  "workbench.settings.showAISearchToggle": false,
+  "chat.mcp.access": "none"
 }
