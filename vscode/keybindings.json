@@ -1,5 +1,15 @@
 [
   {
+    "key": "space f t",
+    "command": "workbench.view.explorer",
+    "when": "((editorAreaFocus && activeEditorGroupEmpty) || activeEditor == workbench.editors.gettingStartedInput) && !editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen"
+  },
+  {
+    "key": "q",
+    "command": "workbench.action.closeActiveEditor",
+    "when": "activeEditor == workbench.editors.gettingStartedInput && !inputFocus && !inQuickOpen"
+  },
+  {
     "key": "ctrl+shift+p",
     "command": "workbench.action.showCommands"
   },

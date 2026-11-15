@@ -2,6 +2,10 @@
   "http.proxy": "http://10.6.12.95:3128",
   "window.openFoldersInNewWindow": "off",
   "window.nativeTabs": true,
+  "window.newWindowDimensions": "maximized",
+  "window.restoreFullscreen": false,
+  "workbench.startupEditor": "none",
+  "workbench.welcomePage.walkthroughs.openOnInstall": false,
   "dev.containers.dockerPath": "/opt/podman/bin/podman",
   "security.workspace.trust.enabled": false,
   "remote.SSH.defaultExtensions": [

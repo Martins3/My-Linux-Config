@@ -82,6 +82,10 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 
 ## 同窗口切换项目
 
+`workbench.startupEditor=none` 关闭启动欢迎页，扩展安装后的自动 Walkthrough 也已禁用。没有文件打开时，直接用 `,f` 查找文件、`,c` 切换项目或 `空格 ft` 打开文件树；这些入口不依赖 Neovim 初始化。手动打开 Welcome 页时，非输入区域支持 `q` 关闭和 `空格 ft` 打开文件树。
+
+窗口使用 `window.newWindowDimensions=maximized` 在当前桌面最大化打开，`window.restoreFullscreen=false` 避免恢复到 macOS 的独立全屏空间。首次启动的窗口沿用上次尺寸和位置，因此在最大化状态下关闭后，下次也会恢复为最大化。
+
 每个项目单独打开为一个文件夹，通过 `,c` 调用原生 **File: Open Recent**，选择文件夹列表中的 `vllm` 或 `linux`，按 Enter 在当前窗口切换。`window.openFoldersInNewWindow` 设为 `off`，普通打开项目会复用当前窗口。编辑器内的映射修改后需重载一次窗口。
 
 切换后 `,f` 查找文件、`,g` 全文搜索都使用当前项目的范围。选择单个项目文件夹，不把多个独立项目通过 **Add Folder to Workspace** 合在一起，也不选择包含多个项目的 `.code-workspace`。切换会重新加载工作区及语言服务，VS Code 按工作区保存编辑状态。
