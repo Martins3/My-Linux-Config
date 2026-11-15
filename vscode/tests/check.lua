@@ -193,6 +193,11 @@ keys("cahjq")
 equal(#calls, count + 2)
 equal(calls[count + 1][1], "workbench.action.increaseViewWidth")
 equal(calls[count + 2][1], "workbench.action.increaseViewHeight")
+vim.cmd("DotfilesResizeView")
+equal(evaluations[#evaluations][1], table.concat(vim.fn.readfile(root .. "/resize-view.js"), "\n"))
+equal(evaluations[#evaluations][2].args, { stop = false })
+vim.cmd("DotfilesResizeView!")
+equal(evaluations[#evaluations][2].args, { stop = true })
 vim.api.nvim_buf_set_name(0, vim.fn.getcwd() .. "/a file's test.py")
 -- Execution and Git use the same native actions locally and remotely.
 for _, is_remote in ipairs({ false, true }) do

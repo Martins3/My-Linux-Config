@@ -90,7 +90,7 @@ Mac 也已启用 `window.nativeTabs`：完整退出 VS Code 再启动后，可�
 
 `Ctrl+Shift+T` 在 macOS 下通过原生 **New Window Tab** 新建窗口标签页，编辑器、侧栏和集成终端均可使用。新标签页中可用 `,c` 选择项目。
 
-Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项目，`Alt+0` 选择第 10 个；不存在的编号不操作。使用 Hammerspoon 的 `hs.window:focusTab`，仅 VS Code 前台生效，编辑器、侧栏、Codex 和集成终端均可使用；其他应用保留原有 Alt 键位。这里 Alt 是逻辑 Option，与 tmux 使用相同的实体键位置。配置源在 `config/hammerspoon/init.lua`，修改后重载 Hammerspoon。这组跨项目窗口快捷键仅限 Mac，不写入跨平台的 VS Code keybindings.json。原生项目标签右侧显示动态编号，使用同一组 AXTabs 顺序，每 250 ms 更新；第 10 个显示 0。关闭、拖动、合并后自动更新；拖动期间暂时隐藏，切到其他应用后移除。实现位于 `config/hammerspoon/vscode-tab-numbers.lua`，重载 Hammerspoon 生效。
+Mac 合并窗口后，`Alt+1…9` 按顶部原生标签栏从左到右切换项目，`Alt+0` 选择第 10 个；不存在的编号不操作。`Ctrl+J` 切到右侧下一个项目标签，`Ctrl+K` 切到左侧上一个，首尾循环。使用 Hammerspoon 的 `hs.window:focusTab`，仅 VS Code 前台生效，编辑器、侧栏、Codex 和集成终端均可使用；其他应用保留原有 Alt 键位。这里 Alt 是逻辑 Option，与 tmux 使用相同的实体键位置。配置源在 `config/hammerspoon/init.lua`，修改后重载 Hammerspoon。这组跨项目窗口快捷键仅限 Mac，不写入跨平台的 VS Code keybindings.json。原生项目标签右侧显示动态编号，使用同一组 AXTabs 顺序，每 250 ms 更新；第 10 个显示 0。关闭、拖动、合并后自动更新；拖动期间暂时隐藏，切到其他应用后移除。实现位于 `config/hammerspoon/vscode-tab-numbers.lua`，重载 Hammerspoon 生效。
 
 macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠标左键`，可打开链接或跳转定义，原有 Command 点击仍可使用。映射覆盖 Ctrl 悬停、按下、拖动和释放，Shift 保留；Ctrl 键盘快捷键不受此鼠标映射影响。原来的 Ctrl 点击上下文菜单改用鼠标右键。配置源在 `config/hammerspoon/init.lua`，重载 Hammerspoon 生效，无需重载 VS Code。
 
@@ -144,7 +144,7 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 | `,x`                           | Markdown 预览、Python/shell 加执行权限、C++ Insights | 跟随文件类型，本地及 Linux 远端均适配；Typst 在 VS Code 内实时预览                                                                                                                   |
 | 空格 `1…9/0`、Tab              | 按统一编号聚焦侧栏或编辑组、循环切换                 | 数字：左侧栏 → 各编辑组 → 右侧栏，隐藏侧栏跳过，`0` 为第 10 区；Tab：各编辑组 → 文件树 / Source Control / 书签 → Outline → 第一个编辑组；编辑器内仅普通模式生效，不存在的编号不操作 |
 | `cg / cs / cm / cn`            | 向右分屏、向下分屏、只保留编辑区、大纲               | `cm` 合并组、收起两侧栏并保留标签；文件树和 Outline 内也可使用                                                                                                                       |
-| `ca` 后按 `hjkl`               | 连续调整当前分屏，Esc/q/Enter 退出                   | 使用 VS Code 原生调整步长；其他键退出后继续按原映射执行                                                                                                                              |
+| `ca` 后按 `hjkl`               | 连续调整当前区域大小，Esc/q/Enter 退出               | 编辑分屏、文件树、Outline、Source Control、书签栏和面板均可使用；使用 VS Code 原生调整步长                                                                                              |
 | `q`、空格 `bd`                 | 关闭当前分屏、删除当前文件 buffer 的全部视图         | `q` 将该组标签保留到另一组，也可关闭空分屏；树内 `q` 收起文件树。`bd` 关闭所有组中同一 URI 的文本标签，保留空分屏及未保存内容确认；退出使用空格 `q`                                  |
 | 空格 `fs / fo / ft`            | 保存、文件树定位、打开或聚焦文件树                   | 文件树内空格 `ft` 关闭侧边栏；编辑器内 `ft` 打开或聚焦文件树；Git diff 中 `fo / ft` 改用 Source Control，见下方 Source Control 一节 |
 | `gd / gD / gi / gr / K`        | 定义、声明、实现、引用、悬浮文档                     | 使用 VS Code 语言服务；`gr` 排除定义和声明，只有一个引用时直接跳转；多个引用时在列表按 Enter 或双击结果跳转并关闭预览；`Esc` 或 `q` 取消                                             |
@@ -158,6 +158,8 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 | 空格 `tw / th`                 | 切换折行、清除 Vim 搜索高亮                          | `th` 不清除 VS Code 查找框的匹配                                                                                                                                                     |
 
 Markdown 的 `,x` 打开侧边预览后，将焦点恢复到原源码分屏并保留选区，避免 Vim 按键落入预览 Webview；本地与 Remote SSH 使用相同行为。在预览页按 `Esc` 可通过原生 `markdown.showSource` 返回源码。
+
+文件树等非编辑区域也可依次按 `c`、`a` 进入调整模式，再连续按 `h/j` 增大、`l/k` 缩小当前区域。使用原生 **Increase/Decrease Current View Size**：侧栏调整宽度，底部面板调整高度；编辑区仍按 `h/l` 调宽度、`j/k` 调高度。在这些区域用 `Esc`、`q`、`Enter` 或 `Ctrl+C` 退出后恢复树导航；编辑器内仍支持其他键退出并执行原映射。输入框和终端保留文字输入，不接管 `ca`。新增 Lua/JS 桥接后需执行 **Developer: Reload Window**。
 
 Markdown 使用 [Prettier](https://github.com/prettier/prettier-vscode) 格式化，不启用 Markdown lint。普通、可视模式的 `空格 lf` 均调用原生 **Format Document**，整理整份文档的列表、缩进、空行和表格；命令面板和右键菜单中的 Format Document 同样可用。Prettier 不支持 Markdown 的 Format Selection，所以可视模式也格式化全文，避免选区命令误用 Ruff 的 Markdown provider；其他语言的可视模式 `空格 lf` 保留原生选区格式化映射。若日志提示 Markdown 格式化需要 preview mode，请检查 `[markdown].editor.defaultFormatter` 是否被改为 Ruff，并恢复为 `esbenp.prettier-vscode`。
 
@@ -186,7 +188,7 @@ Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 
 
 Git 改动导航使用 `]c` / `[c`，分别跳到下一处/上一处改动，支持源码编辑器和 diff 编辑器。日常可先查看 diff，再暂存文件或选区。
 
-Git 快捷键使用 VS Code 内置 Git、Source Control、Timeline 和 GitLens 的整文件 blame，本地与 Remote SSH 使用同一套命令，不再创建终端运行 Git 命令。Source Control 隐藏提交消息框和列表中的操作按钮（`git.showCommitInput=false`、`scm.showActionButton=false`），避免 `j/k` 导航误入；改动列表中按 `c` 调用 **Git: Commit**，沿用 gitui 的开始提交键，也可从命令面板运行。默认通过提交信息编辑器填写消息；写完按 `Ctrl+d` 保存消息并调用 `git.commitMessageAccept` 完成提交，沿用 gitui 的确认键，普通/插入模式均生效；也可保存后使用编辑器右上角的确认按钮。该快捷键仅在 `git-commit` 编辑器内生效。`空格 gl` 把当前文件 URI 交给 `files.openTimeline`，可查看文件提交历史；Timeline 也可能包含本地保存历史，可用视图筛选器选择 Git。
+Git 快捷键使用 VS Code 内置 Git、Source Control、Timeline 和 GitLens 的整文件 blame，本地与 Remote SSH 使用同一套命令，不再创建终端运行 Git 命令。Source Control 隐藏提交消息框和列表中的操作按钮（`git.showCommitInput=false`、`scm.showActionButton=false`），避免 `j/k` 导航误入；改动列表中按 `Ctrl+C` 调用 **Git: Commit**；也可从命令面板运行。默认通过提交信息编辑器填写消息；写完按 `Ctrl+d` 保存消息并调用 `git.commitMessageAccept` 完成提交，沿用 gitui 的确认键，普通/插入模式均生效；也可保存后使用编辑器右上角的确认按钮。该快捷键仅在 `git-commit` 编辑器内生效。`空格 gl` 把当前文件 URI 交给 `files.openTimeline`，可查看文件提交历史；Timeline 也可能包含本地保存历史，可用视图筛选器选择 Git。
 
 普通模式下按 `空格 gb` 调用 GitLens 的 `gitlens.toggleFileBlame`，在代码左侧显示整个文件逐行的提交信息，类似 GitHub Blame；再次按下关闭。GitLens 已加入安装器和 Remote SSH 默认扩展列表；已有远端连接需在扩展面板将 GitLens 安装到对应 SSH 主机。修改后执行 **Neovim: Restart Extension** 或 **Developer: Reload Window**。`空格 gB / gm` 保持未映射；`空格 gx` 开关原生行尾 blame，悬停查看提交详情。参见 [GitLens File Blame](https://help.gitkraken.com/gitlens/gitlens-features/#file-blame) 和 [VS Code 原生历史与 blame](https://code.visualstudio.com/docs/sourcecontrol/history)。
 
@@ -205,7 +207,7 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 | 改动列表                        | `o / Enter`         | 进入所选文件的 diff 编辑区                                                          |
 | 改动列表                        | `d / D`             | 全部未暂存 / 已暂存改动的 diff                                                      |
 | 改动列表的文件项                | `s`                 | 暂存所选文件；在 Staged Changes 中取消该文件的暂存，然后返回列表                    |
-| 改动列表                        | `c`                 | 开始提交，调用原生 Git: Commit（沿用 gitui）                                        |
+| 改动列表                        | `Ctrl+C`            | 开始提交，调用原生 Git: Commit                                                      |
 | 提交信息编辑器，普通/插入模式   | `Ctrl+d`            | 保存提交消息并确认提交（沿用 gitui）                                                |
 | 改动列表                        | `a`                 | 暂存全部改动                                                                        |
 | 改动列表                        | `U`                 | 取消全部暂存                                                                        |

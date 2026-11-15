@@ -9,7 +9,7 @@ local function clear()
     badges = {}
 end
 
-function M.layout(window)
+function M.tabs(window)
     local ax = hs.axuielement.windowElement(window)
     if not ax then return {} end
     local children = ax:attributeValue("AXChildren") or {}
@@ -26,7 +26,22 @@ function M.layout(window)
         end
     end
     if not group then return {} end
-    local tabs = group:attributeValue("AXTabs") or {}
+    return group:attributeValue("AXTabs") or {}
+end
+
+function M.focusRelative(window, step)
+    if not window then return end
+    local tabs = M.tabs(window)
+    for index, tab in ipairs(tabs) do
+        local value = tab:attributeValue("AXValue")
+        if value == true or value == 1 then
+            return window:focusTab((index - 1 + step) % #tabs + 1)
+        end
+    end
+end
+
+function M.layout(window)
+    local tabs = M.tabs(window)
     local frame = window:frame()
     local result = {}
     for index, tab in ipairs(tabs) do

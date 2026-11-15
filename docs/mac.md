@@ -123,7 +123,7 @@ Ghostty 配置显式绑定 `Ctrl+Shift+C / Ctrl+Shift+V` 为复制、粘贴，
 其他终端需要在各自配置中设置复制粘贴快捷键。
 编辑器内置终端不属于独立终端应用；若使用它，需要另外处理对应应用的映射。
 
-VS Code 合并原生窗口标签后，`Alt+1…9` 按标签栏从左到右选择项目窗口，`Alt+0` 选择第 10 个，不存在的编号不操作。Hammerspoon 使用 `hs.window:focusTab`，只拦截 VS Code 前台的这组按键，其他应用仍使用原有键位。Alt 是逻辑 Option；在当前交换配置下，与 tmux 的 Alt+数字使用相同的实体键位置。
+VS Code 合并原生窗口标签后，`Alt+1…9` 按标签栏从左到右选择项目窗口，`Alt+0` 选择第 10 个，不存在的编号不操作。`Ctrl+J` 切到右侧下一个项目标签，`Ctrl+K` 切到左侧上一个，首尾循环；编辑器、文件树、Codex 和集成终端均可使用，因此 VS Code 内这两个键优先用于切换项目。Hammerspoon 使用 `hs.window:focusTab`，只拦截 VS Code 前台的这组按键，其他应用仍使用原有键位。Alt 是逻辑 Option；在当前交换配置下，与 tmux 的 Alt+数字使用相同的实体键位置。
 
 `config/hammerspoon/vscode-tab-numbers.lua` 在原生项目标签右侧叠加编号，与 `focusTab` 读取同一组 `AXTabs`，第 10 个显示 `0`。仅在 VS Code 前台显示，每 250 ms 更新位置；关闭、合并或调整标签顺序后自动更新。编号不接收鼠标事件，拖动期间暂时隐藏，切到其他应用后移除。编号不修改窗口标题或项目设置；超过第 10 个仍显示位置，但没有对应的 Alt 单数字快捷键。原生标签隐藏或溢出且没有可用位置时不绘制。修改后重载 Hammerspoon。
 

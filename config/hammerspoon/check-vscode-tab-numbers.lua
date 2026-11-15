@@ -15,6 +15,8 @@ local window = {
     frame = function() return { x = 0, y = 0, w = 1100, h = 800 } end,
     isStandard = function() return true end,
 }
+local focusedTab
+window.focusTab = function(_, index) focusedTab = index; return true end
 local frontmost = true
 local dragging = false
 local created = {}
@@ -40,6 +42,26 @@ hs = {
     end },
 }
 local module = dofile("config/hammerspoon/vscode-tab-numbers.lua")
+module.focusRelative(window, 1)
+assert(focusedTab == 3)
+module.focusRelative(window, -1)
+assert(focusedTab == 1)
+-- Wrap at both ends; overflow geometry must not affect tab cycling.
+tabs[2] = element({ AXValue = false })
+tabs[1] = element({ AXValue = 1 })
+module.focusRelative(window, -1)
+assert(focusedTab == 11)
+tabs[1] = element({ AXValue = false })
+tabs[11] = element({ AXValue = true })
+module.focusRelative(window, 1)
+assert(focusedTab == 1)
+-- Restore the geometry used by the overlay checks below.
+for index = 1, 11 do
+    tabs[index] = element({
+        AXPosition = { x = (index - 1) * 100, y = 30 },
+        AXSize = { w = 100, h = 24 }, AXValue = index == 2,
+    })
+end
 local layout = module.layout(window)
 assert(#layout == 11 and layout[10].label == "0" and layout[11].label == "11")
 assert(layout[2].selected and layout[1].frame.x == 74)
@@ -70,4 +92,8 @@ windowAX = element({ AXChildren = { group } })
 assert(#module.layout(window) == 9)
 windowAX = element({ AXChildren = {} })
 assert(#module.layout(window) == 0)
-print("PASS: native tab order, reorder, close, overflow, Alt+0, app switch, drag, AX fallback")
+focusedTab = nil
+module.focusRelative(window, 1)
+module.focusRelative(nil, -1)
+assert(focusedTab == nil)
+print("PASS: native tab order, previous/next with wrap, reorder, close, overflow, Alt+0, app switch, drag, AX fallback")

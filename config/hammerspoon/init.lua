@@ -91,7 +91,7 @@ end
 hs.hotkey.bind({ "ctrl" }, "l", cycleCurrentSpace)
 
 
--- Match tmux's Alt+1..9/0 using VS Code's native window tab order.
+-- Select or cycle VS Code projects using the native window tab order.
 local vscodeTabIndex = {}
 for index = 1, 9 do
     vscodeTabIndex[hs.keycodes.map[tostring(index)]] = index
@@ -105,16 +105,27 @@ vscodeWindowTabs = hs.eventtap.new({
     hs.eventtap.event.types.keyUp,
 }, function(event)
     local flags = event:getFlags()
-    if not flags.alt or flags.ctrl or flags.cmd or flags.shift then
+    if flags.cmd or flags.shift then
         return false
     end
-    local index = vscodeTabIndex[event:getKeyCode()]
+    local key = event:getKeyCode()
+    local index, step
+    if flags.alt and not flags.ctrl then
+        index = vscodeTabIndex[key]
+    elseif flags.ctrl and not flags.alt then
+        if key == hs.keycodes.map.j then step = 1
+        elseif key == hs.keycodes.map.k then step = -1 end
+    end
     local app = hs.application.frontmostApplication()
-    if not index or not app or app:bundleID() ~= "com.microsoft.VSCode" then
+    if (not index and not step) or not app or app:bundleID() ~= "com.microsoft.VSCode" then
         return false
     end
     if event:getType() == hs.eventtap.event.types.keyDown then
         local window = app:focusedWindow()
+        if step then
+            vscodeTabNumbers.focusRelative(window, step)
+            return true
+        end
         local count = window and window:tabCount()
         if count and index <= count then
             window:focusTab(index)

@@ -666,7 +666,7 @@
     "when": "focusedView == workbench.scm && listFocus && !inputFocus && listHasSelectionOrFocus && !treeElementCanExpand && !treeElementCanCollapse && neovim.init"
   },
   {
-    "key": "c",
+    "key": "ctrl+c",
     "command": "git.commit",
     "when": "focusedView == workbench.scm && listFocus && !inputFocus"
   },
@@ -865,5 +865,55 @@
     "key": "q",
     "command": "closeReferenceSearch",
     "when": "(referenceSearchVisible || inReferenceSearchEditor) && (!inputFocus || (editorTextFocus && neovim.mode == normal))"
+  },
+  {
+    "key": "c a",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesResizeView')",
+    "when": "neovim.init && !editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen"
+  },
+  {
+    "key": "h",
+    "command": "workbench.action.increaseViewSize",
+    "when": "dotfiles.resizeView && !editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen"
+  },
+  {
+    "key": "j",
+    "command": "workbench.action.increaseViewSize",
+    "when": "dotfiles.resizeView && !editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen"
+  },
+  {
+    "key": "k",
+    "command": "workbench.action.decreaseViewSize",
+    "when": "dotfiles.resizeView && !editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen"
+  },
+  {
+    "key": "l",
+    "command": "workbench.action.decreaseViewSize",
+    "when": "dotfiles.resizeView && !editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen"
+  },
+  {
+    "key": "escape",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesResizeView!')",
+    "when": "dotfiles.resizeView"
+  },
+  {
+    "key": "q",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesResizeView!')",
+    "when": "dotfiles.resizeView && !editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen"
+  },
+  {
+    "key": "enter",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesResizeView!')",
+    "when": "dotfiles.resizeView && !editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen"
+  },
+  {
+    "key": "ctrl+c",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesResizeView!')",
+    "when": "dotfiles.resizeView && !editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen"
   }
 ]
