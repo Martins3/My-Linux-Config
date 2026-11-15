@@ -42,7 +42,7 @@ Mac 本机需要安装主扩展 `openai.chatgpt`；`openai.codex-audio` 只提�
 
 保留 Python 终端自动激活：`python-envs.terminal.autoActivationType` 为 `command`，`python.terminal.activateEnvironment` 为 `true`。Linux 终端明确使用 zsh profile，避免从账户登录 shell 的 csh 启动后再切到 zsh，导致扩展误发 `activate.csh`。正确的新终端会自动执行 `.venv/bin/activate`，无需手动激活。新版激活开关属于 machine 作用域，远端覆盖放在 Remote Settings；项目可设置旧版开关。修改 profile 后需新建终端，已有终端不会改变启动 shell。
 
-Python、Pylance 和 Ruff 直接由上面的安装器安装，不固定版本。Ruff 是 Python 默认格式化器，普通模式空格 `lf` 格式化文件，可视模式格式化选区；使用[官方扩展配置](https://docs.astral.sh/ruff/editors/setup/)。Remote SSH 使用远端扩展和远端 Python 环境。在命令面板运行 **Python: Select Interpreter**，选择项目实际使用的解释器；依赖缺失时先检查解释器是否选对。
+Python、Pylance 和 Ruff 直接由上面的安装器安装，不固定版本。Ruff 是 Python 默认格式化器，普通模式空格 `lf` 先执行 Ruff Organize Imports（修复 I001 导入排序）再格式化文件，可视模式格式化选区；使用[官方扩展配置](https://docs.astral.sh/ruff/editors/setup/)。Remote SSH 使用远端扩展和远端 Python 环境。在命令面板运行 **Python: Select Interpreter**，选择项目实际使用的解释器；依赖缺失时先检查解释器是否选对。
 
 空格 `lr` 调用 Python 扩展的 **Run Python File in Terminal**，空格 `x` 调用 **Start Terminal REPL**；后者现在是标准 Python REPL。运行、REPL 和 pytest 都由扩展使用已选解释器，Lua 不再寻找 `.venv`、探测 uv 或选择 Python。uv 项目也应通过 **Python: Select Interpreter** 选择实际环境。
 
@@ -267,7 +267,7 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 
 仍未迁移的空格命令：`at`（翻译）、`tb`（textwidth 硬折行）、`tg`（休息提醒）、`tm`（表格模式）、`tr`（rsync）、`ts`（拼写检查）、`tt`（透明背景）。原配置中 `e` 只出现在 lazy 加载键列表，没有实际映射，不计作可迁移功能。
 
-此外仍未迁移：Git 文件专用搜索（原 `,F`，现改为相对路径搜索）、`,h/i/j` 等 Telescope 列表，which-key 提示、undo tree、Shell snippets。函数头跳转已用 `gj` 和语言服务实现；输入法自动切换已禁用。书签使用 [Bookmarks](https://github.com/alefragnani/vscode-bookmarks) 扩展，本机安装即可用于 Remote SSH；默认保存在 VS Code 工作区状态中，不向项目写入文件，也不自动导入旧 Neovim 书签。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
+此外仍未迁移：Git 文件专用搜索（原 `,F`，现改为相对路径搜索）、`,h/i/j` 等 Telescope 列表，which-key 提示、undo tree、Shell snippets。函数头跳转已用 `gj` 和语言服务实现；输入法自动切换已禁用。书签使用 [Bookmarks](https://github.com/alefragnani/vscode-bookmarks) 扩展，本机安装即可用于 Remote SSH；设置 `bookmarks.saveBookmarksInProject` 后保存到各项目的 `.vscode/bookmarks.json`（相对路径），提交到项目仓库即可在多台机器间同步；项目若忽略 `.vscode/`，需单独放行该文件。开启前存于工作区状态的旧书签不会自动写入文件，在已打开的窗口中再切换一次书签即会连同现有书签一起保存；也不自动导入旧 Neovim 书签。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
 
 视觉/编辑差异：已安装并启用 Catppuccin Frappé，与 Neovim 使用同一配色分支；语法高亮仍由 VS Code 语言支持决定，不保证逐 token 相同。编辑器与集成终端使用 FiraCode Nerd Font，当前编辑器字号 22，集成终端字号 18；如果曾用快捷键临时缩放终端，实际观感可能仍有差异。`formatoptions` 对 VS Code 插入模式的自动续写注释不生效。原 `undofile` 的跨进程撤销不能当作 VS Code hot-exit/本地历史的同义功能，仍需单独选择方案。
 

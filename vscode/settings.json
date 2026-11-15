@@ -107,6 +107,8 @@
   "window.commandCenter": false,
   "workbench.layoutControl.enabled": false,
   "workbench.editor.editorActionsLocation": "hidden",
+  // Commit .vscode/bookmarks.json to share bookmarks across machines.
+  "bookmarks.saveBookmarksInProject": true,
   "explorer.compactFolders": false,
   "explorer.excludeGitIgnore": true,
 

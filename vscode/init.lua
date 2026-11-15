@@ -189,7 +189,14 @@ end)
 map("n", "<space>sP", function()
   code.action("workbench.action.replaceInFiles", { args = { query = vim.fn.expand("<cword>") } })
 end)
-action("<space>lf", "editor.action.formatDocument")
+map("n", "<space>lf", function()
+  -- Ruff's formatter leaves imports alone; sorting is a separate action (I001).
+  if vim.bo.filetype == "python" then
+    code.action("runCommands", { args = { commands = { "ruff.executeOrganizeImports", "editor.action.formatDocument" } } })
+  else
+    code.action("editor.action.formatDocument")
+  end
+end, { desc = "Format document; Python also organizes imports" })
 map("x", "<space>lf", function()
   -- Prettier has no Markdown range formatter; keep this key useful in Visual mode.
   code.action(vim.bo.filetype == "markdown" and "editor.action.formatDocument" or "editor.action.formatSelection")
