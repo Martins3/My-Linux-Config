@@ -2,6 +2,7 @@
   "http.proxy": "http://10.6.12.95:3128",
   "window.openFoldersInNewWindow": "off",
   "window.nativeTabs": true,
+  "dev.containers.dockerPath": "/opt/podman/bin/podman",
   "security.workspace.trust.enabled": false,
   "remote.SSH.defaultExtensions": [
     "llvm-vs-code-extensions.vscode-clangd",
