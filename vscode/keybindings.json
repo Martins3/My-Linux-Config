@@ -206,6 +206,11 @@
     "when": "filesExplorerFocus && !inputFocus && !treeElementCanCollapse && treeElementHasParent"
   },
   {
+    "key": "h",
+    "command": "list.clear",
+    "when": "filesExplorerFocus && !inputFocus && !treeElementCanCollapse && !treeElementHasParent && !explorerResourceIsRoot"
+  },
+  {
     "key": "l",
     "command": "list.expand",
     "when": "filesExplorerFocus && !inputFocus && explorerResourceIsFolder"
