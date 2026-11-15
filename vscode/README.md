@@ -117,8 +117,6 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 
 集成终端获得焦点时，`Ctrl+N` / `Ctrl+P` 切换到下一个 / 上一个终端，替代终端内原有的历史记录翻阅行为；本地与 Remote SSH 窗口均使用此配置。
 
-`Ctrl+Shift+N` 仅在集成终端获得焦点时新建一个终端。
-
 `Ctrl+Shift+C` / `Ctrl+Shift+V` 在 VS Code 内统一用于复制/粘贴：编辑器、输入框和网页视图使用原生剪贴板命令，集成终端使用终端复制/粘贴命令，文件树中复制/粘贴所选文件。
 
 `Ctrl+C` / `Ctrl+V` 保留原有语义：Neovim 中 `Ctrl+C` 退出当前模式，普通模式下 `Ctrl+V` 进入块选择，插入模式下用于输入下一个字符的字面值；集成终端中 `Ctrl+C` 中断程序，`Ctrl+V` 保留 shell 的原有行为。Hammerspoon 对 VS Code 的这两个按键均不做 Command 转换。复制粘贴使用 `Ctrl+Shift+C` / `Ctrl+Shift+V` 或 `Command+C` / `Command+V`。
