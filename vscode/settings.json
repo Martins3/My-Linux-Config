@@ -119,7 +119,8 @@
   "search.useIgnoreFiles": true,
   "search.experimental.useIgnoreFilesInFindFiles": true,
   
-  "search.quickOpen.includeHistory": true,
+  // Search current files without stale deleted-file or Git diff history entries.
+  "search.quickOpen.includeHistory": false,
   "search.quickOpen.history.filterSortOrder": "recency",
 
   "workbench.tree.indent": 20,

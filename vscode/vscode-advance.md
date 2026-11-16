@@ -47,3 +47,19 @@
 
 你的配置隐藏了编辑器工具栏，所以用命令面板更方便。不要选 Overwrite，它会把右侧内容写
 回磁盘，覆盖 agent 的修改。
+
+## 这个功能居然默认无法关闭掉了
+https://github.com/nvim-focus/focus.nvim
+我不喜欢这个功能
+
+## 文件搜索的历史中包含了最近删除的文件
+,f / ⌘P 的问题:
+
+你当前的 配置 (vscode/settings.json:123) 已是：
+
+"search.quickOpen.includeHistory": false
+
+输入文件名后会排除历史候选，包括已删除文件；但也会排除有效历史。空输入时仍显示最近记录，这是 VS Code 原生逻辑
+(https://github.com/microsoft/vscode/blob/main/src/vs/workbench/contrib/search/browser/anythingQuickAccess.ts)。
+
+因此，这项设置只是绕过问题，不能实现“保留有效历史、自动过滤已删除文件”。本次没有修改配置。

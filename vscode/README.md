@@ -283,7 +283,7 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 
 仓库根目录运行 `nvim --headless -u NONE -l vscode/tests/check.lua`。它实际执行文本编辑、surround、预定义宏、Leap 的普通/可视/操作符跳转，并用桥接替身核对 VS Code 命令和选区映射，确认没有加载终端插件或 LSP。
 
-`,f` 使用 VS Code 原生 Quick Open，与 `⌘P` 相同。`search.quickOpen.includeHistory=false` 让输入查询时只搜索文件，避免混入 Git `(Index)` / diff 历史候选；空输入时仍按 VS Code 原生行为显示最近打开记录。
+`,f` 使用 VS Code 原生 Quick Open，与 `⌘P` 相同。`search.quickOpen.includeHistory=false` 让输入查询时只搜索文件，避免混入已删除文件以及 Git `(Index)` / diff 的历史候选；这也会排除其他历史候选。空输入时仍按 VS Code 原生行为显示最近打开记录，其中可能保留已删除文件。
 
 `,F` 使用整条项目相对路径匹配，例如输入 `cutlass` 后浏览该目录的候选，再补充路径缩小范围。它只列工作区实际文件，不读取编辑器历史；多根工作区的相对路径加上根目录名，Remote SSH 保留远端 URI，没有工作区时提示先打开项目。
 
