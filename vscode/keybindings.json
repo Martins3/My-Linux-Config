@@ -665,6 +665,12 @@
     "when": "focusedView == workbench.scm && listFocus && !inputFocus"
   },
   {
+    "key": "e",
+    "command": "vscode-neovim.lua",
+    "args": "vim.cmd('DotfilesSCMOpenFile')",
+    "when": "focusedView == workbench.scm && listFocus && !inputFocus && listHasSelectionOrFocus && !treeElementCanExpand && !treeElementCanCollapse && neovim.init"
+  },
+  {
     "key": "d",
     "command": "git.viewChanges",
     "when": "focusedView == workbench.scm && listFocus && !inputFocus"
