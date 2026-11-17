@@ -8,6 +8,7 @@ if (args.close) {
   return;
 }
 const current = new Map();
+const multiRoot = (vscode.workspace.workspaceFolders?.length ?? 0) > 1;
 for (const group of vscode.window.tabGroups.all) {
   for (const tab of group.tabs) {
     if (!(tab.input instanceof vscode.TabInputText)) continue;
@@ -15,7 +16,9 @@ for (const group of vscode.window.tabGroups.all) {
     // Standalone Index/history snapshots also use TabInputText.
     if (uri.scheme === 'git') continue;
     const key = uri.toString();
-    if (!current.has(key)) current.set(key, { label: tab.label, description: uri.fsPath, uri });
+    // Like Telescope buffers: show and match the workspace-relative path.
+    const label = vscode.workspace.asRelativePath(uri, multiRoot).replaceAll('\\', '/');
+    if (!current.has(key)) current.set(key, { label, uri });
   }
 }
 const files = [...current.values()];

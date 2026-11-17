@@ -50,7 +50,7 @@ vim.api.nvim_create_user_command("DotfilesResizeView", function(opts)
   code.eval_async(resize_view_script, { args = { stop = opts.bang } })
 end, { bang = true })
 -- The native editor limit also counts SCM diffs and evicts source files.
-code.eval_async(table.concat(vim.fn.readfile(root .. "/vscode/buffer-limit.js"), "\n"), { args = { limit = 6 } })
+code.eval_async(table.concat(vim.fn.readfile(root .. "/vscode/buffer-limit.js"), "\n"), { args = { limit = 12 } })
 local scm_stage_script = table.concat(vim.fn.readfile(root .. "/vscode/scm-stage.js"), "\n")
 vim.api.nvim_create_user_command("DotfilesSCMToggleStage", function()
   code.eval_async(scm_stage_script)

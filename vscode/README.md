@@ -139,7 +139,7 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 | `ys / ds / yss` 等             | surround                                             | 已测试；`cs` 留给水平分屏，与原配置一致                                                                                                                                              |
 | `f / F / t / T`                | Leap 增强查找和重复遍历                              | 复用原逻辑；已测试 `f/t` 和 `df`、`vf`                                                                                                                                               |
 | `s / S`                        | Leap 当前窗口、其他 Neovim 窗口跳转                  | 保留原映射；用户已确认 `S` 跨分屏可正常使用                                                                                                                                          |
-| `,f / ,F / ,c / ,b`            | 原生快速打开、相对路径搜索、最近项目、全局文件列表   | `,f` 使用原生 Quick Open，输入查询时排除历史候选；`,F` 只查工作区实际文件并遵循 ignore 规则；`Ctrl+B` 也可打开 `,b` 列表，按文件名选择并在当前分屏打开；跨组去重，无 frecency 数据库 |
+| `,f / ,F / ,c / ,b`            | 原生快速打开、相对路径搜索、最近项目、全局文件列表   | `,f` 使用原生 Quick Open，输入查询时排除历史候选；`,F` 只查工作区实际文件并遵循 ignore 规则；`Ctrl+B` 也可打开 `,b` 列表，按项目相对路径选择并在当前分屏打开；跨组去重，无 frecency 数据库 |
 | `,g / ,G`                      | 项目搜索、搜索当前单词                               | 底部 Search 面板；遵循 VS Code 排除规则                                                                                                                                              |
 | `,o / ,s`                      | 当前文件符号、工作区符号                             | 依赖对应语言扩展                                                                                                                                                                     |
 | `,k`                           | 选择配色主题                                         | 使用 VS Code 主题选择器                                                                                                                                                              |
@@ -171,7 +171,7 @@ Markdown 使用 [Prettier](https://github.com/prettier/prettier-vscode) 格式�
 
 文件树每级缩进设为 20px，并始终显示层级参考线，方便区分嵌套目录；使用 `workbench.tree.indent` 和 `workbench.tree.renderIndentGuides`，也会作用于其他采用同类树控件的视图。
 
-默认绝对行号、不折行、当前行高亮、取消预览标签，右侧文件树逐层显示目录，并与 nvim-tree 一样隐藏 Git 忽略文件。各分屏的标签栏隐藏，使用 `,b` 或 `Ctrl+B` 按文件名选择全局已打开文件，在当前分屏切换；编辑器内 `Ctrl+B` 仅在普通模式生效，也支持文件树等非输入区域，保留输入框和终端的原有行为。VS Code 的原生标签仍分别属于各编辑组。补全列表打开时 Tab/Shift-Tab 切换候选，Enter 确认；没有候选时保留片段跳转和缩进。离开编辑器或窗口失焦时自动保存；无文件名的新文档仍需手动选择保存位置。
+默认绝对行号、不折行、当前行高亮、取消预览标签，右侧文件树逐层显示目录，并与 nvim-tree 一样隐藏 Git 忽略文件。各分屏的标签栏隐藏，使用 `,b` 或 `Ctrl+B` 按项目相对路径选择全局已打开文件，在当前分屏切换；编辑器内 `Ctrl+B` 仅在普通模式生效，也支持文件树等非输入区域，保留输入框和终端的原有行为。VS Code 的原生标签仍分别属于各编辑组。补全列表打开时 Tab/Shift-Tab 切换候选，Enter 确认；没有候选时保留片段跳转和缩进。离开编辑器或窗口失焦时自动保存；无文件名的新文档仍需手动选择保存位置。
 关闭光标所在符号的自动引用高亮和选中文本的同词高亮，隐藏每个编辑器分屏右侧的纵向滚动条及位置标记栏，滚动条宽度设为 0，并隐藏光标位置标记；鼠标滚轮、键盘滚动、主动搜索和 `gr` 查引用仍可使用。
 
 界面隐藏右侧 Activity Bar、编辑器操作图标、顶部命令中心和布局按钮；空格 `ft` 打开文件树，`,f` 按文件名搜索。macOS 普通窗口的系统标题栏无法通过 VS Code 原生设置完全移除；需要全部隐藏时使用 **View → Appearance → Full Screen**（Ctrl-Cmd-F）。
@@ -292,7 +292,7 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 
 排除规则由 VS Code/ripgrep 原生处理，支持 `.ignore`、嵌套规则、目录和 `!` 否定规则，同时保留 `files.exclude`；旧 `findFiles` API 不自动套用 `search.exclude`。当前配置启用 `search.useIgnoreFiles` 和 VS Code 的实验开关 `search.experimental.useIgnoreFilesInFindFiles`，并用空 include 调用 `workspace.findFiles`，避免正向 `**/*` glob 覆盖 ignore 规则。该开关也会让其他使用旧 `findFiles` API 且未显式禁用排除规则的扩展遵循 ignore 文件。
 
-普通文件标签由 `vscode/buffer-limit.js` 限制为所有分屏合计 6 个；关闭 VS Code 原生 editor limit，避免 Git diff 占用普通文件额度。打开第 7 个普通文件时，关闭最久未使用且已保存、非 sticky、非当前激活的普通文件标签。文本和 Notebook 的本地/Remote SSH 文件计入额度；diff、多文件 diff 汇总、Git 历史、未命名临时预览和其他视图不计数，单独查看 diff 不会关闭普通文件。同一文件在不同分屏打开会分别计数。未保存、sticky 等文件保留，必要时可能暂时超过 6 个；恢复会话时也不立即清理，直到新开普通文件才检查。该逻辑通过 VSCode Neovim 启动，修改后执行 **Neovim: Restart Extension** 或 **Developer: Reload Window** 生效；原有 `q` / `Esc` 离开 Source Control 时清理 Git diff 的行为保留。
+普通文件标签由 `vscode/buffer-limit.js` 限制为所有分屏合计 12 个；关闭 VS Code 原生 editor limit，避免 Git diff 占用普通文件额度。打开第 13 个普通文件时，关闭最久未使用且已保存、非 sticky、非当前激活的普通文件标签。文本和 Notebook 的本地/Remote SSH 文件计入额度；diff、多文件 diff 汇总、Git 历史、未命名临时预览和其他视图不计数，单独查看 diff 不会关闭普通文件。同一文件在不同分屏打开会分别计数。未保存、sticky 等文件保留，必要时可能暂时超过 12 个；恢复会话时也不立即清理，直到新开普通文件才检查。该逻辑通过 VSCode Neovim 启动，修改后执行 **Neovim: Restart Extension** 或 **Developer: Reload Window** 生效；原有 `q` / `Esc` 离开 Source Control 时清理 Git diff 的行为保留。
 
 `node vscode/tests/check-find-files.mjs` 验证相对路径标签、缓存、ignore 文件与设置变更后的失效、旧扫描隔离、后台刷新及取消、远端 URI、目标编辑组、多根工作区和错误处理；实际模糊排序与大型远端项目的响应时间仍需在 VS Code 中试用。
 

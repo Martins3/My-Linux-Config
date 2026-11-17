@@ -26,9 +26,13 @@ const window = {
     return items[selectedIndex];
   },
 };
-const vscode = { window, TabInputText };
+// Labels are workspace-relative paths, so directories are part of the match.
+const workspace = { asRelativePath: uri => uri.fsPath.replace(/^\/ws\//, '') };
+const vscode = { window, workspace, TabInputText };
+window.tabGroups.all.push({ tabs: [tab('/ws/sub/dir/c.md'), tab('/elsewhere/d.md')] });
 await execute(vscode, {});
-assert.deepEqual(pickerItems.map(item => item.label), ['a.md', 'b.md']);
+assert.deepEqual(pickerItems.map(item => item.label), ['a.md', 'b.md', 'sub/dir/c.md', '/elsewhere/d.md']);
+assert.ok(pickerItems.every(item => item.description === undefined));
 assert.deepEqual(opened.pop(), ['a.md', { viewColumn: 2, preview: false }]);
 selectedIndex = 1;
 await execute(vscode, {});
@@ -89,4 +93,4 @@ for (const path of ['/remote/path/file name.cpp', 'C:\\project\\file name.cpp', 
   await copy(vscode);
   assert.equal(clipboard, path.endsWith('/') ? 'folder' : 'file name.cpp');
 }
-console.log('PASS: global/remote file picker, Git snapshot filtering, real Index filenames, deduplication, current group, cancellation');
+console.log('PASS: global/remote file picker, relative-path labels, Git snapshot filtering, real Index filenames, deduplication, current group, cancellation');
