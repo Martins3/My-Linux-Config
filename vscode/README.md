@@ -82,7 +82,7 @@ C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时
 
 ## 同窗口切换项目
 
-`workbench.startupEditor=none` 关闭启动欢迎页，扩展安装后的自动 Walkthrough 也已禁用。没有文件打开时，直接用 `,f` 查找文件、`,c` 切换项目或 `空格 ft` 打开文件树；这些入口不依赖 Neovim 初始化。手动打开 Welcome 页时，非输入区域支持 `q` 关闭和 `空格 ft` 打开文件树。
+`workbench.startupEditor=none` 关闭启动欢迎页，扩展安装后的自动 Walkthrough 也已禁用。没有文件打开时，直接用 `,F` 查找文件、`,c` 切换项目或 `空格 ft` 打开文件树；这些入口不依赖 Neovim 初始化。手动打开 Welcome 页时，非输入区域支持 `q` 关闭和 `空格 ft` 打开文件树。
 
 窗口使用 `window.newWindowDimensions=maximized` 在当前桌面最大化打开，`window.restoreFullscreen=false` 避免恢复到 macOS 的独立全屏空间。首次启动的窗口沿用上次尺寸和位置，因此在最大化状态下关闭后，下次也会恢复为最大化。
 
@@ -129,7 +129,7 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 
 以下编辑器映射在普通模式生效；带“选区”的条目也支持可视模式。插入模式保留 VS Code 原生补全、片段和快捷键。
 
-`,f / ,F / ,c / ,b / ,g` 也可在欢迎页、文件树等没有编辑器焦点的区域使用，通过 VS Code 快捷键处理；`,F`、`,b` 需要 Neovim 已初始化且处于普通模式。输入框和终端除外。编辑器内仍交给 Neovim，避免截断其他逗号前缀映射。普通模式依次按逗号、`f`，中间不输入空格；编辑器内按键间隔需小于原配置的 300ms。
+`,f / ,F / ,c / ,b / ,g` 也可在欢迎页、文件树等没有编辑器焦点的区域使用，通过 VS Code 快捷键处理；`,f`、`,b` 需要 Neovim 已初始化且处于普通模式。输入框和终端除外。编辑器内仍交给 Neovim，避免截断其他逗号前缀映射。普通模式依次按逗号、`f`，中间不输入空格；编辑器内按键间隔需小于原配置的 300ms。
 
 | 按键                           | 行为                                                 | 还原程度                                                                                                                                                                             |
 | ------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -139,7 +139,7 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 | `ys / ds / yss` 等             | surround                                             | 已测试；`cs` 留给水平分屏，与原配置一致                                                                                                                                              |
 | `f / F / t / T`                | Leap 增强查找和重复遍历                              | 复用原逻辑；已测试 `f/t` 和 `df`、`vf`                                                                                                                                               |
 | `s / S`                        | Leap 当前窗口、其他 Neovim 窗口跳转                  | 保留原映射；用户已确认 `S` 跨分屏可正常使用                                                                                                                                          |
-| `,f / ,F / ,c / ,b`            | 原生快速打开、相对路径搜索、最近项目、全局文件列表   | `,f` 使用原生 Quick Open，输入查询时排除历史候选；`,F` 只查工作区实际文件并遵循 ignore 规则；`Ctrl+B` 也可打开 `,b` 列表，按项目相对路径选择并在当前分屏打开；跨组去重，无 frecency 数据库 |
+| `,f / ,F / ,c / ,b`            | 相对路径搜索、原生快速打开、最近项目、全局文件列表   | `,f` 只查工作区实际文件并遵循 ignore 规则；`,F` 使用原生 Quick Open，输入查询时排除历史候选；`Ctrl+B` 也可打开 `,b` 列表，按项目相对路径选择并在当前分屏打开；跨组去重，无 frecency 数据库 |
 | `,g / ,G`                      | 项目搜索、搜索当前单词                               | 底部 Search 面板；遵循 VS Code 排除规则                                                                                                                                              |
 | `,o / ,s`                      | 当前文件符号、工作区符号                             | 依赖对应语言扩展                                                                                                                                                                     |
 | `,k`                           | 选择配色主题                                         | 使用 VS Code 主题选择器                                                                                                                                                              |
@@ -174,7 +174,7 @@ Markdown 使用 [Prettier](https://github.com/prettier/prettier-vscode) 格式�
 默认绝对行号、不折行、当前行高亮、取消预览标签，右侧文件树逐层显示目录，并与 nvim-tree 一样隐藏 Git 忽略文件。各分屏的标签栏隐藏，使用 `,b` 或 `Ctrl+B` 按项目相对路径选择全局已打开文件，在当前分屏切换；编辑器内 `Ctrl+B` 仅在普通模式生效，也支持文件树等非输入区域，保留输入框和终端的原有行为。VS Code 的原生标签仍分别属于各编辑组。补全列表打开时 Tab/Shift-Tab 切换候选，Enter 确认；没有候选时保留片段跳转和缩进。离开编辑器或窗口失焦时自动保存；无文件名的新文档仍需手动选择保存位置。
 关闭光标所在符号的自动引用高亮和选中文本的同词高亮，隐藏每个编辑器分屏右侧的纵向滚动条及位置标记栏，滚动条宽度设为 0，并隐藏光标位置标记；鼠标滚轮、键盘滚动、主动搜索和 `gr` 查引用仍可使用。
 
-界面隐藏右侧 Activity Bar、编辑器操作图标、顶部命令中心和布局按钮；空格 `ft` 打开文件树，`,f` 按文件名搜索。macOS 普通窗口的系统标题栏无法通过 VS Code 原生设置完全移除；需要全部隐藏时使用 **View → Appearance → Full Screen**（Ctrl-Cmd-F）。
+界面隐藏右侧 Activity Bar、编辑器操作图标、顶部命令中心和布局按钮；空格 `ft` 打开文件树，`,F` 按文件名搜索。macOS 普通窗口的系统标题栏无法通过 VS Code 原生设置完全移除；需要全部隐藏时使用 **View → Appearance → Full Screen**（Ctrl-Cmd-F）。
 
 文件树关闭 Problems 的错误、警告装饰，保留 Git 的状态颜色和标记（如 M/U）；编辑器中的诊断提示及 Problems 面板仍可正常使用。
 
@@ -272,7 +272,7 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 
 仍未迁移的空格命令：`at`（翻译）、`tb`（textwidth 硬折行）、`tg`（休息提醒）、`tm`（表格模式）、`tr`（rsync）、`ts`（拼写检查）、`tt`（透明背景）。原配置中 `e` 只出现在 lazy 加载键列表，没有实际映射，不计作可迁移功能。
 
-此外仍未迁移：Git 文件专用搜索（原 `,F`，现改为相对路径搜索）、`,h/i/j` 等 Telescope 列表，which-key 提示、undo tree、Shell snippets。函数头跳转已用 `gj` 和语言服务实现；输入法自动切换已禁用。书签使用 [Bookmarks](https://github.com/alefragnani/vscode-bookmarks) 扩展，本机安装即可用于 Remote SSH；设置 `bookmarks.saveBookmarksInProject` 后保存到各项目的 `.vscode/bookmarks.json`（相对路径），提交到项目仓库即可在多台机器间同步；项目若忽略 `.vscode/`，需单独放行该文件。开启前存于工作区状态的旧书签不会自动写入文件，在已打开的窗口中再切换一次书签即会连同现有书签一起保存；也不自动导入旧 Neovim 书签。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
+此外仍未迁移：Git 文件专用搜索（原 `,F`，现改为原生 Quick Open）、`,h/i/j` 等 Telescope 列表，which-key 提示、undo tree、Shell snippets。函数头跳转已用 `gj` 和语言服务实现；输入法自动切换已禁用。书签使用 [Bookmarks](https://github.com/alefragnani/vscode-bookmarks) 扩展，本机安装即可用于 Remote SSH；设置 `bookmarks.saveBookmarksInProject` 后保存到各项目的 `.vscode/bookmarks.json`（相对路径），提交到项目仓库即可在多台机器间同步；项目若忽略 `.vscode/`，需单独放行该文件。开启前存于工作区状态的旧书签不会自动写入文件，在已打开的窗口中再切换一次书签即会连同现有书签一起保存；也不自动导入旧 Neovim 书签。Shell 片段包含大量变量及非执行型笔记，未自动转换，以免变量被 VS Code 当作占位符改写。没有这些前缀映射时，按键会按 Vim 原生语义处理。
 
 视觉/编辑差异：已安装并启用 Catppuccin Frappé，与 Neovim 使用同一配色分支；语法高亮仍由 VS Code 语言支持决定，不保证逐 token 相同。编辑器与集成终端使用 FiraCode Nerd Font，当前编辑器字号 22，集成终端字号 18；如果曾用快捷键临时缩放终端，实际观感可能仍有差异。`formatoptions` 对 VS Code 插入模式的自动续写注释不生效。原 `undofile` 的跨进程撤销不能当作 VS Code hot-exit/本地历史的同义功能，仍需单独选择方案。
 
@@ -284,11 +284,11 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 
 仓库根目录运行 `nvim --headless -u NONE -l vscode/tests/check.lua`。它实际执行文本编辑、surround、预定义宏、Leap 的普通/可视/操作符跳转，并用桥接替身核对 VS Code 命令和选区映射，确认没有加载终端插件或 LSP。
 
-`,f` 使用 VS Code 原生 Quick Open，与 `⌘P` 相同。`search.quickOpen.includeHistory=false` 让输入查询时只搜索文件，避免混入已删除文件以及 Git `(Index)` / diff 的历史候选；这也会排除其他历史候选。空输入时仍按 VS Code 原生行为显示最近打开记录，其中可能保留已删除文件。
+`,F` 使用 VS Code 原生 Quick Open，与 `⌘P` 相同。`search.quickOpen.includeHistory=false` 让输入查询时只搜索文件，避免混入已删除文件以及 Git `(Index)` / diff 的历史候选；这也会排除其他历史候选。空输入时仍按 VS Code 原生行为显示最近打开记录，其中可能保留已删除文件。
 
-`,F` 使用整条项目相对路径匹配，例如输入 `cutlass` 后浏览该目录的候选，再补充路径缩小范围。它只列工作区实际文件，不读取编辑器历史；多根工作区的相对路径加上根目录名，Remote SSH 保留远端 URI，没有工作区时提示先打开项目。
+`,f` 使用整条项目相对路径匹配，例如输入 `cutlass` 后浏览该目录的候选，再补充路径缩小范围。它只列工作区实际文件，不读取编辑器历史；多根工作区的相对路径加上根目录名，Remote SSH 保留远端 URI，没有工作区时提示先打开项目。
 
-`,F` 首次打开扫描工作区，可按 Esc 取消；大仓库可能需要等待。之后使用内存缓存，30 秒内重复打开不扫描；缓存过期时先显示旧候选，同时后台刷新。普通文件的新增或删除在刷新后体现；在工作区内创建、修改、删除 `.ignore`、`.gitignore`、`.rgignore` 后，下次打开立即重新扫描。切换工作区、远端主机或更改文件排除/ignore 搜索设置也会使缓存失效，重载窗口或扩展清空缓存。候选不做全量字母排序。
+`,f` 首次打开扫描工作区，可按 Esc 取消；大仓库可能需要等待。之后使用内存缓存，30 秒内重复打开不扫描；缓存过期时先显示旧候选，同时后台刷新。普通文件的新增或删除在刷新后体现；在工作区内创建、修改、删除 `.ignore`、`.gitignore`、`.rgignore` 后，下次打开立即重新扫描。切换工作区、远端主机或更改文件排除/ignore 搜索设置也会使缓存失效，重载窗口或扩展清空缓存。候选不做全量字母排序。
 
 排除规则由 VS Code/ripgrep 原生处理，支持 `.ignore`、嵌套规则、目录和 `!` 否定规则，同时保留 `files.exclude`；旧 `findFiles` API 不自动套用 `search.exclude`。当前配置启用 `search.useIgnoreFiles` 和 VS Code 的实验开关 `search.experimental.useIgnoreFilesInFindFiles`，并用空 include 调用 `workspace.findFiles`，避免正向 `**/*` glob 覆盖 ignore 规则。该开关也会让其他使用旧 `findFiles` API 且未显式禁用排除规则的扩展遵循 ignore 文件。
 
@@ -296,7 +296,7 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 
 `node vscode/tests/check-find-files.mjs` 验证相对路径标签、缓存、ignore 文件与设置变更后的失效、旧扫描隔离、后台刷新及取消、远端 URI、目标编辑组、多根工作区和错误处理；实际模糊排序与大型远端项目的响应时间仍需在 VS Code 中试用。
 
-2026-11-10 在隔离的真实 VS Code 1.144.1 窗口验证相对路径选择器：根目录与嵌套 `.ignore`、忽略目录、通配符、`!` 否定规则及 `.gitignore` 均按原生规则过滤；修改 `.ignore` 后缓存立即失效，下次打开去掉新忽略的文件。`,f` 的原生命令映射另由 `check.lua` 核对。
+2026-11-10 在隔离的真实 VS Code 1.144.1 窗口验证相对路径选择器：根目录与嵌套 `.ignore`、忽略目录、通配符、`!` 否定规则及 `.gitignore` 均按原生规则过滤；修改 `.ignore` 后缓存立即失效，下次打开去掉新忽略的文件。`,F` 的原生命令映射另由 `check.lua` 核对。
 
 `,b` / `Ctrl+B` 的文件列表排除 `git:` URI 的暂存区 `(Index)` 和历史快照，保留本地及 Remote SSH 文件；过滤依据是 URI，名称含 `Index` 的普通文件仍显示。修改后执行 **Neovim: Restart Extension** 或 **Developer: Reload Window** 生效。
 

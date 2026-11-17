@@ -91,7 +91,7 @@ for _, item in ipairs({
   { "gd", "editor.action.revealDefinition" },
   { "gn", "editor.action.marker.next" },
   { "gN", "editor.action.marker.prev" },
-  { ",f", "workbench.action.quickOpen" },
+  { ",F", "workbench.action.quickOpen" },
   { ",k", "workbench.action.selectTheme" },
   { "ma", "bookmarks.listFromAllFiles" },
   { ",m", "bookmarks.listFromAllFiles" },
@@ -163,7 +163,7 @@ for key, direction in pairs({ ["]c"] = "next", ["[c"] = "previous" }) do
   keys(key)
   equal(evaluations[#evaluations][2].args.direction, direction)
 end
-keys(",F")
+keys(",f")
 equal(evaluations[#evaluations][1], table.concat(vim.fn.readfile(root .. "/find-files.js"), "\n"))
 keys(",b")
 equal(evaluations[#evaluations][2].args, {})

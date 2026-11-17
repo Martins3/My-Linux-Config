@@ -122,14 +122,14 @@
   },
   {
     "key": ", f",
-    "command": "workbench.action.quickOpen",
-    "when": "!editorTextFocus && !inputFocus && !terminalFocus"
+    "command": "vscode-neovim.send",
+    "args": ",f",
+    "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
   },
   {
     "key": ", shift+f",
-    "command": "vscode-neovim.send",
-    "args": ",F",
-    "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
+    "command": "workbench.action.quickOpen",
+    "when": "!editorTextFocus && !inputFocus && !terminalFocus"
   },
   {
     "key": ", c",

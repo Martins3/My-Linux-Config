@@ -89,7 +89,7 @@ end
 action(",a", "chatgpt.addToThread", "x")
 
 for key, command in pairs({
-  [",f"] = "workbench.action.quickOpen",
+  [",F"] = "workbench.action.quickOpen",
   [",c"] = "workbench.action.openRecent",
   [",g"] = "workbench.action.findInFiles",
   [",o"] = "workbench.action.gotoSymbol",
@@ -143,7 +143,7 @@ map("n", "gf", function()
 end, { desc = "Open Git diff source / file path under cursor" })
 local files_script = table.concat(vim.fn.readfile(root .. "/vscode/files.js"), "\n")
 local find_files_script = table.concat(vim.fn.readfile(root .. "/vscode/find-files.js"), "\n")
-map("n", ",F", function()
+map("n", ",f", function()
   code.eval_async(find_files_script)
 end, { desc = "Find files by workspace-relative path" })
 local references_script = table.concat(vim.fn.readfile(root .. "/vscode/references.js"), "\n")
