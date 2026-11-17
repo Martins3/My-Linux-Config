@@ -63,3 +63,7 @@ https://github.com/nvim-focus/focus.nvim
 (https://github.com/microsoft/vscode/blob/main/src/vs/workbench/contrib/search/browser/anythingQuickAccess.ts)。
 
 因此，这项设置只是绕过问题，不能实现“保留有效历史、自动过滤已删除文件”。本次没有修改配置。
+
+## 从 nvim 到 vscode 的切换算不算是一个工具的进一步的收敛呢?
+如果没有 ai ，基本上不可能实现从 vim 到 vscode 的转换的，
+但是现在确可以在短短数周做出来转换，以至于我不太能区分他们了
