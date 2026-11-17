@@ -80,6 +80,20 @@ return function(code, action)
   -- Project-specific commands use Tasks supplied by the project or its extensions.
   action("<space>lR", "workbench.action.tasks.runTask")
   action("<space>ad", "editor.action.trimTrailingWhitespace")
+  -- Same dict.cn lookup as terminal <space>at; the result goes to a notification.
+  map("n", "<space>at", function()
+    local word = vim.fn.expand("<cword>")
+    if word == "" then return end
+    require("translator.dictionary").lookup(word, function(entry, err)
+      if err then
+        code.notify(err)
+        return
+      end
+      local text = {}
+      for _, chunk in ipairs(require("translator").format_entry(entry)) do table.insert(text, chunk[1]) end
+      code.notify(table.concat(text))
+    end)
+  end, { desc = "Translate word under cursor" })
   map("n", "ca", function()
     local commands = {
       h = "workbench.action.increaseViewWidth", l = "workbench.action.decreaseViewWidth",

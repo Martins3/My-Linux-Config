@@ -1,6 +1,6 @@
 # VS Code 中的 Neovim
 
-配置源在本目录；终端 Neovim 的入口和插件配置保持原样。VS Code 使用独立 `init.lua`，加载 Leap 和 nvim-surround，并复用 `nvim/lua/usr/ft.lua`。
+配置源在本目录；终端 Neovim 的入口和插件配置保持原样。VS Code 使用独立 `init.lua`，加载 Leap、nvim-surround 和 translator.nvim（普通模式空格 `at` 用 dict.cn 查光标下单词，结果以通知显示，与终端 Neovim 一致），并复用 `nvim/lua/usr/ft.lua`。
 
 提示音默认静音：`accessibility.signalOptions.volume=0` 静音 VS Code 的错误、警告、保存等 Accessibility Signals，`accessibility.signals.terminalBell.sound=off` 关闭集成终端响铃；独立 Neovim 入口设置 `belloff=all`，关闭无效操作或搜索失败等 Vim 响铃。修改后执行 **Developer: Reload Window**。
 

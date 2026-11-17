@@ -1,7 +1,7 @@
 -- Independent entry: never source usr/init.lua or the terminal plugin manager.
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 local plugins = vim.fn.stdpath("data") .. "/vscode-plugins"
-for _, name in ipairs({ "leap.nvim", "nvim-surround" }) do
+for _, name in ipairs({ "leap.nvim", "nvim-surround", "translator.nvim" }) do
   assert(vim.fn.isdirectory(plugins .. "/" .. name) == 1, "Run python3 vscode/install.py first: " .. name)
   vim.opt.runtimepath:prepend(plugins .. "/" .. name)
 end

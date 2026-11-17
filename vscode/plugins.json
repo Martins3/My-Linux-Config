@@ -1,4 +1,5 @@
 {
   "leap.nvim": "https://codeberg.org/andyg/leap.nvim",
-  "nvim-surround": "https://github.com/kylechui/nvim-surround"
+  "nvim-surround": "https://github.com/kylechui/nvim-surround",
+  "translator.nvim": "https://github.com/Martins3/translator.nvim"
 }
