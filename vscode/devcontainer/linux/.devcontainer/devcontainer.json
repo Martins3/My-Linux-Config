@@ -1,0 +1,39 @@
+{
+  "name": "linux",
+  "build": { "dockerfile": "Dockerfile" },
+
+  // Source lives in a Podman named volume (ext4 in the VM, case-sensitive),
+  // not a bind mount of this macOS folder.
+  "workspaceMount": "source=linux-src,target=/workspaces,type=volume",
+  "workspaceFolder": "/workspaces/linux",
+
+  // Plain `make` picks these up from the environment.
+  "containerEnv": {
+    "ARCH": "x86_64",
+    "LLVM": "1"
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["clice-io.clice"],
+      "settings": {
+        "clice.initializationOptions": {
+          "rules": [{ "lint": false }],
+          // Kernel headers must be chosen by hand; don't let completion add #includes.
+          "code_completion": { "insert_includes": false }
+        },
+        "C_Cpp.intelliSenseEngine": "disabled",
+        "files.watcherExclude": {
+          "**/.clice/**": true,
+          "**/*.o": true,
+          "**/*.cmd": true
+        },
+        "search.exclude": {
+          "**/.clice": true,
+          "**/*.o": true,
+          "**/*.cmd": true
+        }
+      }
+    }
+  }
+}

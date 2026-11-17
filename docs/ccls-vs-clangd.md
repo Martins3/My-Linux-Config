@@ -137,6 +137,9 @@ static inline unsigned long __raw_spin_lock_irqsave(raw_spinlock_t *lock)
 #include "timekeeping_internal.h"
 ```
 
+## 2026/11 更新
+clice 1.0.0 发布，用上面记录的内核问题逐个验证了一遍，参考 [clice](./clice.md)。
+
 <script src="https://giscus.app/client.js"
         data-repo="Martins3/My-Linux-Config"
         data-repo-id="MDEwOlJlcG9zaXRvcnkyMTUwMDkyMDU="
