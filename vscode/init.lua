@@ -91,7 +91,7 @@ action(",a", "chatgpt.addToThread", "x")
 for key, command in pairs({
   [",F"] = "workbench.action.quickOpen",
   [",c"] = "workbench.action.openRecent",
-  [",g"] = "workbench.action.findInFiles",
+  [",g"] = "workbench.action.quickTextSearch",
   [",o"] = "workbench.action.gotoSymbol",
   [",s"] = "workbench.action.showAllSymbols",
   [",k"] = "workbench.action.selectTheme",
@@ -187,7 +187,15 @@ end, { desc = "Focus file tree or Source Control for a diff" })
 map("n", "<space>fo", function()
   code.eval_async(file_tree_script, { args = { reveal = true } })
 end, { desc = "Reveal file in file tree or Source Control for a diff" })
+-- Quick Open's "%" prefix is Quick Search; prefill the word under the cursor.
 map("n", ",G", function()
+  code.action("workbench.action.quickOpen", { args = { "%" .. vim.fn.expand("<cword>") } })
+end)
+-- Full Search view for regex, include/exclude and long result lists.
+map("n", "<space>ss", function()
+  code.action("workbench.action.findInFiles")
+end)
+map("n", "<space>sS", function()
   code.action("workbench.action.findInFiles", { args = { query = vim.fn.expand("<cword>") } })
 end)
 map("n", "<space>sP", function()

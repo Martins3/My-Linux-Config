@@ -31,7 +31,6 @@ const cache = cached?.key === cacheKey ? cached : undefined;
 const needsRefresh = !cache || Date.now() - cache.updatedAt >= 30_000;
 const cancellation = new vscode.CancellationTokenSource();
 const picker = vscode.window.createQuickPick();
-picker.placeholder = '按项目相对路径找文件，例如 cutlass → cutlass/simple';
 picker.matchOnDescription = false;
 picker.matchOnDetail = false;
 if (cache) picker.items = cache.items;

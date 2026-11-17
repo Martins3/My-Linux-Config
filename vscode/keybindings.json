@@ -144,7 +144,7 @@
   },
   {
     "key": ", g",
-    "command": "workbench.action.findInFiles",
+    "command": "workbench.action.quickTextSearch",
     "when": "!editorTextFocus && !inputFocus && !terminalFocus"
   },
   {

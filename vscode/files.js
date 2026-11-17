@@ -24,7 +24,7 @@ for (const group of vscode.window.tabGroups.all) {
 const files = [...current.values()];
 // Capture the destination before showing a picker changes keyboard focus.
 const viewColumn = vscode.window.tabGroups.activeTabGroup.viewColumn;
-const item = await vscode.window.showQuickPick(files, { placeHolder: '选择文件，在当前编辑组打开' });
+const item = await vscode.window.showQuickPick(files);
 if (item) {
   await vscode.window.showTextDocument(item.uri, { viewColumn, preview: false });
 }

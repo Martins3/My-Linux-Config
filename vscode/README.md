@@ -140,7 +140,7 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 | `f / F / t / T`                | Leap 增强查找和重复遍历                              | 复用原逻辑；已测试 `f/t` 和 `df`、`vf`                                                                                                                                               |
 | `s / S`                        | Leap 当前窗口、其他 Neovim 窗口跳转                  | 保留原映射；用户已确认 `S` 跨分屏可正常使用                                                                                                                                          |
 | `,f / ,F / ,c / ,b`            | 相对路径搜索、原生快速打开、最近项目、全局文件列表   | `,f` 只查工作区实际文件并遵循 ignore 规则；`,F` 使用原生 Quick Open，输入查询时排除历史候选；`Ctrl+B` 也可打开 `,b` 列表，按项目相对路径选择并在当前分屏打开；跨组去重，无 frecency 数据库 |
-| `,g / ,G`                      | 项目搜索、搜索当前单词                               | 底部 Search 面板；遵循 VS Code 排除规则                                                                                                                                              |
+| `,g / ,G`                      | Quick Search、搜索当前单词                           | 对应 Telescope `live_grep` / `grep_string`：弹出列表，移动时预览，无正则和 include/exclude；`,G` 用 Quick Open 的 `%` 前缀预填当前单词；遵循 VS Code 排除规则 |
 | `,o / ,s`                      | 当前文件符号、工作区符号                             | 依赖对应语言扩展                                                                                                                                                                     |
 | `,k`                           | 选择配色主题                                         | 使用 VS Code 主题选择器                                                                                                                                                              |
 | `,a`                           | 整理系统剪贴板中的 GDB backtrace                     | 与终端 Neovim 共用 `usr/backtrace.lua`，写回系统剪贴板                                                                                                                               |
@@ -157,7 +157,7 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 | 空格 `lf / lc`                 | 格式化、注释；支持选区                               | 普通模式格式化文件，可视模式格式化选区；Markdown 始终格式化全文                                                                                                                      |
 | `gn / gN`、空格 `lj / lk`      | 当前文件诊断前后                                     | 对齐 Neovim `goto_next/goto_prev` 的当前 buffer 语义                                                                                                                                 |
 | `gw`、空格 `lq`                | Problems 面板                                        | 替代 Telescope/loclist                                                                                                                                                               |
-| 空格 `sb / sp / sP`            | 文件内查找、项目替换、替换当前单词                   | `sp` 也支持选区；无 Telescope 模糊逐行列表                                                                                                                                           |
+| 空格 `sb / sp / sP / ss / sS`  | 文件内查找、项目替换、替换当前单词、Search 视图      | `sp` 也支持选区；`ss` / `sS` 打开底部 Search 视图（`sS` 预填当前单词），用于正则、include/exclude 及大量结果；无 Telescope 模糊逐行列表                                                                                                                                           |
 | Ctrl-o、Ctrl-i、空格 `i`       | 返回、前进                                           | VS Code 历史；Ctrl-i 直接由 VS Code 处理                                                                                                                                             |
 | 空格 `tw / th`                 | 切换折行、清除 Vim 搜索高亮                          | `th` 不清除 VS Code 查找框的匹配                                                                                                                                                     |
 
@@ -186,7 +186,7 @@ Outline 单独放在左侧 Secondary Side Bar，文件树留在右侧 Primary Si
 
 编辑器内的 Space 组合全部由 Neovim 解析；原生单个 Space 只记录侧栏是否可见，再一并转发给 Neovim。不要在编辑器内添加原生 `space …` 多段快捷键，否则 VS Code 会截获整个 Space 前缀，使 `空格 gs`、`空格 lr` 等映射失效。侧栏和空编辑组内才使用原生数字组合。`vscode/tests/check-space-prefix.cjs` 可在隔离的真实 VS Code 配置中验证单键转发、`gs`/`lr` 分派及数字聚焦。
 
-Search 独立放在底部 Panel，`,g` / `,G` 会在底部打开搜索。Search 内按 `Esc` 收起面板并返回编辑区；结果列表内还可按 `q` 退出，或按 Tab 返回编辑区并保留搜索面板（输入框内的 `q` / Tab 保持原有输入和导航行为）。此位置同样由用户布局状态保存；新机器对 Search 执行 Move View → New Panel，并将 Panel 位置设为 Bottom。
+Search 独立放在底部 Panel，空格 `ss` / `sS` 会在底部打开搜索；Quick Search 列表中的 **Open in Search View** 也会把结果转到这里。Search 内按 `Esc` 收起面板并返回编辑区；结果列表内还可按 `q` 退出，或按 Tab 返回编辑区并保留搜索面板（输入框内的 `q` / Tab 保持原有输入和导航行为）。此位置同样由用户布局状态保存；新机器对 Search 执行 Move View → New Panel，并将 Panel 位置设为 Bottom。
 
 ### 第二轮补齐的空格映射
 

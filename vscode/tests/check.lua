@@ -92,6 +92,8 @@ for _, item in ipairs({
   { "gn", "editor.action.marker.next" },
   { "gN", "editor.action.marker.prev" },
   { ",F", "workbench.action.quickOpen" },
+  { ",g", "workbench.action.quickTextSearch" },
+  { "<space>ss", "workbench.action.findInFiles" },
   { ",k", "workbench.action.selectTheme" },
   { "ma", "bookmarks.listFromAllFiles" },
   { ",m", "bookmarks.listFromAllFiles" },
@@ -119,6 +121,12 @@ for _, item in ipairs({
   keys(item[1])
   equal(calls[#calls][1], item[2])
 end
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "needle" })
+vim.api.nvim_win_set_cursor(0, { 1, 0 })
+keys(",G")
+equal(calls[#calls], { "workbench.action.quickOpen", { args = { "%needle" } } })
+keys("<space>sS")
+equal(calls[#calls], { "workbench.action.findInFiles", { args = { query = "needle" } } })
 keys("mc")
 equal(calls[#calls], { "runCommands", { args = { commands = { "bookmarksExplorer.focus", "list.focusFirst" } } } })
 keys("cm")
