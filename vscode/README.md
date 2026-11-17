@@ -330,6 +330,20 @@ Source Control 路径展示限制（2026-11-11 核查）：当前 VS Code 原生
 
 终端启动回归可运行 `nvim --headless '+qa!'`。VS Code 中遇到问题，可查看 Output 的 vscode-neovim 日志，或运行 **Neovim: Restart Extension**。
 
+## 焦点丢失排查记录
+
+2026-11-17，`nv [SSH: viking-prod-583]` 窗口出现 Neovim 快捷键全部无效、无法判断焦点位置的现象，当时活动文件为 `nv/auto/README.md`。
+
+排查确认用户设置和快捷键仍软链接到本仓库；Neovim 进程可通过 RPC 响应，处于普通模式且没有阻塞，当前 buffer 与 VS Code 活动文件一致。通过 `require('vscode').eval` 调用 VS Code API 也能正常返回，因此当时未发现 Neovim 进程或与 VS Code 通信卡住的证据。
+
+当次执行 `workbench.action.focusActiveEditorGroup`，并激活 VS Code 窗口，将焦点切回源码编辑区；随后 macOS 辅助功能接口显示焦点位于 `AXTextArea`。遇到相同现象时，可手动恢复：
+
+1. 切回对应的 VS Code 项目窗口。
+2. 按 `Ctrl+Shift+P`，执行 **View: Focus Active Editor Group**。
+3. 按 `Esc` 回到普通模式，再试 `j/k` 和其他 Neovim 快捷键。
+
+最初丢失焦点的触发操作和原焦点位置尚未确认，也尚未收到用户对 `j/k` 恢复的确认；以上记录的是已完成的聚焦操作及接口检查，不代表根因已修复。本次未修改快捷键或运行配置。若复发，先记录前一步操作和当时焦点，再检查 Output 中的 vscode-neovim 日志；不要仅凭快捷键无效就认定 Neovim 已卡死。
+
 ## 回退
 
 1. 在 VS Code 扩展页卸载 VSCode Neovim，安装 VSCodeVim（首次备份记录版本为 1.32.4）。
