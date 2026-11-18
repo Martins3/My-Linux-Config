@@ -100,6 +100,7 @@ for key, command in pairs({
   ["mm"] = "bookmarks.toggle",
   ["mM"] = "bookmarks.toggleLabeled",
   ["<space>fs"] = "workbench.action.files.save",
+  ["<space>dt"] = "workbench.view.debug",
   ["q"] = "workbench.action.closeGroup",
   ["cg"] = "workbench.action.splitEditorRight",
   ["cs"] = "workbench.action.splitEditorDown",

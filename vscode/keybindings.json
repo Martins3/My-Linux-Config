@@ -5,6 +5,11 @@
     "when": "((editorAreaFocus && activeEditorGroupEmpty) || activeEditor == workbench.editors.gettingStartedInput) && !editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen"
   },
   {
+    "key": "space d t",
+    "command": "workbench.view.debug",
+    "when": "!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen"
+  },
+  {
     "key": "q",
     "command": "workbench.action.closeActiveEditor",
     "when": "activeEditor == workbench.editors.gettingStartedInput && !inputFocus && !inQuickOpen"
@@ -326,7 +331,17 @@
     "key": "ctrl+b",
     "command": "vscode-neovim.send",
     "args": "<C-b>",
-    "when": "!editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
+    "when": "!filesExplorerFocus && !editorTextFocus && !inputFocus && !terminalFocus && neovim.init && neovim.mode == normal"
+  },
+  {
+    "key": "ctrl+f",
+    "command": "list.focusPageDown",
+    "when": "filesExplorerFocus && listFocus && !inputFocus"
+  },
+  {
+    "key": "ctrl+b",
+    "command": "list.focusPageUp",
+    "when": "filesExplorerFocus && listFocus && !inputFocus"
   },
   {
     "key": "space 1",
