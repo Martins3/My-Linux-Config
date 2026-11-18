@@ -75,3 +75,23 @@ https://github.com/nvim-focus/focus.nvim
 debugpy 找不到匹配 `aarch64` 的库时，回退到这一个文件。同版本重装会拿到相同的库。 [官方 ARM64 安装包](https://ms-python.gallery.vsassets.io/_apis/public/gallery/publisher/ms-python/extension/debugpy/2026.6.0/assetbyname/Microsoft.VisualStudio.Services.VSIXPackage?targetPlatform=linux-arm64) [debugpy 的库选择逻辑](https://github.com/microsoft/debugpy/blob/main/src/debugpy/_vendored/pydevd/pydevd_attach_to_process/add_code_to_python_process.py)
 
 所以，意思是 vscode 根本就不能正常的在 arm 环境调试吗？
+
+## AWS Remote SSH 集成终端回退到 csh
+
+在 AWS CMH 的 GB300 节点上，起初把 VS Code 远端默认 profile 从 `Bash (AWS)` 改成了 `zsh (cpkg)`。配置已写入，SSH 下单独运行 Zsh 5.9.2 也成功，但 VS Code 新开的终端实际启动的是账户的默认 shell `/bin/csh`。单独运行 Zsh 只验证了可执行文件，检查 VS Code 终端进程才看到它回退到了系统 shell。 [VS Code 的终端 profile 解析](https://github.com/microsoft/vscode/blob/69047191fc427f2f92828279aae1d90d8eeda7ab/src/vs/workbench/contrib/terminal/browser/terminalProfileResolverService.ts)
+
+在 AWS 窗口用 **Preferences: Open Remote Settings (JSON)** 打开 `~/.vscode-server/data/Machine/settings.json`，保留 `zsh (cpkg)` 为默认 profile，把它原来的 `${env:HOME}/.pixi.aarch64/bin/zsh` 换成绝对路径。已有的其他 profile 可以保留。
+
+```json
+{
+  "terminal.integrated.profiles.linux": {
+    "zsh (cpkg)": {
+      "path": "/home/xueshih/.pixi.aarch64/bin/zsh",
+      "args": ["-l"]
+    }
+  },
+  "terminal.integrated.defaultProfile.linux": "zsh (cpkg)"
+}
+```
+
+这次从 `nvl72d199-T03` 写入配置，同一作业的四台计算节点共用 NFS 家目录，逐台确认读到的是同一份设置。改成绝对路径后，在当前 VS Code 窗口用 **Terminal → New Terminal** 新建终端，直接确认远端新进程是 Zsh。排查时可在新开的终端运行 `ps -p $$ -o comm=,args=`，查看实际进程。

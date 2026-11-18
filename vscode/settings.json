@@ -58,11 +58,14 @@
   "testing.saveBeforeTest": true,
   "task.saveBeforeRun": "always",
   "terminal.integrated.profiles.linux": {
+    "bash": {
+      "path": "/bin/bash"
+    },
     "zsh": {
       "path": "zsh"
     }
   },
-  "terminal.integrated.defaultProfile.linux": "zsh",
+  "terminal.integrated.defaultProfile.linux": "bash",
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff"
   },
