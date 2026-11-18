@@ -109,6 +109,8 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 | `Ctrl+u`，松开后按 `c`        | 新建终端组，相当于新建 tmux window                 |
 | `Ctrl+u`，松开后按 `)`        | 终端面板移到右侧后上下分屏；US 键位为 Shift+0      |
 | `Ctrl+u`，松开后按 `(` 或 `"` | 在当前组中新建分屏；US 键位分别为 Shift+9、Shift+' |
+| `Ctrl+u`，松开后按空格        | 在左右和上下排列之间切换分屏                       |
+| `Ctrl+u`，松开后按 `!`        | 将当前分屏移到独立终端组；US 键位为 Shift+1        |
 | `Ctrl+u Ctrl+u`               | 向终端内的程序发送一次原始 Ctrl+u                  |
 | `Ctrl+n / Ctrl+p`             | 下一个/上一个终端组，保留已有映射                  |
 | `Ctrl+t`                      | 收起终端面板；从文件树或编辑器按下时打开并聚焦终端 |
@@ -116,6 +118,8 @@ macOS 下，Hammerspoon 将 VS Code 的 `Ctrl+鼠标左键` 转为 `Command+鼠�
 `Ctrl+u` 是 VS Code 两段式快捷键的前缀，单独按下会等待第二键；输入错误后可按 Escape 取消。`Ctrl+h` 保留给终端内程序，Backspace 仍按原来的方式删除字符。`terminal.integrated.allowChords=true` 允许终端接收前缀，方向切换等命令加入 `commandsToSkipShell`，避免按键被 shell 或终端内程序消费。进入真正的 tmux 时，`Ctrl+u Ctrl+u` 可将前缀送给里面的 tmux；shell 原有的 Ctrl+u 清行首操作也需双按。
 
 原生终端组的分屏是单行或单列，[方向取决于面板位置](https://github.com/microsoft/vscode/blob/main/src/vs/workbench/contrib/terminal/browser/terminalGroup.ts)。`Ctrl+u )` 仅在终端面板内生效：先把整个面板移到右侧，再分屏，已有分屏也会随之上下排列。`(` 和 `"` 保留原生分屏行为，沿用面板当前方向；不支持嵌套二维网格。`Alt+数字` 继续按 macOS 原生项目标签顺序切换 VS Code 项目窗口，不用于终端组编号。这些操作也不提供 tmux 的 detach/attach 会话功能。
+
+空格和 `!` 用于面板里已有分屏的终端组。空格在底部面板的左右排列和右侧面板的上下排列之间切换。拆出分屏时保留原终端进程。VSCode Neovim 就绪时，焦点跟随拆出的终端。
 
 ## 快捷键对照
 

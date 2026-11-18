@@ -75,6 +75,27 @@
     "when": "terminalFocus"
   },
   {
+    "key": "ctrl+u space",
+    "command": "workbench.action.positionPanelRight",
+    "when": "terminalFocus && !terminalEditorFocus && terminalSplitPaneActive && (panelPosition == bottom || panelPosition == top)"
+  },
+  {
+    "key": "ctrl+u space",
+    "command": "workbench.action.positionPanelBottom",
+    "when": "terminalFocus && !terminalEditorFocus && terminalSplitPaneActive && (panelPosition == left || panelPosition == right)"
+  },
+  {
+    "key": "ctrl+u shift+1",
+    "command": "workbench.action.terminal.unsplit",
+    "when": "terminalFocus && !terminalEditorFocus && terminalSplitPaneActive && !neovim.init"
+  },
+  {
+    "key": "ctrl+u shift+1",
+    "command": "vscode-neovim.lua",
+    "args": "require('vscode').eval_async([[const terminal = vscode.window.activeTerminal; if (!terminal) return; await vscode.commands.executeCommand('workbench.action.terminal.unsplit'); if (terminal.exitStatus === undefined) terminal.show();]])",
+    "when": "terminalFocus && !terminalEditorFocus && terminalSplitPaneActive && neovim.init"
+  },
+  {
     "key": "ctrl+u ctrl+u",
     "command": "workbench.action.terminal.sendSequence",
     "args": { "text": "\u0015" },
