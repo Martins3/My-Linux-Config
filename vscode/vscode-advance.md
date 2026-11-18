@@ -67,3 +67,11 @@ https://github.com/nvim-focus/focus.nvim
 ## 从 nvim 到 vscode 的切换算不算是一个工具的进一步的收敛呢?
 如果没有 ai ，基本上不可能实现从 vim 到 vscode 的转换的，
 但是现在确可以在短短数周做出来转换，以至于我不太能区分他们了
+
+## AWS ARM64 上的 VS Code Python attach 调试
+
+在 AWS 的 `aarch64` 节点上，Python Debugger `2026.6.0` 按 PID 附加时报 `Attach to PID failed`。
+微软官方 `linux-arm64` VSIX 里唯一的 Linux PID 注入库是 `attach_linux_amd64.so`，它是 x86-64 ELF，SHA-256 与远端安装的文件一致。
+debugpy 找不到匹配 `aarch64` 的库时，回退到这一个文件。同版本重装会拿到相同的库。 [官方 ARM64 安装包](https://ms-python.gallery.vsassets.io/_apis/public/gallery/publisher/ms-python/extension/debugpy/2026.6.0/assetbyname/Microsoft.VisualStudio.Services.VSIXPackage?targetPlatform=linux-arm64) [debugpy 的库选择逻辑](https://github.com/microsoft/debugpy/blob/main/src/debugpy/_vendored/pydevd/pydevd_attach_to_process/add_code_to_python_process.py)
+
+所以，意思是 vscode 根本就不能正常的在 arm 环境调试吗？
