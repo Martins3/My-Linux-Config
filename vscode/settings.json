@@ -29,6 +29,7 @@
   "editor.cursorBlinking": "solid",
   "terminal.integrated.cursorBlinking": false,
   "terminal.integrated.showExitAlert": false,
+  "terminal.integrated.defaultProfile.osx": "zsh",
   "editor.inlayHints.enabled": "off",
   "accessibility.signalOptions.volume": 0,
   "accessibility.signals.terminalBell": {
@@ -65,7 +66,7 @@
       "path": "zsh"
     }
   },
-  "terminal.integrated.defaultProfile.linux": "bash",
+  "terminal.integrated.defaultProfile.linux": "zsh",
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff"
   },
