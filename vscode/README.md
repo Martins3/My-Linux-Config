@@ -6,13 +6,15 @@
 
 ## 安装与更新
 
-在 macOS 仓库根目录运行 `python3 vscode/install.py`，然后在 VS Code 命令面板执行 **Developer: Reload Window**。
+在仓库根目录运行 `python3 vscode/install.py`（macOS、Linux、Windows 通用，Windows 用 Scoop 的 `python`），然后在 VS Code 命令面板执行 **Developer: Reload Window**。前提是 `code` 和 `nvim` 在 PATH 中，仓库位于 `~/.dotfiles`。
 
-安装器会为 VS Code 设置 `ApplePressAndHoldEnabled=false`，让按住 `h/j/k/l` 连续移动。首次应用此项需要用 **Cmd-Q 完整退出 VS Code 后重新打开**，仅 Reload Window 不够；此设置只作用于 VS Code，不改变其他应用的长按行为。
+`settings.json` 不含机器专属路径，同一文件直接用于三个平台：`nvim` 从 PATH 查找；入口统一写 `~/.dotfiles/vscode/init.lua`，由 Neovim 的 `-u` 展开 `~`（Windows 展开为 `%USERPROFILE%`）；Dev Containers 用 PATH 中的 `podman`。Windows 开启开发者模式时可建软链接，否则安装器改为复制，修改仓库后需重新运行。
 
-安装器备份用户配置、本目录配置和扩展版本，合并设置、快捷键及 Tasks 到仓库源文件，并写入当前机器的 Neovim/入口绝对路径；随后将用户目录的 `settings.json`、`keybindings.json`、`tasks.json` 软链接到本目录同名文件。通过 VS Code CLI 安装 VSCode Neovim、Catppuccin、Remote-SSH、CMake Tools、GitLens、Codex、Python、Pylance、Ruff 和 Tinymist，使用市场默认版本及正常更新机制，再卸载存在冲突的 VSCodeVim。安装器还会删除 Bookmarks 扩展 `package.json` 中书签栏的行内按钮（编辑标签/删除，仍保留在右键菜单），并清除 VS Code 的扩展清单缓存；扩展更新会恢复这些按钮，需重新运行安装器并 Reload Window。Lua 插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立；首次从 `plugins.json` 中的上游地址克隆，不固定提交。已有插件需要更新时，在各自目录运行 `git pull --ff-only`。
+macOS 上安装器会为 VS Code 设置 `ApplePressAndHoldEnabled=false`，让按住 `h/j/k/l` 连续移动。首次应用此项需要用 **Cmd-Q 完整退出 VS Code 后重新打开**，仅 Reload Window 不够；此设置只作用于 VS Code，不改变其他应用的长按行为。
 
-链接建立后，编辑本目录的设置、快捷键或 Tasks 即可由 VS Code 自动读取，无需再次运行安装器；在 VS Code 设置界面中的修改也会写入仓库。Lua/JS 修改仍需重载窗口。新机器或恢复断开的链接时再运行安装器；绝对路径会按当前机器更新。已有 JSONC 注释时安装器拒绝写入，需要手工合并。首次链接保留用户独有设置，冲突项以仓库为准；快捷键按相同按键/条件合并，Tasks 按 label 合并，保留用户自建任务及 inputs。
+安装器备份用户配置、本目录配置和扩展版本，合并设置、快捷键及 Tasks 到仓库源文件（带注释的 `settings.json` 不回写，用户独有项只留在备份中）；随后将用户目录的 `settings.json`、`keybindings.json`、`tasks.json` 软链接到本目录同名文件。通过 VS Code CLI 安装 VSCode Neovim、Catppuccin、Remote-SSH、CMake Tools、GitLens、Codex、Python、Pylance、Ruff 和 Tinymist，使用市场默认版本及正常更新机制，再卸载存在冲突的 VSCodeVim。安装器还会删除 Bookmarks 扩展 `package.json` 中书签栏的行内按钮（编辑标签/删除，仍保留在右键菜单），并清除 VS Code 的扩展清单缓存；扩展更新会恢复这些按钮，需重新运行安装器并 Reload Window。Lua 插件放在 Neovim 数据目录的 `vscode-plugins/`，与终端插件独立；首次从 `plugins.json` 中的上游地址克隆，不固定提交。已有插件需要更新时，在各自目录运行 `git pull --ff-only`。
+
+链接建立后，编辑本目录的设置、快捷键或 Tasks 即可由 VS Code 自动读取，无需再次运行安装器；在 VS Code 设置界面中的修改也会写入仓库。Lua/JS 修改仍需重载窗口。新机器或恢复断开的链接时再运行安装器。安装器可读取带注释的 JSONC。首次链接保留用户独有设置，冲突项以仓库为准；快捷键按相同按键/条件合并，Tasks 按 label 合并，保留用户自建任务及 inputs。
 
 个人项目默认信任：用户设置 `security.workspace.trust.enabled=false` 关闭 Workspace Trust，本地和 Remote SSH 打开项目都无需逐个确认。修改后执行 **Developer: Reload Window**；新机器安装本目录配置后沿用。此设置对所有打开的项目生效，陌生仓库也不会进入 Restricted Mode；如需恢复检查，将其改为 `true`。参见 [Workspace Trust 官方说明](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust#can-i-disable-the-workspace-trust-feature)。
 
@@ -34,7 +36,7 @@ Mac 本机需要安装主扩展 `openai.chatgpt`；`openai.codex-audio` 只提�
 
 在编辑器可视模式选中代码后，依次按 **`,a`** 执行 `chatgpt.addToThread`，把选区加入 VS Code 的 Codex 插件聊天，然后输入问题；仅保留这一项 Codex 自定义快捷键。编辑器内逗号前缀由 Neovim 处理，避免 VS Code 的组合键拦截 `,y` 等剪贴板映射；修改后需重载窗口。普通模式的 `,a` 仍整理 backtrace。
 
-本机 `http.proxy` 使用 `http://10.6.12.95:3128`。当前 Codex 扩展会把此设置传为后台进程的 `HTTP_PROXY`、`HTTPS_PROXY`，修改后重载本地窗口。Remote SSH 主机若不需要代理，在该主机的 **Preferences: Open Remote Settings (JSON)** 中设置 `"http.useLocalProxyConfiguration": false`，让远端使用自己的网络配置；`ipp1-2271` 已设置该项，未配置远端代理。其他 SSH 主机需按各自网络情况设置。参见 [Codex 官方安装说明](https://learn.chatgpt.com/docs/ide)。
+Mac 上的 Codex 需要公司代理 `http://10.6.12.95:3128`，但它只属于这台机器的网络，不写入共享的 `http.proxy`。VS Code 从 Dock/Spotlight 启动时会用登录 shell 解析环境，并设置 `VSCODE_RESOLVING_ENVIRONMENT=1`；`~/data/nv/env/zsh` 只在 macOS 的这一步导出 `HTTP_PROXY`、`HTTPS_PROXY`，扩展进程继承后传给 Codex 后台。集成终端通过 `terminal.integrated.env.osx` 清除这些变量，普通终端不受影响。修改后需完整退出 VS Code 再打开；从已配置代理以外的终端用 `code` 冷启动 VS Code 时不会解析登录环境，Codex 将没有代理。Remote SSH 的远端扩展进程不继承本机环境，使用远端自己的网络配置。参见 [Codex 官方安装说明](https://learn.chatgpt.com/docs/ide)。
 
 当前 Codex 界面启动会预加载约 70 MiB 的前端资源。Mac 的 `~/.ssh/config` 已为 `Host ipp1-2271` 设置 `Compression yes`；相同资源的 SSH 传输测试从 26.9 秒缩短到 10.7 秒。压缩需重新建立 SSH 连接后生效，不需要修改 Codex 扩展文件。
 

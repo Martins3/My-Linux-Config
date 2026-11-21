@@ -1,12 +1,11 @@
 {
-  "http.proxy": "http://10.6.12.95:3128",
   "window.openFoldersInNewWindow": "off",
   "window.nativeTabs": true,
   "window.newWindowDimensions": "maximized",
   "window.restoreFullscreen": false,
   "workbench.startupEditor": "none",
   "workbench.welcomePage.walkthroughs.openOnInstall": false,
-  "dev.containers.dockerPath": "/opt/podman/bin/podman",
+  "dev.containers.dockerPath": "podman",
   "security.workspace.trust.enabled": false,
   "remote.SSH.defaultExtensions": [
     "llvm-vs-code-extensions.vscode-clangd",
@@ -30,6 +29,12 @@
   "terminal.integrated.cursorBlinking": false,
   "terminal.integrated.showExitAlert": false,
   "terminal.integrated.defaultProfile.osx": "zsh",
+  // The Mac proxy is exported only for VS Code (see README); keep it out of terminals.
+  "terminal.integrated.env.osx": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "NO_PROXY": null
+  },
   "editor.inlayHints.enabled": "off",
   "accessibility.signalOptions.volume": 0,
   "accessibility.signals.terminalBell": {
@@ -108,8 +113,10 @@
   "workbench.editor.closeEmptyGroups": false,
   "files.autoSave": "onFocusChange",
   "vscode-neovim.ctrlKeysForInsertMode": ["c", "v"],
-  "vscode-neovim.neovimExecutablePaths.darwin": "/Users/xueshih/.nix-profile/bin/nvim",
-  "vscode-neovim.neovimInitVimPaths.darwin": "/Users/xueshih/.dotfiles/vscode/init.lua",
+  // nvim comes from PATH; nvim expands ~ in the -u path on every platform.
+  "vscode-neovim.neovimInitVimPaths.darwin": "~/.dotfiles/vscode/init.lua",
+  "vscode-neovim.neovimInitVimPaths.linux": "~/.dotfiles/vscode/init.lua",
+  "vscode-neovim.neovimInitVimPaths.win32": "~/.dotfiles/vscode/init.lua",
   "workbench.sideBar.location": "right",
   "workbench.activityBar.location": "hidden",
   "window.commandCenter": false,

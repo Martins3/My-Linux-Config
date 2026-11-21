@@ -1,4 +1,4 @@
-"""Install the macOS VS Code bridge and symlink its configuration."""
+"""Install the VS Code Neovim bridge and symlink its configuration (macOS, Linux, Windows)."""
 
 import datetime
 import json
@@ -8,13 +8,21 @@ import re
 import shutil
 import shlex
 import subprocess
+import sys
 import textwrap
 
 
 ROOT = Path(__file__).resolve().parent
 HOME = Path.home()
-USER = HOME / "Library/Application Support/Code/User"
-CODE = shutil.which("code") or "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+if sys.platform == "darwin":
+    USER = HOME / "Library/Application Support/Code/User"
+elif sys.platform == "win32":
+    USER = Path(os.environ["APPDATA"]) / "Code/User"
+else:
+    USER = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "Code/User"
+CODE = shutil.which("code") or (
+    "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" if sys.platform == "darwin" else None
+)
 
 
 def convert_snippets(source_dir):
@@ -40,7 +48,7 @@ def convert_snippets(source_dir):
                 "description": current[1] if len(current) > 1 else current[0],
             }
 
-        for line in (source_dir / (scope + ".snippets")).read_text().splitlines():
+        for line in (source_dir / (scope + ".snippets")).read_text(encoding="utf-8").splitlines():
             if line.startswith("snippet "):
                 finish()
                 current, body = shlex.split(line[len("snippet "):]), []
@@ -59,7 +67,7 @@ def convert_snippets(source_dir):
 
 def load_friendly_snippets(source_dir):
     """Reuse the same TextMate corpus as terminal Neovim in native VS Code."""
-    manifest = json.loads((source_dir / "package.json").read_text())
+    manifest = json.loads((source_dir / "package.json").read_text(encoding="utf-8"))
     result = {}
     for entry in manifest["contributes"]["snippets"]:
         languages = entry["language"]
@@ -67,7 +75,7 @@ def load_friendly_snippets(source_dir):
             languages = [languages]
         if "cpp" in languages:
             languages = [*languages, "cuda-cpp"]
-        for name, snippet in json.loads((source_dir / entry["path"]).read_text()).items():
+        for name, snippet in json.loads((source_dir / entry["path"]).read_text(encoding="utf-8")).items():
             result[f"friendly.{entry['path']}.{name}"] = {
                 **snippet, "scope": ",".join(languages),
             }
@@ -75,18 +83,70 @@ def load_friendly_snippets(source_dir):
 
 
 def run(*args):
-    return subprocess.run(args, check=True, text=True, capture_output=True).stdout
+    return subprocess.run(
+        args, check=True, text=True, encoding="utf-8", errors="replace", capture_output=True
+    ).stdout
+
+
+_TRAILING_BRACKET = re.compile(r"\s*[}\]]")
+
+
+def strip_jsonc(text):
+    """Remove VS Code JSONC comments and trailing commas, leaving strings untouched."""
+
+    def scan(source, handle):
+        out, i = [], 0
+        while i < len(source):
+            if source[i] == '"':
+                j = i + 1
+                while source[j] != '"':
+                    j += 2 if source[j] == "\\" else 1
+                out.append(source[i:j + 1])
+                i = j + 1
+            else:
+                i = handle(source, i, out)
+        return "".join(out)
+
+    def comments(source, i, out):
+        if source.startswith("//", i):
+            end = source.find("\n", i)
+            return len(source) if end < 0 else end
+        if source.startswith("/*", i):
+            return source.index("*/", i) + 2
+        out.append(source[i])
+        return i + 1
+
+    def commas(source, i, out):
+        if source[i] != "," or not _TRAILING_BRACKET.match(source, i + 1):
+            out.append(source[i])
+        return i + 1
+
+    return scan(scan(text, comments), commas)
+
+
+def load_jsonc(path):
+    return json.loads(strip_jsonc(path.read_text(encoding="utf-8")))
 
 
 def link_config(path, source, value):
-    # Preserve existing user-only entries in the repository before linking.
-    if json.loads(source.read_text()) != value:
-        source.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
+    text = source.read_text(encoding="utf-8")
+    if json.loads(strip_jsonc(text)) != value:
+        if strip_jsonc(text) == text:
+            # Preserve existing user-only entries in the repository before linking.
+            source.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        else:
+            # Rewriting would drop the repository comments; the old user file stays in the backup.
+            print(f"Kept commented {source.name}; entries only in the previous user file are in the backup")
     if path.is_symlink() and path.resolve() == source:
         return
     if path.exists() or path.is_symlink():
         path.unlink()  # main() has already backed up the previous contents.
-    path.symlink_to(source)
+    try:
+        path.symlink_to(source)
+    except OSError:
+        # Windows needs Developer Mode or admin rights for symlinks; rerun the installer after edits.
+        shutil.copy2(source, path)
+        print(f"Copied {source.name}: symlinks are unavailable here")
 
 
 def merge_tasks(current, managed):
@@ -106,13 +166,13 @@ def strip_bookmark_inline_actions(extensions_dir, cache_dir):
     """
     patched = []
     for manifest in sorted(extensions_dir.glob("alefragnani.bookmarks-*/package.json")):
-        data = json.loads(manifest.read_text())
+        data = json.loads(manifest.read_text(encoding="utf-8"))
         menus = data["contributes"]["menus"]
         items = menus.get("view/item/context", [])
         kept = [item for item in items if not item.get("group", "").startswith("inline")]
         if kept != items:
             menus["view/item/context"] = kept
-            manifest.write_text(json.dumps(data, indent="\t", ensure_ascii=False) + "\n")
+            manifest.write_text(json.dumps(data, indent="\t", ensure_ascii=False) + "\n", encoding="utf-8")
             patched.append(manifest)
     if patched:
         # VS Code otherwise keeps serving the old manifest from its scan cache.
@@ -123,41 +183,34 @@ def strip_bookmark_inline_actions(extensions_dir, cache_dir):
 
 def main():
     nvim = shutil.which("nvim")
-    if not nvim or not Path(CODE).is_file():
-        raise SystemExit("Requires macOS VS Code and nvim on PATH")
+    if not nvim or not CODE or not Path(CODE).is_file():
+        raise SystemExit("Requires the VS Code CLI (code) and nvim on PATH")
     USER.mkdir(parents=True, exist_ok=True)
-    # Refuse to discard comments or unrelated settings in JSONC files.
     settings_path = USER / "settings.json"
     keys_path = USER / "keybindings.json"
     tasks_path = USER / "tasks.json"
     snippets_path = USER / "snippets/dotfiles.code-snippets"
     snippets = convert_snippets(ROOT.parent / "nvim/snippets")
-    try:
-        settings = json.loads(settings_path.read_text()) if settings_path.exists() else {}
-        keys = json.loads(keys_path.read_text()) if keys_path.exists() else []
-        tasks = json.loads(tasks_path.read_text()) if tasks_path.exists() else {}
-    except json.JSONDecodeError as exc:
-        raise SystemExit("Existing VS Code configuration contains JSONC; merge manually using README.md") from exc
-    managed_keys = json.loads((ROOT / "keybindings.json").read_text())
+    settings = load_jsonc(settings_path) if settings_path.exists() else {}
+    keys = load_jsonc(keys_path) if keys_path.exists() else []
+    tasks = load_jsonc(tasks_path) if tasks_path.exists() else {}
+    managed_keys = load_jsonc(ROOT / "keybindings.json")
     keys = [k for k in keys if not any(
         k.get("key") == m["key"] and k.get("when") == m.get("when") for m in managed_keys
     )] + managed_keys
-    settings.update(json.loads((ROOT / "settings.json").read_text()))
+    settings.update(load_jsonc(ROOT / "settings.json"))
     try:
-        tasks = merge_tasks(tasks, json.loads((ROOT / "tasks.json").read_text()))
+        tasks = merge_tasks(tasks, load_jsonc(ROOT / "tasks.json"))
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
-    settings.update({
-        "vscode-neovim.neovimExecutablePaths.darwin": nvim,
-        "vscode-neovim.neovimInitVimPaths.darwin": str(ROOT / "init.lua"),
-    })
-    data = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "nvim"
+    # Ask nvim: Windows uses %LOCALAPPDATA%/nvim-data, others XDG data.
+    data = Path(run(nvim, "--clean", "--headless", "--cmd", "lua io.stdout:write(vim.fn.stdpath('data'))", "--cmd", "qa"))
     friendly = data / "vscode-plugins/friendly-snippets"
     if not friendly.exists():
         friendly.parent.mkdir(parents=True, exist_ok=True)
         run("git", "clone", "https://github.com/rafamadriz/friendly-snippets.git", str(friendly))
     snippets = {**load_friendly_snippets(friendly), **snippets}
-    for name, url in json.loads((ROOT / "plugins.json").read_text()).items():
+    for name, url in json.loads((ROOT / "plugins.json").read_text(encoding="utf-8")).items():
         target = data / "vscode-plugins" / name
         if not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -170,7 +223,7 @@ def main():
     for name in ("settings.json", "keybindings.json", "tasks.json"):
         shutil.copy2(ROOT / name, backup / ("repository-" + name))
     extensions = run(CODE, "--list-extensions", "--show-versions")
-    (backup / "extensions.txt").write_text(extensions)
+    (backup / "extensions.txt").write_text(extensions, encoding="utf-8")
     # Install first, so a failed download leaves the current Vim extension intact.
     for extension in (
         "asvetliakov.vscode-neovim",
@@ -192,20 +245,23 @@ def main():
     generated = ROOT / "generated/snippets.code-snippets"
     generated.parent.mkdir(parents=True, exist_ok=True)
     if not generated.exists():
-        generated.write_text("{}\n")
+        generated.write_text("{}\n", encoding="utf-8")
     snippets_path.parent.mkdir(parents=True, exist_ok=True)
     link_config(snippets_path, generated, snippets)
     link_config(settings_path, ROOT / "settings.json", settings)
     link_config(keys_path, ROOT / "keybindings.json", keys)
     link_config(tasks_path, ROOT / "tasks.json", tasks)
-    # macOS otherwise treats held movement keys as accent-menu input.
-    run("defaults", "write", "com.microsoft.VSCode", "ApplePressAndHoldEnabled", "-bool", "false")
+    if sys.platform == "darwin":
+        # macOS otherwise treats held movement keys as accent-menu input.
+        run("defaults", "write", "com.microsoft.VSCode", "ApplePressAndHoldEnabled", "-bool", "false")
     if any(line.lower().startswith("vscodevim.vim@") for line in extensions.splitlines()):
         # CLI has no persistent disable option. Save the version for rollback.
         print(run(CODE, "--uninstall-extension", "vscodevim.vim"))
     if any(line.lower().startswith("davidanson.vscode-markdownlint@") for line in extensions.splitlines()):
         print(run(CODE, "--uninstall-extension", "DavidAnson.vscode-markdownlint"))
-    print(f"Installed. Backup: {backup}\nFully quit and reopen VS Code to apply macOS key repeat.")
+    print(f"Installed. Backup: {backup}")
+    if sys.platform == "darwin":
+        print("Fully quit and reopen VS Code to apply macOS key repeat.")
 
 
 if __name__ == "__main__":
