@@ -33,9 +33,9 @@ require("mason-lspconfig").setup {
 
 -- ccls 不能支持
 -- clangd 在 aarch64 安装有问题
--- 内核优先使用 clice ，没有安装时回退到 ccls
-local kernel_server = vim.fn.executable('clice') == 1 and 'clice' or 'ccls'
-for _, server in ipairs({ kernel_server, 'clangd', 'nixd' }) do
+-- 所有 C/C++ 项目优先使用 clice ，没有安装时内核回退到 ccls ，其他项目回退到 clangd
+local c_servers = vim.fn.executable('clice') == 1 and { 'clice' } or { 'ccls', 'clangd' }
+for _, server in ipairs(vim.list_extend(c_servers, { 'nixd' })) do
   if vim.fn.executable(server) == 1 then
     vim.lsp.enable(server)
   end

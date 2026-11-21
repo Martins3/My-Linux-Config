@@ -24,6 +24,7 @@ end
 
 function M.find_c_root(bufnr)
   return vim.fs.root(bufnr, {
+    "clice.toml",
     "compile_commands.json",
     "compile_flags.txt",
     ".ccls",

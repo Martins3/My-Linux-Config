@@ -8,7 +8,7 @@
   "dev.containers.dockerPath": "podman",
   "security.workspace.trust.enabled": false,
   "remote.SSH.defaultExtensions": [
-    "llvm-vs-code-extensions.vscode-clangd",
+    "clice-io.clice",
     "ms-vscode.cmake-tools",
     "eamodio.gitlens",
     "ms-python.python",
@@ -49,7 +49,7 @@
   "python.analysis.userFileIndexingLimit": -1,
   // Replaces Pylance's defaults, so they are repeated here.
   "python.analysis.exclude": ["**/node_modules", "**/__pycache__", "**/.*", "**/build"],
-  // clangd does the C/C++/CUDA indexing.
+  // clice does the C/C++/CUDA indexing.
   "C_Cpp.intelliSenseEngine": "disabled",
   "files.associations": {
     "*.cuh": "cuda-cpp"

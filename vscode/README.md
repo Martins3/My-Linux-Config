@@ -58,9 +58,9 @@ Nano-vLLM 的一次性环境配置记录：`ipp1-2271:/home/xueshih/data/nano-vl
 
 当前验收目标为 `ssh xueshih@ipp1-2161`，项目 `/home/xueshih/data/nv`，Linux/GCC 13.3。Remote-SSH 已安装，安装器也包含它。通过 Remote-SSH 打开该目录，选择任意当前 C++ 文件，在普通模式按空格 `lr`：先保存，再在远端执行 `g++ -std=c++20 -g <当前文件> -o <同名.out> -lpthread`，编译成功后在源码目录运行。编译和程序输出显示在集成终端，Ctrl-t 收起后保留输出/任务。计算在远端完成，本机负责编辑与操作。
 
-Remote-SSH 的默认扩展列表包含 clangd、CMake Tools、Python、Pylance、Ruff 和 Tinymist。连接远端后，由 VS Code 安装这些扩展，不再维护下载语言服务器或合并远端设置的脚本。
+Remote-SSH 的默认扩展列表包含 clice、CMake Tools、Python、Pylance、Ruff 和 Tinymist。连接远端后，由 VS Code 安装这些扩展，不再维护下载语言服务器或合并远端设置的脚本。
 
-C/C++ 使用官方 clangd 扩展：优先使用环境里的 `clangd`；缺失时按扩展提示安装，或运行 **clangd: Download language server**，更新使用 **clangd: Check for language server update**。参见[官方安装说明](https://github.com/clangd/vscode-clangd#setup)。项目编译参数通过构建系统生成的 `compile_commands.json` 提供；单文件所需参数可使用 `.clangd` 配置，不由安装器猜测 GCC 目录。
+C/C++ 使用 clice 官方扩展 [clice-io.clice](https://marketplace.visualstudio.com/items?itemName=clice-io.clice)，扩展自带 clice 服务，不需要另外安装；安装器会卸载 clangd 扩展，避免两个语言服务同时处理同一个文件。项目编译参数通过构建系统生成的 `compile_commands.json` 提供，按文件追加、删除参数等配置写在项目的 `clice.toml` 中。在 ccls、clangd 中遇到的问题见 [clice](../docs/clice.md)。
 
 `tasks.json` 提供 C/C++/CUDA 单文件编译和运行，以及 Shell、Lua、R、Nix、Yazi、chmod 和 C++ Insights。所有任务都是原生 `process` Task，命令和参数分别声明，路径中的空格、引号由 VS Code 处理。编译是运行任务的依赖，编译失败时不执行旧 `.out`。C++ 使用 C++20，CUDA 使用 C++17；C 保留原编译参数，仅 macOS 去掉不支持的 `-pg`。任务在当前文件目录执行，运行前由 `task.saveBeforeRun=always` 保存文件。
 

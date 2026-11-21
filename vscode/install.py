@@ -230,6 +230,7 @@ def main():
         "Catppuccin.catppuccin-vsc",
         "ms-vscode-remote.remote-ssh",
         "ms-vscode.cmake-tools",
+        "clice-io.clice",
         "openai.chatgpt",
         "alefragnani.Bookmarks",
         "eamodio.gitlens",
@@ -259,6 +260,9 @@ def main():
         print(run(CODE, "--uninstall-extension", "vscodevim.vim"))
     if any(line.lower().startswith("davidanson.vscode-markdownlint@") for line in extensions.splitlines()):
         print(run(CODE, "--uninstall-extension", "DavidAnson.vscode-markdownlint"))
+    if any(line.lower().startswith("llvm-vs-code-extensions.vscode-clangd@") for line in extensions.splitlines()):
+        # clice replaces clangd; both would serve the same C/C++ files.
+        print(run(CODE, "--uninstall-extension", "llvm-vs-code-extensions.vscode-clangd"))
     print(f"Installed. Backup: {backup}")
     if sys.platform == "darwin":
         print("Fully quit and reopen VS Code to apply macOS key repeat.")
