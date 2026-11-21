@@ -1,4 +1,11 @@
-## zellij
+# zellij
+
+为什么不去用 Tmux ，原因是，我现在常年
+同时和几十个 agent 对话， 为了方便跳转，
+tmux 我一般开启两个 session，一个 session 最多 10 个项目，
+多一个 zeelij ，我可以维持更多的 agent 并发。
+
+## 基本
 - https://zellij.dev/documentation/introduction.html
 - https://news.ycombinator.com/item?id=26902430
   - 大家的评价是，技术体系很新
