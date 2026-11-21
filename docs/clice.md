@@ -1,8 +1,12 @@
-# 2026 年在 macOS 上用 clice 阅读 Linux 内核
+# 2026 年 clice
+
+我注意到了这个文章
+https://news.ycombinator.com/item?id=50508715
+读完之后，我感觉是是很尝试一下了，效果非常好，
+已经不用考虑 ccls 和 clangd 了。
 
 在 [ccls 和 clangd 的对比](./ccls-vs-clangd.md) 之后，2026.11 clice 发布了第一个稳定版 v1.0.0。
 本文记录在 macOS (Apple Silicon) 上用 VS Code + Podman dev container + clice 阅读、编译内核的搭建方法，
-以及拿 [issues](https://github.com/Martins3/My-Linux-Config/issues) 中记录的 ccls / clangd 问题逐个验证 clice 的结果。
 
 ## 验证结果
 
@@ -13,7 +17,7 @@
 | [#187](https://github.com/Martins3/My-Linux-Config/issues/187) | 无法搜索到宏 `KVM_SET_CLOCK` | 可以搜索到，引用 `arch/x86/kvm/x86.c:4685` |
 | [#179](https://github.com/Martins3/My-Linux-Config/issues/179) | `trace_array_printk` 找不到所有引用 | `trace_osnoise.c` 中的 2 处都找到，和 grep 一致 |
 | [#118](https://github.com/Martins3/My-Linux-Config/issues/118) | enum 成员 `NR_FILE_PAGES`、`CPUID_7_ECX` 无法 reference | 19 处和 4 处，和 grep 完全一致 |
-| [#118](https://github.com/Martins3/My-Linux-Config/issues/118) | `thread_union::task` 没有引用 | 0 处，grep 确认内核中确实没有使用 |
+| [#118](https://github.com/Martins3/My-Linux-Config/issues/118) | `thread_union::task` 没有引用 | 0 处，grep 确认所有架构中都没有访问 `.task` 成员，`thread_union` 只被当作 `init_thread_union` 的栈地址（汇编、`sizeof`、`.stack`）使用；`thread_union::thread_info` 在 arm64 等选择了 `CONFIG_THREAD_INFO_IN_TASK` 的架构中被 `#ifndef` 去掉，所以不存在 |
 | [#110](https://github.com/Martins3/My-Linux-Config/issues/110) | 数组 designated initializer 中的 enum 找不到 | `NULL_COMPOUND_DTOR` 已经被删除，用同样写法的 `[I(NR_FILE_PAGES)] = "nr_file_pages"` 验证，可以找到 |
 | [#93](https://github.com/Martins3/My-Linux-Config/issues/93) | 匿名 union 成员 `memcg->memsw` | 10 处，和 grep 的差异全部在 `#ifdef CONFIG_MEMCG_V1` 中 |
 | [#93](https://github.com/Martins3/My-Linux-Config/issues/93) | `task_mem` 中 `mm->total_vm` 等跳转 | 正确跳转到 `mm_types.h` |
@@ -45,11 +49,38 @@
   arm64 中 `#define get_user __get_user` 是 object-like 宏，`.get_user = get_pmreg` 在预处理之后确实变成了 `.__get_user`，
   `r->get_user` 同理，所以 hover 和跳转都是宏。
 
-### 没有测试的
+## nvim 中高亮错乱：是 nvim 0.12 的 bug
 
-- [#95](https://github.com/Martins3/My-Linux-Config/issues/95) 高亮问题：只有截图，无法确定具体位置
-- [#131](https://github.com/Martins3/My-Linux-Config/issues/131) [#40](https://github.com/Martins3/My-Linux-Config/issues/40)：已经确认是 telescope / coc 的问题
-- [#189](https://github.com/Martins3/My-Linux-Config/issues/189) [#192](https://github.com/Martins3/My-Linux-Config/issues/192)：和内核无关
+clice 的高亮通过 LSP semantic tokens 提供（支持 full / delta / range 三种请求），
+nvim 用 priority 125 画在 treesitter (100) 之上。
 
-注意，以上结论是在 clice 上验证的，没有用当前版本的 clangd 在同一棵树上重新测试，
-[ccls 和 clangd 的对比](./ccls-vs-clangd.md) 中 clangd 的问题主要是 clangd 13 - 16 时期记录的。
+在 nvim 0.12.4 中打开 `mm/vmscan.c` 这种大文件，等 clice 的 PCH / 索引完成之后，高亮会整体错位。
+直接给 clice 发 `textDocument/semanticTokens/full`，返回的结果是正确的，文件没有修改时 delta 请求返回 0 个 edit；
+但是 nvim 中保存的 token 开头是 `[619,0,3,0,0]`，这其实是 range 请求返回的数据。
+
+原因是 nvim 0.12 的 `semantic_tokens.lua` 中，`mark_dirty` 重置了 `has_full_result`，但是保留了 `result_id`，
+所以 refresh 的时候会同时发出 range 和 delta 两个请求。如果 range 的响应先到，`current_result.tokens` 被替换成 range 的数据，
+之后 delta 的 edit 又被应用到这份数据上，token 就全乱了。
+这个和时序有关，小文件上很难复现。
+
+上游的修复是 [neovim#42356](https://github.com/neovim/neovim/pull/42356)（`fix(lsp): semantic token request/response races`），
+只合入了 master，没有 backport 到 release-0.12，v0.12.6 中依然存在。
+
+解决方法是使用 nightly，在 `nixpkgs/home/tools.nix` 中通过 [neovim-nightly-overlay](https://github.com/nix-community/neovim-nightly-overlay) 安装：
+
+```nix
+neovim-nightly = (builtins.getFlake "github:nix-community/neovim-nightly-overlay").packages.${pkgs.stdenv.hostPlatform.system}.default;
+# ...
+(wrapNeovim neovim-nightly { })
+```
+
+如果不想用 nightly，也可以在 `on_init` 中关闭 delta 请求绕过：
+
+```lua
+on_init = function(client)
+  client.server_capabilities.semanticTokensProvider.full = true
+end,
+```
+
+另外，clice 的 token type 中有一些不是 LSP 标准中的（`primitive`、`plain`、`field`、`directive`、`header`、`typeAlias`），
+colorscheme 没有为这些类型定义高亮组，这部分显示的依然是 treesitter 的颜色。
