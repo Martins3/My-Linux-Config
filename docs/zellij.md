@@ -8,87 +8,99 @@
 zellij --layout /home/martins3/.dotfiles/config/zellij/layout/docs.kdl
 ```
 
-默认布局目录:
-`/home/martins3/.dotfiles/config/zellij/layout`
-
-配置文件:
-`/home/martins3/.dotfiles/config/zellij/config.kdl`
+- layout 目录已经是 `config/zellij/layout`，之后新增布局就放这里。
+- 配置文件: `config/zellij/config.kdl`
 
 ## 当前配置常用入口
 
-- `Ctrl u` 进入兼容 tmux 的前缀模式；连续按两次向 pane 发送原始 Ctrl+u（例如 shell 中的清行首操作），Ctrl+h 原样传给 pane 内的程序
-- `Ctrl u )` 上下分屏（US 键位为 Shift+0）；原 `Ctrl u "` 仍可用
-- `Ctrl u p` 进入 pane mode
-- `Ctrl u t` 进入 tab mode
-- `Ctrl u o` 进入 session mode
-- `Ctrl g` 显示或隐藏 floating panes
-- `Ctrl s` 用 `nvim` 打开当前 pane 的 scrollback
-- `Alt [` / `Alt ]` 切换 swap layout
-- `Alt h/j/k/l` 在 pane 间移动焦点，左右撞到边界时会切 tab
+快捷键尽量与 [tmux.conf](../config/tmux.conf)（含 tmux 默认键）保持一致。`Ctrl u` 进入 tmux 模式，作用等同 tmux 的 prefix。
+
+不需要 prefix 的按键:
+
+| 按键 | tmux | zellij |
+| --- | --- | --- |
+| `Alt 1..9`、`Alt 0` | 切到第 1..10 个 window | 切到第 1..10 个 tab |
+| `Alt h/j/k/l` | 在 pane 间移动 | 同左（撞到边界不会切 tab） |
+| `Ctrl Shift ←/→` | 移动 window 并跟随 | 移动 tab |
+| `Ctrl j` | 切到下一个 session | 切回上一个 session（没有就切到下一个） |
+
+Prefix 按键（`Ctrl u` 后再按）:
+
+| 按键 | 作用 |
+| --- | --- |
+| `Ctrl u` | 向 pane 发送原始 Ctrl+u |
+| `(` | 左右分屏 |
+| `)` / `"` | 上下分屏 |
+| `*` | 新建 floating pane |
+| `c` / `n` / `p` / `l` | 新建 / 下一个 / 上一个 / 最近一个 tab |
+| `1..9` | 切到对应 tab |
+| `,` / `&` / `!` | 重命名 tab / 关闭 tab / 把 pane 拆成新 tab |
+| 方向键 / `o` / `;` | 切 pane / 下一个 pane / 最近一个 pane |
+| `{` / `}` | 与前 / 后一个 pane 交换位置 |
+| `x` / `z` / `Space` | 关闭 pane / 全屏 pane / 下一个布局 |
+| `S` | 同步输入（tmux 中是 synchronize-panes） |
+| `d` / `s` / `w` / `L` / `$` | detach / session 管理器 / session 管理器 / 上一个 session / 重命名 session |
+
+只有 zellij 才有的功能，放在 tmux 里没有绑定或基本不用的键上:
+
+| 按键 | 作用 |
+| --- | --- |
+| `Ctrl u P` | 进入 pane mode（`s` 创建 stacked pane，`i` pin floating pane） |
+| `Ctrl u t` | 进入 tab mode |
+| `Ctrl u O` | 进入 session mode |
+| `Ctrl u r` | 重命名 tab（先清空原名） |
+| `Ctrl u e` | 在 embed 和 floating 之间切换当前 pane |
+| `Ctrl u i` | pin 当前 floating pane |
+| `Ctrl g` | 显示或隐藏 floating panes |
+| `Ctrl s` | 用 `nvim` 打开当前 pane 的 scrollback（代替 copy mode） |
+| `Alt [` / `Alt ]` | 切换 swap layout |
+| `Alt +` / `Alt -` | 调整 pane 大小 |
+| `Alt p` / `Alt Shift p` | pane grouping |
+
+注意：`Ctrl g`、`Ctrl s`、`Alt [`、`Alt ]`、`Alt +`、`Alt -`、`Alt 方向键` 在 tmux 中会直接传给程序，在 zellij 中则会被拦截。
+
+### 与 tmux 的有意差异：不用 copy mode
+
+tmux 用 `prefix v` / `prefix [` 进入 copy-mode-vi，用 `prefix f` 向上搜索。zellij 不再模仿这套功能，而是直接用 `Ctrl s` 把当前 pane 的 scrollback 交给 nvim 打开：
+
+- 搜索、跳转、选择、复制都用 nvim 原生操作（`/`、`?`、`n`、`v`、`y` 等），比 zellij 的 scroll/search mode 更顺手
+- 因此 `Ctrl u [`、`Ctrl u v`、`Ctrl u f` 在 zellij 中不绑定，只用 `Ctrl s`
+- 因为使用了 `clear-defaults=true` 且没有定义 scroll / search mode，zellij 自带的 scroll mode 不可用；鼠标滚轮仍然可以直接滚动
 
 `pane/tab/session` 模式里按 `Esc` 或 `Enter` 返回 normal mode。
 
-## 这次补上的高级特性
+## 高级特性
 
-### 1. Stacked pane
-- `Ctrl u` 然后按 `s`
+### Stacked pane
 
-效果:
+- `Ctrl u P`，然后按 `s`
 
-- 在当前 tab 里创建一个 stacked pane
-- 适合在同一块区域叠多个任务，比如 `htop`、日志、测试输出
+在当前 tab 里创建一个 stacked pane，适合在同一块区域叠多个任务，比如 `htop`、日志、测试输出。
 
-配合使用:
+### Pin floating pane
 
-- `Alt +` / `Alt -` 调整大小
-- `Tab` 或 `o` 切换到下一个 pane
-- `z` 全屏当前 pane
+- 先用 `Ctrl g` 打开 floating 层，或用 `Ctrl u e` 把当前 pane 变成浮动
+- 然后按 `Ctrl u i`
 
-### 2. Pin floating pane
+把当前 floating pane pin 住，适合固定一个小日志窗、监控窗、临时 REPL。
 
-前置:
+### Sync Input
 
-- 先把 pane 变成浮动 pane
-- 可以用 `Ctrl g` 打开 floating 层
-- 或者 `Ctrl u` 然后按 `e`，把当前 pane 在 embed / floating 间切换
+- `Ctrl u S`（tmux 中是同一个键）
+- 或 `Ctrl u t` 后按 `s`
 
-然后:
+当前 tab 里的 pane 同时接收输入，再按一次即关闭。
 
-- `Ctrl p` 然后按 `i`
-- 或者 `Ctrl u` 然后按 `i`
-
-效果:
-
-- 把当前 floating pane pin 住
-- 很适合固定一个小日志窗、监控窗、临时 REPL
-
-### 3. Sync Input
-
-两种用法:
-
-- `Ctrl t` 然后按 `s`
-- `Ctrl u` 然后按 `S`
-
-效果:
-
-- 当前 tab 里的 pane 同时接收输入
-- 再按一次就是关闭
-
-适合场景:
-
-- 多个远程机器执行同一条命令
-- 多个目录同时跑同构操作
-
-### 5. Pane Grouping
+### Pane Grouping
 
 - `Alt Shift p` 开关 group marking
 - `Alt p` 把当前 pane 加入或移出分组
 
 这个功能和 `advanced_mouse_actions true` 配合更自然，适合批量组织一组 pane。
 
-### 6. Session / Layout / Plugin 管理界面
+### Session / Layout / Plugin 管理界面
 
-先按 `Ctrl o` 进入 session mode，然后:
+先按 `Ctrl u O` 进入 session mode，然后:
 
 - `w` 打开 session manager
 - `l` 打开 layout manager
@@ -100,6 +112,40 @@ zellij --layout /home/martins3/.dotfiles/config/zellij/layout/docs.kdl
 
 这些界面都会以 floating plugin 的形式打开。
 
+## Tab 自动命名
+
+zellij 没有 tmux 的 `automatic-rename`，以前用 zsh 的 `chpwd` hook 调用 `zellij action rename-tab` 实现，有几个问题：
+
+- 改的是当前聚焦的 tab，不是 shell 所在的 tab，后台 tab 里的 `cd` 会改错 tab
+- 每次 `cd` 都要启动一个 zellij 进程
+- 手动起的名字会被下一次 `cd` 覆盖
+
+现在改用自己写的后台插件 `config/zellij/tab-namer`，在 `load_plugins` 中加载：
+
+- 用每个 tab 中聚焦 pane 的工作目录的 basename 作为 tab 名，家目录显示为 `~`
+- 目录取自 shell 进程本身（等同 tmux 的 `pane_current_path`），不依赖 shell 配置
+- 只改默认名 `Tab #N` 和插件自己起的名字；用 `Ctrl u ,` 或 `Ctrl u r` 手动改过名的 tab 不再自动改
+- 想恢复自动命名，把 tab 名改成空再回车
+- 重命名 tab 时不会被插件打断
+
+编译（需要 nix，会通过 rustup 安装带 `wasm32-wasip1` target 的 stable 工具链）：
+
+```sh
+~/.dotfiles/config/zellij/tab-namer/build.sh
+```
+
+产物是 `config/zellij/plugins/tab-namer.wasm`，没有提交到仓库。
+
+首次使用需要授权（插件需要读取 tab/pane 信息并修改 tab 名）。后台插件不方便弹出授权界面，在 zellij 里执行一次：
+
+```sh
+zellij action launch-plugin --floating "file:$HOME/.config/zellij/plugins/tab-namer.wasm"
+```
+
+注意这里不能写 `file:~/...`：shell 不会展开 `file:` 后面的 `~`，zellij 命令行也不会，最终会去找 `/~/.config/...`。`config.kdl` 里的 `load_plugins` 由 zellij 自己展开 `~`，可以照常写。
+
+在弹出的浮动 pane 中按 `y` 同意，然后用 `Ctrl u x` 关掉这个 pane。授权会记录在 zellij 的缓存目录中，之后新建的 session 会自动加载插件。
+
 ## 这份配置里我显式打开的行为
 
 - `stacked_resize true`
@@ -108,34 +154,16 @@ zellij --layout /home/martins3/.dotfiles/config/zellij/layout/docs.kdl
   - 开启更完整的鼠标 hover / pane grouping 交互
 
 ## 备注
+- 配置使用 `clear-defaults=true`，没有显式绑定的模式就没有任何按键；scroll / search mode 是有意不配置的，用 `Ctrl s` 代替。
 
-- `Ctrl p` / `Ctrl t` / `Ctrl o` 是这次补回来的原生 mode 入口，你原来那组 `pane { ... }` 绑定现在终于能直接用了。
-- 你的 layout 目录已经是 `config/zellij/layout`，之后新增布局就放这里。
+## 插件
+- https://zellij.dev/news/new-plugin-system/
 
-## 还没做的事
+暂时没有很强的插件需求了
 
-但是估计从 tmux 到 zellij 迁移难度比较大，需要完成如下工作：
-- [ ] 快速切换 session
-- [ ] 使用 ctrl+shift+arrow 移动 tab
-- [ ] 为什么当一个 layout 含有:
-```txt
-    pane size=1 borderless=true {
-      plugin location="zellij:tab-bar"
-    }
-```
-nvim 的启动首先会卡住一下，是谁的问题
-
+## 逐渐解决的问题
+- https://github.com/zellij-org/zellij/issues/2256
+- [无法使用鼠标调整 pane 的大小。](https://github.com/zellij-org/zellij/issues/1262)
+- Alt + hjkl 会直接移动到下一个 tab 中去
 - [x] https://github.com/zellij-org/zellij/issues/1760 这个问题没有解决
   - 打开屏幕的一堆横线，但是很快就被解决了
-  - [ ] 在 nvim 打开的一瞬间，还是存在很多横线
-- [ ] 屏幕切换的时候，中文显示有问题。
-  - 这个问题类似: https://github.com/zellij-org/zellij/issues/2256
-- [ ] [无法使用鼠标调整 pane 的大小。](https://github.com/zellij-org/zellij/issues/1262)
-- [ ] Alt + hjkl 会直接移动到下一个 tab 中去
-
-问题很多，没有时间一个个的修复了，偶尔用用。
-
-真的是相当酷炫啊
-https://zellij.dev/news/new-plugin-system/
-
-只要这个项目不死掉，完全可以切换过去。

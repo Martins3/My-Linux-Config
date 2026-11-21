@@ -28,6 +28,9 @@
 - `prefix Space` : 切换下一个 pane layout
 - `prefix z` : 最大化当前的 pane
 - `prefix !` : 将 pane 转换为 window
+- `prefix S` : 开关同步输入（synchronize-panes）
+
+zellij 的快捷键与这里尽量保持一致，见 [zellij.md](./zellij.md)。
 
 ## copy mode
 

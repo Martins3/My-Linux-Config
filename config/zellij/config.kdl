@@ -62,6 +62,11 @@ keybinds clear-defaults=true {
         bind "Alt 7" { GoToTab 7; SwitchToMode "normal"; }
         bind "Alt 8" { GoToTab 8; SwitchToMode "normal"; }
         bind "Alt 9" { GoToTab 9; SwitchToMode "normal"; }
+        bind "Alt 0" { GoToTab 10; SwitchToMode "normal"; }
+        // tmux: Ctrl+Shift+左/右 调整 window 顺序，Ctrl j 切换 session
+        bind "Ctrl Shift left" { MoveTab "left"; }
+        bind "Ctrl Shift right" { MoveTab "right"; }
+        bind "Ctrl j" { ToggleSession; SwitchToMode "normal"; }
         bind "Alt =" { Resize "Increase"; }
         bind "Alt [" { PreviousSwapLayout; }
         bind "Alt ]" { NextSwapLayout; }
@@ -72,18 +77,19 @@ keybinds clear-defaults=true {
         bind "Alt j" { MoveFocus "down"; }
         bind "Alt k" { MoveFocus "up"; }
         bind "Alt l" { MoveFocus "right"; }
+        // 用 nvim 打开当前 pane 的 scrollback，代替 tmux 的 copy mode
         bind "Ctrl s" { EditScrollback; SwitchToMode "normal"; }
     }
     shared_except "normal" "locked" {
         bind "enter" { SwitchToMode "normal"; }
     }
-    shared_except "normal" "locked" "renametab" "renamepane" {
+    shared_except "normal" "locked" "renametab" "renamepane" "renamesession" {
         bind "esc" { SwitchToMode "normal"; }
     }
     renametab {
         bind "esc" { UndoRenameTab; SwitchToMode "tab"; }
     }
-    shared_among "renametab" "renamepane" {
+    shared_among "renametab" "renamepane" "renamesession" {
         bind "Ctrl c" { SwitchToMode "normal"; }
     }
     renamepane {
@@ -134,38 +140,78 @@ keybinds clear-defaults=true {
             SwitchToMode "normal";
         }
     }
+    // 与 config/tmux.conf 对齐：tmux 有含义的键（含默认键）保持同义，
+    // zellij 独有功能放在 tmux 未使用的键上。
     tmux {
+        // tmux: send-prefix
+        bind "Ctrl u" { Write 21; SwitchToMode "normal"; }
+        // tmux: ( 左右分屏，) 和 " 上下分屏（% 已在 tmux.conf 中解绑）
+        bind "(" { NewPane "right"; SwitchToMode "normal"; }
+        bind ")" { NewPane "down"; SwitchToMode "normal"; }
+        bind "\"" { NewPane "down"; SwitchToMode "normal"; }
+        // tmux: window 相关
+        bind "c" { NewTab; SwitchToMode "normal"; }
+        bind "n" { GoToNextTab; SwitchToMode "normal"; }
+        bind "p" { GoToPreviousTab; SwitchToMode "normal"; }
+        bind "Ctrl n" { GoToNextTab; SwitchToMode "normal"; }
+        bind "Ctrl p" { GoToPreviousTab; SwitchToMode "normal"; }
+        bind "l" { ToggleTab; SwitchToMode "normal"; }
+        bind "1" { GoToTab 1; SwitchToMode "normal"; }
+        bind "2" { GoToTab 2; SwitchToMode "normal"; }
+        bind "3" { GoToTab 3; SwitchToMode "normal"; }
+        bind "4" { GoToTab 4; SwitchToMode "normal"; }
+        bind "5" { GoToTab 5; SwitchToMode "normal"; }
+        bind "6" { GoToTab 6; SwitchToMode "normal"; }
+        bind "7" { GoToTab 7; SwitchToMode "normal"; }
+        bind "8" { GoToTab 8; SwitchToMode "normal"; }
+        bind "9" { GoToTab 9; SwitchToMode "normal"; }
+        bind "," { SwitchToMode "renametab"; }
+        bind "&" { CloseTab; SwitchToMode "normal"; }
+        bind "!" { BreakPane; SwitchToMode "normal"; }
+        bind "w" {
+            LaunchOrFocusPlugin "session-manager" {
+                floating true
+                move_to_focused_tab true
+            };
+            SwitchToMode "normal";
+        }
+        // tmux: pane 相关
         bind "left" { MoveFocus "left"; SwitchToMode "normal"; }
         bind "down" { MoveFocus "down"; SwitchToMode "normal"; }
         bind "up" { MoveFocus "up"; SwitchToMode "normal"; }
         bind "right" { MoveFocus "right"; SwitchToMode "normal"; }
-        bind ")" { NewPane "down"; SwitchToMode "normal"; }
-        bind "\"" { NewPane "down"; SwitchToMode "normal"; }
-        bind "%" { NewPane "right"; SwitchToMode "normal"; }
-        bind "&" { CloseTab; SwitchToMode "normal"; }
-        bind "," { SwitchToMode "renametab"; }
-        bind "[" { SwitchToMode "scroll"; }
-        bind "!" { BreakPane; SwitchToMode "normal"; }
-        bind "c" { NewTab; SwitchToMode "normal"; }
-        bind "d" { Detach; }
-        bind "e" { TogglePaneEmbedOrFloating; SwitchToMode "normal"; }
-        bind "h" { MoveFocus "left"; SwitchToMode "normal"; }
-        bind "i" { TogglePanePinned; SwitchToMode "normal"; }
-        bind "Ctrl u" { Write 21; SwitchToMode "normal"; }
-        bind "j" { MoveFocus "down"; SwitchToMode "normal"; }
-        bind "k" { MoveFocus "up"; SwitchToMode "normal"; }
-        bind "l" { MoveFocus "right"; SwitchToMode "normal"; }
-        bind "n" { GoToNextTab; SwitchToMode "normal"; }
-        // bind "o" { FocusNextPane; }
-        // bind "p" { GoToPreviousTab; SwitchToMode "normal"; }
-        bind "o" { SwitchToMode "session"; }
-        bind "p" { SwitchToMode "pane"; }
-        bind "r" { SwitchToMode "renametab"; TabNameInput 0; }
-        bind "t" { SwitchToMode "tab"; }
-        bind "s" { NewPane "stacked"; SwitchToMode "normal"; }
-        bind "S" { ToggleActiveSyncTab; SwitchToMode "normal"; }
-        bind "x" { CloseFocus; }
+        bind "o" { FocusNextPane; SwitchToMode "normal"; }
+        bind ";" { FocusLastPane; SwitchToMode "normal"; }
+        bind "{" { MovePaneBackwards; SwitchToMode "normal"; }
+        bind "}" { MovePane; SwitchToMode "normal"; }
+        bind "x" { CloseFocus; SwitchToMode "normal"; }
         bind "z" { ToggleFocusFullscreen; SwitchToMode "normal"; }
+        bind "Space" { NextSwapLayout; SwitchToMode "normal"; }
+        bind "*" { NewFloatingPane; SwitchToMode "normal"; }
+        bind "S" { ToggleActiveSyncTab; SwitchToMode "normal"; }
+        // 有意与 tmux 不同：不绑定 tmux copy mode 的 [ / v / f，
+        // 统一用 Ctrl s 在 nvim 中打开 scrollback
+        // tmux: session 相关
+        bind "d" { Detach; }
+        bind "s" {
+            LaunchOrFocusPlugin "session-manager" {
+                floating true
+                move_to_focused_tab true
+            };
+            SwitchToMode "normal";
+        }
+        bind "L" { ToggleSession; SwitchToMode "normal"; }
+        bind "$" { SwitchToMode "renamesession"; SessionNameInput 0; }
+        // zellij 独有：tmux 中未绑定或无实际用途的键
+        bind "P" { SwitchToMode "pane"; }
+        bind "t" { SwitchToMode "tab"; }
+        bind "O" { SwitchToMode "session"; }
+        bind "r" { SwitchToMode "renametab"; TabNameInput 0; }
+        bind "e" { TogglePaneEmbedOrFloating; SwitchToMode "normal"; }
+        bind "i" { TogglePanePinned; SwitchToMode "normal"; }
+    }
+    renamesession {
+        bind "esc" { UndoRenameSession; SwitchToMode "normal"; }
     }
 }
 
@@ -192,6 +238,9 @@ plugins {
 // eg. "file:/path/to/my-plugin.wasm"
 // eg. "https://example.com/my-plugin.wasm"
 load_plugins {
+    // 仿照 tmux automatic-rename，用聚焦 pane 的目录名作为 tab 名
+    // 源码在 config/zellij/tab-namer，执行其中的 build.sh 编译
+    "file:~/.config/zellij/plugins/tab-namer.wasm"
 }
 web_client {
     font "monospace"

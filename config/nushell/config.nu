@@ -65,11 +65,4 @@ alias c = clear
 alias v = ^nvim
 alias gs = ^gitui
 
-# Rename the tab only when the directory changes, including the first prompt.
-if ($env.ZELLIJ? | is-not-empty) {
-    $env.config.hooks.env_change.PWD = ($env.config.hooks.env_change.PWD? | default [] | append {|_, dir|
-        let status = ($env.LAST_EXIT_CODE? | default 0)
-        try { ^zellij action rename-tab ($dir | path basename | default --empty $dir) | ignore }
-        $env.LAST_EXIT_CODE = $status
-    })
-}
+# zellij 的 tab 名由插件 config/zellij/tab-namer 自动维护

@@ -1,0 +1,15 @@
+[package]
+name = "tab-namer"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+zellij-tile = "0.46.0"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+
+# 防止 cargo 把 config/cargo.toml 当成上层 workspace（macOS 文件名不区分大小写）
+[workspace]
