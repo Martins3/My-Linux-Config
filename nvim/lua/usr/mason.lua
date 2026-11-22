@@ -60,3 +60,41 @@ local map = vim.keymap.set
 map({ "n", "x" }, "<space>lf", function()
   require("conform").format { lsp_fallback = true }
 end, { desc = "general format file" })
+
+-- C/C++/CUDA 保存时自动格式化，和 VS Code 的 formatOnSaveMode = modificationsIfAvailable 一致:
+-- 只在工程有 .clang-format 时生效；git 管理的文件只格式化改动的 hunk，避免把整个文件
+-- (例如内核里本来就不符合 .clang-format 的代码) 全部改掉；不在 git 中的文件格式化整个文件。
+-- 临时关闭: :let g:disable_autoformat = 1 或 :let b:disable_autoformat = 1
+vim.api.nvim_create_autocmd("BufWritePre", {
+  pattern = { "*.c", "*.h", "*.cc", "*.cpp", "*.cxx", "*.hh", "*.hpp", "*.hxx", "*.cu", "*.cuh" },
+  callback = function(args)
+    local buf = args.buf
+    if vim.g.disable_autoformat or vim.b[buf].disable_autoformat then
+      return
+    end
+    local name = vim.api.nvim_buf_get_name(buf)
+    if not vim.fs.find({ ".clang-format", "_clang-format" }, { path = vim.fs.dirname(name), upward = true })[1] then
+      return
+    end
+    local conform = require("conform")
+    local ok, hunks = pcall(require("gitsigns").get_hunks, buf)
+    if not ok or hunks == nil then
+      conform.format({ bufnr = buf, timeout_ms = 2000 })
+      return
+    end
+    -- 从下往上格式化，前面 hunk 的行号不会被后面的修改影响
+    for i = #hunks, 1, -1 do
+      local hunk = hunks[i]
+      if hunk.type ~= "delete" and hunk.added.count > 0 then
+        local first = hunk.added.start
+        local last = first + hunk.added.count - 1
+        local last_line = vim.api.nvim_buf_get_lines(buf, last - 1, last, true)[1]
+        conform.format({
+          bufnr = buf,
+          timeout_ms = 2000,
+          range = { start = { first, 0 }, ["end"] = { last, #last_line } },
+        })
+      end
+    end
+  end,
+})

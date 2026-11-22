@@ -75,6 +75,12 @@
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff"
   },
+  // C/C++/CUDA: clice formats with the nearest .clang-format; only changed lines in git repos.
+  "[c][cpp][cuda-cpp]": {
+    "editor.defaultFormatter": "clice-io.clice",
+    "editor.formatOnSave": true,
+    "editor.formatOnSaveMode": "modificationsIfAvailable"
+  },
   "[typst]": {
     "editor.defaultFormatter": "myriad-dreamin.tinymist"
   },

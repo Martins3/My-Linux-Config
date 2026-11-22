@@ -138,6 +138,9 @@ require("lazy").setup({
         lua = { "stylua" },
         python = { "ruff_organize_imports", "ruff_fix", "ruff_format" },
         markdown = { "deno_fmt" },
+        c = { "clang_format" },
+        cpp = { "clang_format" },
+        cuda = { "clang_format" },
       },
       formatters = {
         deno_fmt = {

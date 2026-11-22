@@ -349,6 +349,54 @@ map <leader>d "+d
 
 很多 lsp 内置了格式化能力，但是有的 lsp 不行，对于那些后者，可以通过 [conform.nvim](https://github.com/stevearc/conform.nvim) 来解决。
 
+#### C/C++ 保存时自动格式化
+
+C/C++/CUDA 在 conform 中配置为 `clang_format`，保存时自动格式化，规则是:
+
+1. 只有从文件所在目录向上能找到 `.clang-format` 时才格式化，避免没有配置的工程被按 LLVM 风格改写。
+2. git 管理的文件只格式化改动的 hunk (从 gitsigns 获取)，不在 git 中的文件格式化整个文件。
+
+第 2 点是为了内核这种代码本身就不完全符合 `.clang-format` 的工程：
+如果保存时格式化整个文件，改一行会产生几百行无关的 diff。
+所以这里在 `nvim/lua/usr/mason.lua` 中自己写了 `BufWritePre`，
+效果和 VS Code 的 `"editor.formatOnSaveMode": "modificationsIfAvailable"` 相同。
+
+为什么不是配置一个 option 就可以了？如果接受格式化整个文件，conform 确实只需要一个 option:
+
+```lua
+opts = {
+  formatters_by_ft = { cpp = { "clang_format" } },
+  format_on_save = { timeout_ms = 2000 },
+}
+```
+
+但是只格式化修改的行需要自己写代码:
+
+- VS Code 的 `formatOnSaveMode` 是内置的：它自己和 git 比较得到修改的行，再让 LSP 只格式化这些范围 (`textDocument/rangeFormatting`)。
+- conform 的 `format_on_save` 只能格式化整个文件，`format()` 虽然支持 `range` 参数，但是不知道哪些行被修改过。
+  所以需要从 gitsigns 拿到 hunk，从下往上逐个交给 conform 格式化 (从下往上是为了前面 hunk 的行号不受影响)。
+  conform 的文档中 "Format modified lines" 也是这样实现的。
+
+"没有 `.clang-format` 就不格式化" 这一点其实也可以只用配置实现：
+
+```lua
+formatters = {
+  clang_format = {
+    cwd = require("conform.util").root_file({ ".clang-format", "_clang-format" }),
+    require_cwd = true,
+  },
+},
+```
+
+注意这里调用了 `require("conform.util")`，在 lazy.nvim 中 `opts` 需要写成函数 `opts = function() return { ... } end`，
+否则解析 spec 时 conform 可能还没有加载。
+
+如果不在乎整个文件被格式化 (例如只写自己的工程)，可以删掉 `mason.lua` 中的 `BufWritePre`，换成上面两段配置。
+
+临时关闭: `:let g:disable_autoformat = 1` (全局) 或 `:let b:disable_autoformat = 1` (当前 buffer)。
+
+VS Code 中对应的配置在 `vscode/settings.json` 的 `"[c][cpp][cuda-cpp]"`，由 clice 负责格式化。
+
 ### 重命名
 
 有时候，写了一个函数名，然后多次调用，最后发现函数名的单词写错了，一个个的修改非常的让人窒息。使用 `<space>` `l` `n` 在需要重命名的元素上，即可批量重命名。
