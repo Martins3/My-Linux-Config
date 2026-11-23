@@ -415,7 +415,6 @@ with pkgs;
   stylua
   nasm
   deno # 用于 markdown 格式化
-  # opencode # 还是用 curl 了安装了，这个迭代的太快了
 
   # efm-langserver # 集成 shellcheck
   # lua-language-server
