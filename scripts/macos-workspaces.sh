@@ -12,6 +12,8 @@ dotfiles_dir=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 hotkeys_plist="$HOME/Library/Preferences/com.apple.symbolichotkeys.plist"
 hammerspoon_path="$HOME/.hammerspoon"
 hammerspoon_source="$dotfiles_dir/config/hammerspoon"
+linearmouse_path="$HOME/Library/Application Support/linearmouse/linearmouse.json"
+linearmouse_source="$dotfiles_dir/config/linearmouse/linearmouse.json"
 
 ensure_link() {
     target=$1
@@ -53,6 +55,7 @@ check_shortcut() {
 
 check() {
     check_link "$hammerspoon_path" "$hammerspoon_source"
+    check_link "$linearmouse_path" "$linearmouse_source"
     check_shortcut 1 118 18
     check_shortcut 2 119 19
     check_shortcut 3 120 20
@@ -67,6 +70,7 @@ check() {
 
 apply() {
     ensure_link "$hammerspoon_path" "$hammerspoon_source"
+    ensure_link "$linearmouse_path" "$linearmouse_source"
 
     # Preserve other system shortcuts and keep the boolean/integer plist types.
     temp_dir=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/macos-workspaces.XXXXXX")
@@ -81,6 +85,7 @@ apply() {
     /usr/bin/defaults write com.apple.dock mru-spaces -bool false
     echo "Native desktop shortcuts saved. Sign out and back in if macOS does not apply them immediately."
     echo "Start Hammerspoon, grant Accessibility access, and enable Launch at Login in its menu."
+    echo "Start LinearMouse, grant Accessibility access, and enable Start at login in its settings."
     check
 }
 

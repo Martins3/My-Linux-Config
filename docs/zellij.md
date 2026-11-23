@@ -5,6 +5,11 @@
 tmux 我一般开启两个 session，一个 session 最多 10 个项目，
 多一个 zeelij ，我可以维持更多的 agent 并发。
 
+2026-11-23 实际上，zellij 要比 tmux 好
+1. 可以配合 agent 工作，存在各种提示功能
+2. 拷贝功能
+3. tab 没有编号，我在也不需要手动移动 tab 了
+
 ## 基本
 - https://zellij.dev/documentation/introduction.html
 - https://news.ycombinator.com/item?id=26902430

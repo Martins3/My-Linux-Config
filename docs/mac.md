@@ -193,6 +193,31 @@ Hammerspoon 在 Microsoft Edge 或 Firefox 前台时，将 `Ctrl+滚轮向上` �
 如果启用了 macOS「辅助功能 → 缩放 → 使用滚动手势配合修饰键来缩放」，
 请将其修饰键设为其他键或关闭该选项，避免 Ctrl 滚轮同时触发屏幕缩放。
 
+#### 鼠标与触控板分别设置滚动方向
+
+macOS 的「自然滚动」开关同时作用于触控板和鼠标，系统设置无法分开配置。
+做法是系统保持「自然滚动」开启（触控板使用自然方向），
+再用 [LinearMouse](https://github.com/linearmouse/linearmouse) 只反转鼠标滚轮方向：
+
+```sh
+brew install --cask linearmouse
+```
+
+配置源文件为 `config/linearmouse/linearmouse.json`：对 `category` 为 `mouse` 的设备
+反转垂直和水平滚动，触控板不匹配该条件，不受影响。
+LinearMouse 读取 `~/Library/Application Support/linearmouse/linearmouse.json`，
+由 `scripts/macos-workspaces.sh` 的 `apply` 链接到该文件，`check` 检查链接。
+LinearMouse 在图形界面中保存设置时会解析软链接，直接写回 dotfiles 中的源文件，链接不会被替换。
+配置不支持注释（不支持 JSON5）。
+
+首次启动需在「系统设置 → 隐私与安全性 → 辅助功能」中授权 LinearMouse，
+并在其设置中启用 Start at login。
+验证时分别用鼠标和触控板在同一页面滚动，确认两者都符合预期方向。
+
+上文 Hammerspoon 的 Ctrl 滚轮缩放根据系统「自然滚动」设置决定方向。
+LinearMouse 反转鼠标滚轮后，Hammerspoon 收到的鼠标滚动方向可能也已反转，
+鼠标 Ctrl 滚轮缩放的方向需要实际测试；若方向与预期相反，再在 `init.lua` 中按设备区分处理。
+
 #### 加快按键重复
 
 `~/.dotfiles/scripts/macos-keymap.sh` 还把按键重复间隔设为约 33 毫秒，
