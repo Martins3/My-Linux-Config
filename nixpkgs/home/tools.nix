@@ -422,6 +422,7 @@ with pkgs;
   # marksman # nixos 不可以通过 mason 来安装，有动态库的问题
   # typos-lsp
   # pyright
+  gh
 ]
 
 ++ pkgs.lib.optionals (stdenv.isDarwin) (with pkgs; [
