@@ -214,9 +214,14 @@ LinearMouse 在图形界面中保存设置时会解析软链接，直接写回 d
 并在其设置中启用 Start at login。
 验证时分别用鼠标和触控板在同一页面滚动，确认两者都符合预期方向。
 
-上文 Hammerspoon 的 Ctrl 滚轮缩放根据系统「自然滚动」设置决定方向。
-LinearMouse 反转鼠标滚轮后，Hammerspoon 收到的鼠标滚动方向可能也已反转，
-鼠标 Ctrl 滚轮缩放的方向需要实际测试；若方向与预期相反，再在 `init.lua` 中按设备区分处理。
+LinearMouse 在 HID 层的 event tap 中反转鼠标滚轮，早于 Hammerspoon 的 event tap，
+且不给反转后的事件打标记，因此上文 Ctrl 滚轮缩放收到的鼠标滚动方向已被反转。
+安装 LinearMouse 后实测 Edge 和 Firefox 中鼠标 Ctrl 滚轮缩放方向变反。
+现在 `init.lua` 用 `mouseWheelReversed = true` 标记这一点，并按滚动阶段区分设备：
+触控板手势事件带 `scrollWheelEventScrollPhase`，普通鼠标滚轮为 0，
+只对后者在系统「自然滚动」的基础上再反转一次方向。
+若停用 LinearMouse 或取消其鼠标反转，把 `mouseWheelReversed` 改为 `false`。
+Magic Mouse 这类触摸表面鼠标同样带滚动阶段，会被当作触控板处理。
 
 #### 加快按键重复
 
@@ -318,28 +323,68 @@ https://yanyunfeng.com/article/8
 ## 暂时无法解决的问题
 1. suspend 之后，快捷键消失
 
-### Hammerspoon Reload Config 卡顿（2026-10-29，待排查）
+### Hammerspoon Reload Config 卡顿（2026-10-29 发现，2026-11-24 已解决）
 
-现象：从 Hammerspoon 菜单执行 Reload Config 时，会卡住很长时间。
-尚未记录具体耗时，也未定位到具体应用；暂缓调查。
+现象：从 Hammerspoon 菜单执行 Reload Config（与 `hs.reload()` 相同）时，会卡住很长时间。
+2026-11-24 实测每次约 13.7 秒，Console 停在 `Loading extensions: window.filter`
+之后；偶尔只需约 1 秒。
 
-初步怀疑是 `config/hammerspoon/init.lua` 顶部的
-`hs.window.filter.defaultCurrentSpace` 初始化。重载会重新创建窗口过滤器；
-本机 Hammerspoon 实现中，窗口监听初始化会遍历运行中的应用，通过 macOS
-辅助功能接口查询窗口并注册监听，应用响应慢或接口超时可能拖慢重载。
-这是待验证的推测，尚未确认是本次卡顿的原因。微信 `Ctrl+W`
-映射没有主动枚举窗口。
+原因：`config/hammerspoon/init.lua` 中 VS Code 新窗口自动合并原来使用
+`hs.window.filter.new(false):setAppFilter("Code", ...):subscribe(...)`。
+即使过滤器只关心 VS Code，订阅后 `hs.window.filter` 也会启动全局监听，
+对每个运行中的应用调用 `startAppWatcher()`（Hammerspoon 自带的 `window_filter.lua`）。
+该函数只跳过 `kind() < 0` 的后台进程，其余进程都要执行
+`axuielement.applicationElement(app):attributeNames()` 这一 AX 调用。
+QQ 音乐的 9 个 `com.apple.WebKit.WebContent` 子进程（名称为“QQ音乐”网页内容）`kind()` 为 0，
+且不响应 AX，每个调用约 1.5 秒后超时，合计约 13.5 秒。
+这些进程有时能响应，这就是偶尔很快的原因。
 
-后续排查：
+证据：
 
-- 在窗口过滤器初始化前后记录耗时，并查看 Hammerspoon Console 日志。
-- 若卡顿重现，采集 Hammerspoon 进程调用栈，确认是否阻塞在辅助功能调用，并定位相关应用。
-- 确认瓶颈后，再考虑将 `Ctrl+L` 窗口切换改为按需查询，减少重载时的全量扫描；
-  同时检查当前桌面窗口筛选和切换顺序是否仍符合预期。
+- 逐个计时 `attributeNames()`：这 9 个进程每次都是 1500 ms 左右，其余进程在 1 ms 量级。
+- 重载期间对 Hammerspoon 执行 `sample`：主线程约 10004 个采样中有 9888 个位于
+  `axuielement_getAttributeNames → AXUIElementCopyAttributeNames`。
 
-参考：[hs.window.filter 官方文档](https://www.hammerspoon.org/docs/hs.window.filter.html)
-提示，涉及 Space 的窗口过滤器可能因重新查询窗口列表而出现显著延迟。
-该说明不能单独证明本次重载卡顿的原因。
+处理：去掉 `hs.window.filter`，改为只给 VS Code 挂 `app:newWatcher` 监听 `windowCreated`，
+用 `hs.application.watcher` 处理 VS Code 的启动和退出。需注意两点：
+
+- VS Code 刚启动时挂上的 AX observer 收不到事件（实测启动 1 秒后挂上仍然无效），
+  因此等到 `app:focusedWindow()` 出现再挂，与 `hs.window.filter` 的做法一致。
+- 恢复会话打开的窗口早于 observer 出现，挂上后先执行一次 Merge All Windows。
+
+修改后重载耗时约 0.16 秒（VS Code 运行与否均如此）。验证了重载后新建窗口、
+VS Code 重新启动后恢复的窗口及新建窗口均会合并，`check-vscode-tab-numbers.lua` 通过。
+今后若新增 `hs.window.filter` 的使用，重载会重新变慢；需要窗口事件时优先只监听目标应用。
+
+### 非终端环境中 `hs -c` 不返回（2026-11-24 已查明）
+
+现象：在 Claude Code 等代理的 Bash 工具中执行 `hs -c 'hs.reload()'`，
+命令一直不返回；`hs -t 2 -c 'return 1'` 同样卡住，`-t` 超时也不起作用。
+在终端中手动执行没有这个问题。
+
+原因：`hs` 在 stdin 不是终端时按管道模式处理，先执行 `-c` 的命令，
+再从 stdin 读取要执行的代码，直到 EOF（见 `hs -h` 中 `-c` 的说明）。
+代理的 Bash 工具中 stdin 是一个不会关闭的 unix socket，`hs` 因此一直阻塞在读取上。
+`sample` 卡住的进程，主线程停在 `main → fread → read`。
+`-t` 只限制与 Hammerspoon 之间消息收发的超时，不限制读取 stdin。
+这不是 Hammerspoon 重载的问题：相同环境中重定向 stdin 后，命令立即返回。
+
+| 调用方式 | 结果 |
+| --- | --- |
+| `hs -c 'return 1'`（继承 unix socket stdin） | 卡住 |
+| `hs -c 'return 1' </dev/null` | 立即返回 |
+| `echo \| hs -c 'return 1'` | 立即返回 |
+
+做法：在脚本或代理中调用 `hs` 时显式提供 stdin：
+
+```sh
+hs -c 'hs.reload()' </dev/null
+```
+
+重载期间 Hammerspoon 的消息端口会失效，此时 `hs` 输出
+`message port was invalidated` 等传输错误并以非零状态退出，属于正常现象。
+重载完成前的其他 `hs` 调用会报 `can't access Hammerspoon message port`，
+可循环执行 `hs -t 2 -c 'return 1' </dev/null` 直到成功，以确认重载完成。
 
 ## 没想到 logic tune 是救星，蓝牙鼠标还是不错的
 将加速度调低， 用起来很丝滑了，

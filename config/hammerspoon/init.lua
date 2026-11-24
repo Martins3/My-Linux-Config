@@ -136,16 +136,62 @@ end):start()
 
 -- New VS Code project windows (clab, `code -n`, Open Recent Cmd+Enter) join the native tabs.
 -- This also re-merges a tab moved out with "Move Tab to New Window".
-vscodeWindowMerge = hs.window.filter.new(false)
-    :setAppFilter("Code", { allowRoles = "AXStandardWindow" })
-    :subscribe(hs.window.filter.windowCreated, function()
-        hs.timer.doAfter(0.5, function()
-            local app = hs.application.get("com.microsoft.VSCode")
-            if app then
-                app:selectMenuItem({ "Window", "Merge All Windows" })
-            end
-        end)
+-- Watch VS Code alone instead of using hs.window.filter: a subscribed filter
+-- queries every running app over Accessibility on (re)load, and helpers that
+-- never answer (QQ Music WebContent) cost about 1.5 s each, stalling Reload Config.
+local vscodeBundleID = "com.microsoft.VSCode"
+
+local function mergeVSCodeWindows()
+    hs.timer.doAfter(0.5, function()
+        local current = hs.application.get(vscodeBundleID)
+        if current then
+            current:selectMenuItem({ "Window", "Merge All Windows" })
+        end
     end)
+end
+
+local function watchVSCodeWindows(app)
+    if vscodeWindowMerge then
+        vscodeWindowMerge:stop()
+    end
+    vscodeWindowMerge = app:newWatcher(function(window)
+        if window.subrole and window:subrole() == "AXStandardWindow" then
+            mergeVSCodeWindows()
+        end
+    end)
+    vscodeWindowMerge:start({ hs.uielement.watcher.windowCreated })
+end
+
+-- An observer attached before VS Code finishes launching never receives events;
+-- wait for its first focused window, as hs.window.filter does.
+local function watchVSCodeWhenReady(app, attempt)
+    if app:focusedWindow() or attempt >= 30 then
+        watchVSCodeWindows(app)
+        -- Windows restored at launch appeared before the observer existed.
+        mergeVSCodeWindows()
+        return
+    end
+    hs.timer.doAfter(0.5, function()
+        watchVSCodeWhenReady(app, attempt + 1)
+    end)
+end
+
+vscodeAppWatcher = hs.application.watcher.new(function(_, event, app)
+    if not app or app:bundleID() ~= vscodeBundleID then
+        return
+    end
+    if event == hs.application.watcher.launched then
+        watchVSCodeWhenReady(app, 1)
+    elseif event == hs.application.watcher.terminated and vscodeWindowMerge then
+        vscodeWindowMerge:stop()
+        vscodeWindowMerge = nil
+    end
+end):start()
+
+local runningVSCode = hs.application.get(vscodeBundleID)
+if runningVSCode then
+    watchVSCodeWindows(runningVSCode)
+end
 
 
 -- Linux copy/paste/cut/find shortcuts in GUI apps; terminal Control keys pass through.
@@ -270,6 +316,9 @@ end):start()
 -- Ctrl+wheel page zoom in Edge and Firefox, with reversed direction.
 -- Undo macOS natural scrolling so physically rolling up zooms out.
 local browserNaturalScroll = hs.settings.get("com.apple.swipescrolldirection") ~= false
+-- LinearMouse (config/linearmouse/linearmouse.json) reverses mouse wheels at the
+-- HID tap, before this tap sees them, so their delta is no longer natural.
+local mouseWheelReversed = true
 local browserLastZoomTime = 0
 browserControlScroll = hs.eventtap.new({
     hs.eventtap.event.types.scrollWheel,
@@ -292,7 +341,13 @@ browserControlScroll = hs.eventtap.new({
     if delta == 0 then
         return false
     end
-    if browserNaturalScroll then
+    -- Trackpad gestures carry a scroll phase; plain mouse wheels do not.
+    local naturalScroll = browserNaturalScroll
+    if mouseWheelReversed
+        and event:getProperty(properties.scrollWheelEventScrollPhase) == 0 then
+        naturalScroll = not naturalScroll
+    end
+    if naturalScroll then
         delta = -delta
     end
 
