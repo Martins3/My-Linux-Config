@@ -361,7 +361,7 @@ with pkgs;
   # bat # better cat
   # procs # better ps ，但是 ps 才是 yyds
   tokei # 代码统计工具，比 cloc 性能好
-  zellij # tmux 替代品
+  unstable.zellij
   # kvmtool
   # just # 在对应的目录中自定义执行命令
   # (import (fetchTarball https://install.devenv.sh/latest)).default # 浪费人生宝贵的 2h ，不明觉厉
