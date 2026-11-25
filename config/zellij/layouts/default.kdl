@@ -1,9 +1,7 @@
+// 新会话的默认布局：顶部 tab-bar，不要 status-bar
 layout {
     pane size=1 borderless=true {
         plugin location="zellij:tab-bar"
     }
     pane
 }
-
-session_name "martins3 yyds"
-attach_to_session true

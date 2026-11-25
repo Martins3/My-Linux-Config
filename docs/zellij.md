@@ -17,10 +17,12 @@ tmux 我一般开启两个 session，一个 session 最多 10 个项目，
 
 启动一个新的布局:
 ```bash
-zellij --layout /home/martins3/.dotfiles/config/zellij/layout/docs.kdl
+zellij --layout <name>   # 在 config/zellij/layouts/<name>.kdl 中查找
 ```
 
-- layout 目录已经是 `config/zellij/layout`，之后新增布局就放这里。
+- layout 放在 `config/zellij/layouts`，这是 zellij 默认的 layout 目录，因此 `config.kdl` 不需要设置 `layout_dir`。
+  不要把 `layout_dir` 写成相对路径，它是相对启动 zellij 时的 cwd 解析的，不是相对配置目录。
+- `layouts/default.kdl` 是新会话的默认布局。
 - 配置文件: `config/zellij/config.kdl`
 
 ## 当前配置常用入口
@@ -157,6 +159,43 @@ zellij action launch-plugin --floating "file:$HOME/.config/zellij/plugins/tab-na
 注意这里不能写 `file:~/...`：shell 不会展开 `file:` 后面的 `~`，zellij 命令行也不会，最终会去找 `/~/.config/...`。`config.kdl` 里的 `load_plugins` 由 zellij 自己展开 `~`，可以照常写。
 
 在弹出的浮动 pane 中按 `y` 同意，然后用 `Ctrl u x` 关掉这个 pane。授权会记录在 zellij 的缓存目录中，之后新建的 session 会自动加载插件。
+
+## Session 序列化与恢复（resurrect）
+
+相当于 tmux 的 tmux-resurrect + tmux-continuum，但是内置且默认开启（`config.kdl` 中 `session_serialization` 未关闭）。
+
+- zellij 定期（`serialization_interval`）把每个 pane 的前台进程记成 `command`，写到
+  `~/Library/Caches/org.Zellij-Contributors.Zellij/contract_version_1/session_info/<hash>/session-layout.kdl`
+- 非正常结束的 session 会在 `zellij ls` 中显示为 `EXITED - attach to resurrect`，例如：
+  - `Ctrl q` 退出（结束整个 session，但不会先逐个关闭 pane）
+  - `zellij kill-session <name>`
+  - 机器重启、注销，zellij server 崩溃
+  - 升级 zellij 版本（旧版本的 server 退出后，会话只能靠序列化文件恢复）
+- 关闭终端窗口只是 detach，不会变成 `EXITED`；逐个 exit 所有 pane 也基本不需要恢复。
+
+恢复时所有命令 pane 都带 `start_suspended true`，会显示:
+
+```
+Waiting to run: /bin/bash /Users/xueshih/.local/share/ssh-tunnel-monitor/claude-launch.sh
+<ENTER> run, <ESC> drop to shell, <Ctrl-c> exit
+```
+
+这是安全保护，避免恢复时自动重跑 `rm`、部署脚本之类的命令。`Enter` 执行，`Esc` 丢弃命令进入 shell，`Ctrl-c` 关闭 pane。
+与 tmux-resurrect 的区别：tmux-resurrect 只自动恢复白名单程序（vim、less、man 等），zellij 记录所有命令但一律先暂停。
+
+新建 session 也出现这个提示，通常是因为名字和某个 `EXITED` session 相同（`zellij attach -c <name>` 或 session manager 里输入的名字），实际上是在恢复旧 session。
+判断依据：恢复出来的 session 使用的是旧布局（例如带 status-bar），而不是 `layouts/default.kdl`。
+
+处理方式：
+
+```bash
+zellij ls                                  # 查看 EXITED session
+zellij delete-session <name>               # 删除不需要的（或 zellij delete-all-sessions）
+zellij attach <name> --force-run-commands  # 恢复时直接运行命令，不提示
+```
+
+- 不需要恢复功能：`config.kdl` 中设置 `session_serialization false`，代价是 kill / 重启 / 升级后无法找回布局
+- 只想记住部分命令（类似 tmux-resurrect 的白名单）：用 `post_command_discovery_hook` 改写被记录的命令
 
 ## 这份配置里我显式打开的行为
 
