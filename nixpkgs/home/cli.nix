@@ -11,6 +11,10 @@ in
   home.stateVersion = "23.11";
   home.username = builtins.getEnv "USER";
   home.homeDirectory = builtins.getEnv "HOME";
+  # 2026-11-25
+  # 解决，SSH 直接执行命令时，zsh 不读取登录 shell 的 PATH 配置 的问题件
+  # 我不太确认这个问题是不是该如此解决
+  home.sessionPath = [ "${config.home.profileDirectory}/bin" ];
 
 
   home.packages = import ./tools.nix { inherit pkgs; };
