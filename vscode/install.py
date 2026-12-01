@@ -235,7 +235,7 @@ def main():
         "alefragnani.Bookmarks",
         "eamodio.gitlens",
         "ms-python.python",
-        "ms-python.vscode-pylance",
+        "astral-sh.ty",
         "charliermarsh.ruff",
         "myriad-dreamin.tinymist",
         "esbenp.prettier-vscode",
@@ -263,6 +263,9 @@ def main():
     if any(line.lower().startswith("llvm-vs-code-extensions.vscode-clangd@") for line in extensions.splitlines()):
         # clice replaces clangd; both would serve the same C/C++ files.
         print(run(CODE, "--uninstall-extension", "llvm-vs-code-extensions.vscode-clangd"))
+    if any(line.lower().startswith("ms-python.vscode-pylance@") for line in extensions.splitlines()):
+        # ty replaces Pylance; the Python extension pack would otherwise keep it around.
+        print(run(CODE, "--uninstall-extension", "ms-python.vscode-pylance"))
     print(f"Installed. Backup: {backup}")
     if sys.platform == "darwin":
         print("Fully quit and reopen VS Code to apply macOS key repeat.")

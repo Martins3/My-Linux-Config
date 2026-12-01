@@ -12,7 +12,7 @@
     "ms-vscode.cmake-tools",
     "eamodio.gitlens",
     "ms-python.python",
-    "ms-python.vscode-pylance",
+    "astral-sh.ty",
     "charliermarsh.ruff",
     "myriad-dreamin.tinymist",
     "esbenp.prettier-vscode"
@@ -45,10 +45,10 @@
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
-  "python.analysis.diagnosticMode": "openFilesOnly",
-  "python.analysis.userFileIndexingLimit": -1,
-  // Replaces Pylance's defaults, so they are repeated here.
-  "python.analysis.exclude": ["**/node_modules", "**/__pycache__", "**/.*", "**/build"],
+  // Python language server is ty (astral-sh.ty), same as Neovim; Pylance is not installed.
+  // The Python extension stays for interpreters, terminals, run and tests.
+  "python.languageServer": "None",
+  "ty.diagnosticMode": "openFilesOnly",
   // clice does the C/C++/CUDA indexing.
   "C_Cpp.intelliSenseEngine": "disabled",
   "files.associations": {
