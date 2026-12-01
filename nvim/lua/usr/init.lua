@@ -1,4 +1,5 @@
 require("usr.options")
+require("usr.ts_highlighter_leak") -- 0.12.x: markdown 每次 reload 泄漏一个 highlighter，见文件内说明
 require("usr.rustaceanvim")
 require("usr.lazy")
 require("usr.mason")

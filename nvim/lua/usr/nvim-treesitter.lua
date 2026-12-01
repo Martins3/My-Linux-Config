@@ -6,7 +6,8 @@ end
 
 require("nvim-treesitter").setup({})
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "markdown", "c", "cpp", "cuda", "sh", "python" },
+  -- markdown 不在这里：nvim 自带的 ftplugin/markdown.lua 已经会 start()，重复 start 只会多建一个 highlighter
+  pattern = { "c", "cpp", "cuda", "sh", "python" },
   callback = function()
     vim.treesitter.start()
   end,
