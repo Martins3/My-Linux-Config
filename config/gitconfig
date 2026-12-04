@@ -31,18 +31,19 @@
 	commit = "commit %h (\"%s\")"
 	fixes = "Fixes: %h (\"%s\")"
 
-[sendemail]
-	smtpencryption = "tls"
-	smtpserver = "smtp.googlemail.com"
-	smtpserverport = 587
-	smtpuser = "xueshi.hu@smartx.com"
+# [sendemail]
+# 	smtpencryption = "tls"
+# 	smtpserver = "smtp.googlemail.com"
+# 	smtpserverport = 587
+# 	smtpuser = "xueshi.hu@smartx.com"
+# 
+# [sendemail "linux"]
+# 	cccmd = "/home/martins3/core/linux/scripts/get_maintainer.pl --nogit --nogit-fallback --norolestats --nom"
+# 	tocmd = "/home/martins3/core/linux/scripts/get_maintainer.pl --nogit --nogit-fallback --norolestats --nol"
 
-[sendemail "linux"]
-	cccmd = "/home/martins3/core/linux/scripts/get_maintainer.pl --nogit --nogit-fallback --norolestats --nom"
-	tocmd = "/home/martins3/core/linux/scripts/get_maintainer.pl --nogit --nogit-fallback --norolestats --nol"
 
 [user]
-	email = "xueshi.hu@smartx.com"
+	email = "xueshih@nvidia.com"
 	name = "Xueshi Hu"
 
 # 不同的机器有不同的 git proxy 的方法

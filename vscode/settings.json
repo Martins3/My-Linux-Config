@@ -52,6 +52,7 @@
   "ty.diagnosticMode": "openFilesOnly",
   // clice does the C/C++/CUDA indexing.
   "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.enable": false,
   "files.associations": {
     "*.cuh": "cuda-cpp"
   },
