@@ -919,6 +919,42 @@
     "when": "activeWebviewPanelId == markdown.preview && !inputFocus && !inQuickOpen"
   },
   {
+    "key": "h",
+    "command": "list.collapse",
+    "when": "referenceSearchVisible && listFocus && !inputFocus && treeElementCanCollapse"
+  },
+  {
+    "key": "h",
+    "command": "runCommands",
+    "args": {
+      "commands": [
+        "list.focusParent",
+        "list.collapse"
+      ]
+    },
+    "when": "referenceSearchVisible && listFocus && !inputFocus && !treeElementCanCollapse && treeElementHasParent"
+  },
+  {
+    "key": "l",
+    "command": "list.expand",
+    "when": "referenceSearchVisible && listFocus && !inputFocus && (treeElementCanExpand || treeElementHasChild)"
+  },
+  {
+    "key": "enter",
+    "command": "list.toggleExpand",
+    "when": "referenceSearchVisible && listFocus && !inputFocus && (treeElementCanExpand || treeElementCanCollapse)"
+  },
+  {
+    "key": "o",
+    "command": "list.toggleExpand",
+    "when": "referenceSearchVisible && listFocus && !inputFocus && (treeElementCanExpand || treeElementCanCollapse)"
+  },
+  {
+    "key": "o",
+    "command": "revealReference",
+    "when": "referenceSearchVisible && listFocus && !inputFocus && !treeElementCanExpand && !treeElementCanCollapse"
+  },
+  {
     "key": "q",
     "command": "closeReferenceSearch",
     "when": "(referenceSearchVisible || inReferenceSearchEditor) && (!inputFocus || (editorTextFocus && neovim.mode == normal))"

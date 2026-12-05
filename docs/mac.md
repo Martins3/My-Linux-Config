@@ -386,6 +386,26 @@ hs -c 'hs.reload()' </dev/null
 重载完成前的其他 `hs` 调用会报 `can't access Hammerspoon message port`，
 可循环执行 `hs -t 2 -c 'return 1' </dev/null` 直到成功，以确认重载完成。
 
+### LinearMouse 与 Logi Tune 冲突导致 MX Master 3S 滚轮失效（2026-12-05 已查明）
+
+现象：运行 LinearMouse（v0.13.0）期间，蓝牙连接的 Logitech MX Master 3S B（VID `0x046D`、PID `0xB035`）滑轮完全无响应；退出 LinearMouse 后（无需重启鼠标）滚轮立刻恢复。
+
+原因：
+
+- `LogiTuneAgent` 通过 BLE GATT 私有特征 `00010001-0000-1000-8000-011F2000046D`（handle `0x0044`/`0x0045`）将 MX Master 3S 的 HiRes 滚轮设为 HID++ 软件接管模式（日志：`Set Scroll Wheel reporting to: ON`）。在该模式下，滚轮不再发标准 HID 滚轮报告，只发 HID++ 通知包（`ReportID = 0x11`），由 `LogiTuneAgent` 收到后再调用 `CGEventPost` 注入滚轮事件。
+- LinearMouse 0.13.0 启动时会通过 `IOHIDDeviceSetReport` 向鼠标 HID++ 输出通道（handle `0x0030`）发送电量查询，同时 `GATTBatteryMonitor` 通过 `CoreBluetooth` 连接同一个 BLE 外设，干扰了 `LogiTuneAgent` 的事件注入链路。
+
+证据：
+
+- 实测在 LinearMouse 运行期间滚动滑轮，IOKit 层抓到 25 条 `ReportID = 0x11` 的罗技 HID++ 滚轮报告（`11 ff 0f 00 ...`），但系统 `cghidEventTap` 和 `cgSessionEventTap` 均收到 0 条 `scrollWheel` 事件；Hammerspoon 的 `scrollWheel` event tap 从 LinearMouse 启动时刻起再未收到过任何滚轮事件。
+- 此前 2026-11-30 的排查中，LinearMouse 的 HID 级全局键盘 event tap 也与 Ghostty + 豆包输入法偶发 3 秒吞键卡顿强相关（退出 LinearMouse 后卡顿归零）。
+
+处理：
+
+- 停用 LinearMouse，直接在 Logi Tune 中为 MX Master 3S 开启滚轮方向反转（`LogiTuneBackEndLogs.log` 确认：`Set HiRes Wheel reporting to: ON, inversion: ON`），触控板仍保持 macOS「自然滚动」。
+- `config/hammerspoon/init.lua` 中的 `mouseWheelReversed = true` 继续保持 `true`（MX Master 3S 滚轮方向仍已反转）。
+- 第二只 VGN 鼠标的说明：VGN / ATK 官方驱动（V HUB 桌面版及网页版 `hub.atk.pro`）不提供硬件级滚轮反转选项，且桌面端仅支持 Windows、网页版不支持蓝牙。若后续同时使用 VGN 鼠标并需要单独反转滚轮，可在 `config/hammerspoon/init.lua` 中只监听 `scrollWheel` 反转非罗技鼠标（跳过带 `scrollWheelEventScrollPhase` 的触控板事件，并排除 MX Master 3S / `LogiTuneAgent` 注入的事件以免二次反转），避免重新引入 LinearMouse。
+
 ## 没想到 logic tune 是救星，蓝牙鼠标还是不错的
 将加速度调低， 用起来很丝滑了，
 
