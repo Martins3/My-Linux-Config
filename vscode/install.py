@@ -239,6 +239,7 @@ def main():
         "charliermarsh.ruff",
         "myriad-dreamin.tinymist",
         "esbenp.prettier-vscode",
+        "mads-hartmann.bash-ide-vscode",
     ):
         print(run(CODE, "--install-extension", extension))
     for manifest in strip_bookmark_inline_actions(HOME / ".vscode/extensions", USER.parent / "CachedProfilesData"):

@@ -16,7 +16,8 @@
     "astral-sh.ty",
     "charliermarsh.ruff",
     "myriad-dreamin.tinymist",
-    "esbenp.prettier-vscode"
+    "esbenp.prettier-vscode",
+    "mads-hartmann.bash-ide-vscode"
   ],
   "remote.SSH.useExecServer": false,
   "remote.SSH.remotePlatform": {
