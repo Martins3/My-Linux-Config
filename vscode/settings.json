@@ -101,6 +101,10 @@
       "strings": "off"
     }
   },
+  "[json][jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features",
+    "editor.formatOnSave": false
+  },
   "editor.wordWrap": "off",
   "editor.renderLineHighlight": "line",
   "editor.occurrencesHighlight": "off",
