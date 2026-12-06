@@ -42,8 +42,8 @@
   "accessibility.signals.terminalBell": {
     "sound": "off"
   },
-  "python-envs.terminal.autoActivationType": "command",
-  "python.terminal.activateEnvironment": true,
+  "python-envs.terminal.autoActivationType": "off",
+  "python.terminal.activateEnvironment": false,
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
