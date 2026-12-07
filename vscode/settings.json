@@ -75,6 +75,7 @@
     }
   },
   "terminal.integrated.defaultProfile.linux": "zsh",
+  "editor.formatOnSave": false,
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff"
   },
