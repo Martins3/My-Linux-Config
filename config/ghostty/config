@@ -108,3 +108,8 @@ keybind = ctrl+shift+t=new_tab
 window-decoration = auto
 macos-titlebar-style = tabs
 macos-window-buttons = hidden
+
+# 4. macOS 中文输入法下，Ghostty 的 Kitty Keyboard Protocol 路径会丢弃 Ctrl+u，
+# 导致 Zellij 无法进入 tmux 模式。用物理键名 key_u 直接发送 0x15，既保留 KKP（如 Shift+Enter），
+# 又让中文输入法下按 Ctrl+u 的行为与 tmux 一致。
+keybind = ctrl+key_u=text:\x15
