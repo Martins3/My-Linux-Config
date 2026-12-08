@@ -91,3 +91,4 @@ alias tm="tmux attach -d || tmux"
 
 alias gsy="$HOME/.dotfiles/scripts/commit.sh"
 alias work="$HOME/.dotfiles/scripts/create-worktree.sh"
+alias mac_natural_scroll="$HOME/.dotfiles/scripts/macos-toggle-natural-scroll.sh"
