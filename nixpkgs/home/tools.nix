@@ -337,7 +337,6 @@ with pkgs;
     ]
   ))
   uv # 似乎现在大家更加推荐使用这个作为 python 的包管理器
-  ruff # python linter/formatter，替代 black/autopep8
   # perl
   # man-db
   # man-pages
