@@ -7,13 +7,11 @@ from dataclasses import dataclass
 # (分组, 是否展开子进程, 未运行时是否显示)
 GROUPS = [
     ("nvim", True, True),
-    ("vscode", False, True),
+    ("vscode", False, False),
     ("chrome", False, False),
     ("edge", False, False),
     ("firefox", False, False),
     ("safari", False, False),
-    # WebKit XPC 及 Safari 系统服务由 Safari、Mail 等所有 WebKit 应用共享，单独统计
-    ("webkit", False, False),
 ]
 
 # 其他程序按内存列出前几名
@@ -68,8 +66,6 @@ def classify(args: str) -> tuple[str | None, str]:
         return "firefox", app
     if re.match(r"[^ ]*/Safari\.app/", args):
         return "safari", app
-    if app.startswith(("com.apple.WebKit.", "com.apple.Safari")):
-        return "webkit", app
     if base == "node":
         return None, node_name(args)
     return None, base
