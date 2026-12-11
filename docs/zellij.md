@@ -160,6 +160,11 @@ zellij action launch-plugin --floating "file:$HOME/.local/share/zellij/plugins/t
 
 在弹出的浮动 pane 中按 `y` 同意，然后用 `Ctrl u x` 关掉这个 pane。授权会记录在 zellij 的缓存目录中，之后新建的 session 会自动加载插件。
 
+只有 `load_plugins` 加载的才是真正的后台插件，不属于任何 tab。用 `zellij pipe --plugin ...` 或 `launch-plugin` 临时加载的插件会挂在当时聚焦的 tab 里（`zellij action dump-layout` 能看到一个隐藏的 floating pane），关掉这个 tab 插件就没了。
+`load_plugins` 在每次有 client attach 时加载。插件文件缺失时 attach 的 session 不会自动补上，补上文件后 detach（`Ctrl u d`）再 attach 即可，不需要新开 session。
+
+脚本里用 `zellij action` 时一定要带 `-s <session>`：`ZELLIJ_SESSION_NAME` 环境变量不起作用，不带 `-s` 会作用到当前 session。
+
 ## Session 序列化与恢复（resurrect）
 
 相当于 tmux 的 tmux-resurrect + tmux-continuum，但是内置且默认开启（`config.kdl` 中 `session_serialization` 未关闭）。

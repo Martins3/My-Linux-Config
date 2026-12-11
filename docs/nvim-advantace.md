@@ -522,3 +522,20 @@ https://neovim.io/doc/user/gui/#remote-ssh
 https://code.visualstudio.com/docs/remote/tunnels
 
 vscode cli 就是用于 remote 的吗?
+
+## 为什么保留 `nvim/10k.txt` 用于英文单词补全
+
+目前英文单词补全通过 `octaltree/cmp-look` 实现，配置在 `nvim/lua/usr/cmp.lua` 中指定 `dict = "$HOME/.dotfiles/nvim/10k.txt"`（约 8810 个高频常用词）。
+
+评估过移除 `nvim/10k.txt` 的几种替代方案后，继续保留是最省心且效果最好的做法：
+
+1. **去掉 `dict` 选项，回退系统词典（`/usr/share/dict/words`）**
+   - `cmp-look` 不传 `dict` 时会直接调用 `look -- <query>` 查询系统默认词典。
+   - 缺点：macOS 自带的 `/usr/share/dict/words` 是古早的 Webster 词表（约 23.6 万词），生僻词过多，补全噪音明显大于 `10k.txt`；另外很多 Linux / NixOS 环境默认并不自带 `/usr/share/dict/words`，需要额外安装词典包。
+2. **替换为 `f3fora/cmp-spell`（基于 Neovim 内置拼写词典）**
+   - 优点：跨平台，词典自动下载到 `~/.local/share/nvim/site/spell/`，不占用 dotfiles 仓库。
+   - 缺点：依赖开启 `set spell`（在代码文件中容易产生大量拼写提示，需额外限制文件类型或 treesitter 上下文）；底层基于 `spellsuggest()`，偏向拼写纠错，纯前缀单词补全体验不如 `cmp-look`。
+3. **把 `10k.txt` 移出仓库放到 `stdpath("data")` 按需下载，缺失时回退系统词典**
+   - 可以让仓库更干净并保留常用词质量，但会增加下载与回退的维护复杂度。
+
+综合来看，70KB 左右的 `nvim/10k.txt` 开箱即用、跨平台一致且候选词干净，直接保留在仓库里是最合适的方案。

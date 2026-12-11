@@ -185,13 +185,6 @@ snippet note_getoption "参数选项"
 	shift $((OPTIND-1))
 
 
-snippet note_readfile "read file line by line"
-	# https://stackoverflow.com/questions/10929453/read-a-file-line-by-line-assigning-the-value-to-a-variable
-	while read -r line; do
-		echo $line
-	done <ByMyWill.md
-
-
 snippet note_string_issubstr "is substring"
 	string='My long string'
 	if [[ $string == *"My long"* ]]; then
@@ -373,60 +366,20 @@ snippet note_trim_string "trim string"
 	}
 
 
-snippet note_trim_all "trim all"
-	# shellcheck disable=SC2086,SC2048
-	# Usage: trim_all "   example   string    "
-	function trim_all() {
-					set -f
-					set -- $*
-					printf '%s\n' "$*"
-					set +f
-	}
-
-
 snippet note_forfiles "遍历一个文件夹下文件"
 	# 递归的遍历
-	shopt -s globstar
-	for file in "$(pwd)"/**; do
-					printf '%s\n' "\$file"
+	_shopt_restore=$(shopt -p globstar nullglob || true)
+	shopt -s globstar nullglob
+	for file in "\$PWD"/**/*; do
+		printf '%s\n' "\$file"
 	done
-	shopt -u globstar
+	eval "\$_shopt_restore"
 
 	# 仅仅显示当前目录的文件和目录
-	for file in "$(pwd)"/*; do
-					printf '%s\n' "\$file"
+	for file in "\$PWD"/*; do
+		[[ -e "\$file" || -L "\$file" ]] || continue
+		printf '%s\n' "\$file"
 	done
-
-
-snippet note_head "head lines of file"
-	# Usage: head "n" "file"
-	head() {
-					readarray -tn "$1" line <"$2"
-					printf '%s\n' "${line[@]}"
-	}
-
-
-snippet note_tail "tail lines of file"
-	tail() {
-					# Usage: tail "n" "file"
-					readarray -tn 0 line < "$2"
-					printf '%s\n' "${line[@]: -$1}"
-	}
-
-
-snippet note_exits "tail lines of file"
-	function exits() {
-		if ! [ -x "$(command -v $1)" ]; then
-			echo "Error: $1 is not installed." >&2
-			exit 1
-		fi
-	}
-
-
-snippet note_secure "make bash more secure"
-	# -u ：试图使用未定义的变量，就立即退出。
-	# -o pipefail ： 只要管道中的一个子命令失败，整个管道命令就失败。
-	set -E -e -u -o pipefail
 
 
 snippet note_sed "sed"
@@ -461,18 +414,18 @@ snippet xxx "template for any bash script"
 
 snippet xxx_ext "extended template for any bash script"
 	shopt -s inherit_errexit
-	PROGNAME=$(basename "\$0")
+	PROGNAME=$(basename -- "\$0")
 	PROGDIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
 
 	arg=\${1:-}
-	if [[ -z $arg ]]; then
+	if [[ -z \$arg ]]; then
 		echo "arg empty"
 	fi
 
 	for i in "$@"; do
 		echo "$i"
 	done
-	cd "$(dirname "\$0")"
+	cd -- "\$PROGDIR" || exit 1
 
 snippet note_split_into_array "split string to array"
 	# readarray 和 mapfile 是一个命令，规定以后只是用 readarray
@@ -716,7 +669,16 @@ snippet note_shellcheck "屏蔽 shellcheck" b
 snippet note_array_contains "测试是否包含一个元素" b
 	# 没有内置的方法
 	# https://stackoverflow.com/questions/3685970/check-if-a-bash-array-contains-a-value
-	if [[ "${supported_bios[*]}" =~ (^|[[:space:]])$build($|[[:space:]]) ]]; then
+	array_contains() {
+		local target="\$1"
+		shift
+		local item
+		for item in "$@"; do
+			[[ "\$item" == "\$target" ]] && return 0
+		done
+		return 1
+	}
+	if array_contains "\$build" "${supported_bios[@]}"; then
 		echo "yes"
 	else
 		echo "no"
@@ -753,19 +715,19 @@ snippet note_rg "rg 常见技巧" b
 	rg -l blk_update_request
 
 snippet note_xargs "rg 常见技巧" b
-	-t : 将要执行的命令打印出来
-	-I % : 设置参数为 %
+	# -t : 将要执行的命令打印出来
+	# -I {} : 设置参数占位符为 {}
+	# 注意: 以下 sed -i / stat -c 为 GNU 语法，不兼容 BSD (macOS)
 
-	ls | xargs -t -I % sh -c 'echo %'
+	find . -maxdepth 1 -print0 | xargs -0 -t -I {} printf '%s\n' {}
 
-	将一个仓库中所有的 apples 替换为 oranges
+	# 将一个仓库中所有的 apples 替换为 oranges
+	git grep -lz 'apples' | xargs -0 sed -i 's/apples/oranges/g'
 
-	git grep -l 'apples' | xargs sed -i 's/apples/oranges/g'
-
-	将 foo 下所有的 txt 都删除
-	find ./foo -type f -name "*.txt" -exec rm {} \;
-	find ./foo -type f -name "*.txt" | xargs rm
-	find . -type f -print | xargs stat -c '%a %n'
+	# 将 foo 下所有的 txt 都删除
+	find ./foo -type f -name "*.txt" -exec rm -- {} +
+	find ./foo -type f -name "*.txt" -print0 | xargs -0 rm --
+	find . -type f -print0 | xargs -0 stat -c '%a %n'
 
 snippet note_cut "cut 常用" b
 	echo "apple,banana,orange" | cut -d',' -f2
