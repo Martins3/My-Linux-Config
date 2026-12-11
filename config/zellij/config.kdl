@@ -240,7 +240,7 @@ plugins {
 load_plugins {
     // 仿照 tmux automatic-rename，用聚焦 pane 的目录名作为 tab 名
     // 源码在 config/zellij/tab-namer，执行其中的 build.sh 编译
-    "file:~/.config/zellij/plugins/tab-namer.wasm"
+    "file:~/.local/share/zellij/plugins/tab-namer.wasm"
 }
 web_client {
     font "monospace"

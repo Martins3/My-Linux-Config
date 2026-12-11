@@ -148,12 +148,12 @@ zellij 没有 tmux 的 `automatic-rename`，以前用 zsh 的 `chpwd` hook 调�
 ~/.dotfiles/config/zellij/tab-namer/build.sh
 ```
 
-产物是 `config/zellij/plugins/tab-namer.wasm`，没有提交到仓库。
+产物是 `~/.local/share/zellij/plugins/tab-namer.wasm`，放在仓库外，避免被 `git clean -dfx` 删掉（以前放在仓库里被删过，tab 就不再自动命名）。
 
 首次使用需要授权（插件需要读取 tab/pane 信息并修改 tab 名）。后台插件不方便弹出授权界面，在 zellij 里执行一次：
 
 ```sh
-zellij action launch-plugin --floating "file:$HOME/.config/zellij/plugins/tab-namer.wasm"
+zellij action launch-plugin --floating "file:$HOME/.local/share/zellij/plugins/tab-namer.wasm"
 ```
 
 注意这里不能写 `file:~/...`：shell 不会展开 `file:` 后面的 `~`，zellij 命令行也不会，最终会去找 `/~/.config/...`。`config.kdl` 里的 `load_plugins` 由 zellij 自己展开 `~`，可以照常写。

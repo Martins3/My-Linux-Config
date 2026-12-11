@@ -12,5 +12,4 @@ perf.data.old
 .codex
 *.pyc
 config/zellij/tab-namer/target
-config/zellij/plugins/
 config/zellij/tab-namer/Cargo.lock
