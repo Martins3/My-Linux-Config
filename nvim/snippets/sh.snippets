@@ -1,24 +1,24 @@
 # reference:
 # - https://wangdoc.com/bash/
-# - https://github.com/dylanaraps/pure-bash-note
+# - https://github.com/dylanaraps/pure-bash-bible
 
 snippet note_variable_default "变量默认值"
 	# 如果 varname 存在且不为空才可以得到原数值，否则替换
-	#   ${varname:-word} : 那么得到 word
-	#   ${varname:=word} : 那么得到 word，并且 varname=word
-	#   ${varname:?message} : 那么展示 message
-	# ${varname:+word} 和 - 反过来的
-	# ${varname:=word} 会让 varname 复制，但是使用的时候为 : ${varname:=word} 或者 abc=${varname:=word}
+	#   \${varname:-word} : 那么得到 word
+	#   \${varname:=word} : 那么得到 word，并且 varname=word
+	#   \${varname:?message} : 输出 message 到 stderr 并以非零状态终止脚本
+	# \${varname:+word} 和 - 反过来的
+	# \${varname:=word} 会让 varname 赋值，但是使用的时候为 : \${varname:=word} 或者 abc=\${varname:=word}
 
 	# 以上的 : 都可以去掉 : ，其逻辑为存在的时候才可以得到原数值，否则替换:
 	# 差别为:
 	EGGS=
-	echo 3 ${EGGS-spam}   # 3
-	echo 4 ${EGGS:-spam}  # 4 spam
+	echo 3 "\${EGGS-spam}"   # 3
+	echo 4 "\${EGGS:-spam}"  # 4 spam
 
 	# 使用场景:
-	# 1. var=${1-}，之后根据 if [[ $var ]];then 来检测
-	# 2. local a=${1:-apple} 配置默认参数为 apple
+	# 1. var=\${1-}，之后根据 if [[ \$var ]]; then 来检测
+	# 2. local a=\${1:-apple} 配置默认参数为 apple
 
 
 
@@ -27,42 +27,46 @@ snippet note_variable_special "特殊变量"
 	# $$为当前 Shell 的进程 ID。
 	# $_为上一个命令的最后一个参数。
 	# $!为最近一个后台执行的异步命令的进程 ID。
-	# $-为当前 Shell 的启动参数。
+	# $-为当前 Shell 的选项标志（包含启动参数及运行时通过 set 修改的选项）。
 
 
-snippet note_variable_special2 "特殊常量"
+snippet note_variable_special2 "特殊内置变量"
 	# 1. 计时
 	SECONDS=0 # 初始化，也可以赋其他的数值，
 	sleep 1
-	echo $SECONDS # 输出 1
+	echo \$SECONDS # 输出 1
 	# 2. 调用栈
 	echo "${FUNCNAME[@]}"
-  # 3. 操作系统的版本
-	$OSTYPE" == "linux-gnu"
+	# 3. 操作系统的版本
+	if [[ "\$OSTYPE" == linux-gnu* ]]; then
+		echo "linux"
+	fi
 	# 4. 随机
-	echo $RANDOM # 输出 [0, 32767] 的数值
+	echo \$RANDOM # 输出 [0, 32767] 的数值
 
 
 snippet note_cmpvar "变量比较"
-	# 测试一个变量是否是 empty 的
-	if [ -z "${VAR}" ];
-	# 测试一个变量是否赋值否
-	if [[ -z ${var+x} ]]; then echo "var is unset"; else echo "var is set to '$var'"; fi
+	# 测试一个变量是否是 empty（或未定义）的
+	if [ -z "\${VAR-}" ]; then
+		echo "empty or unset"
+	fi
+	# 测试一个变量是否已赋值
+	if [[ -z \${var+x} ]]; then echo "var is unset"; else echo "var is set to '\$var'"; fi
 	# -n 和 -z 的语义相反
 
 	# 一个典型的使用案例
-	kernel_version=${1-}
-	kernel_arch=${2-}
-	if [[ -z $kernel_version || -z $kernel_arch ]]; then
-		echo "$0 <kernel_version> <kernel_arch>"
+	kernel_version=\${1-}
+	kernel_arch=\${2-}
+	if [[ -z \$kernel_version || -z \$kernel_arch ]]; then
+		echo "\$0 <kernel_version> <kernel_arch>"
 		exit 1
 	fi
 
 
 
 snippet note_cmplogic "比较中的 and 和 or"
-	# [[ $foo = bar && $bar = foo ]]
-	# [[ $foo = bar || $bar = foo ]]
+	# [[ \$foo == bar && \$bar == foo ]]
+	# [[ \$foo == bar || \$bar == foo ]]
 
 
 snippet note_here "heredoc"
@@ -83,11 +87,11 @@ snippet note_here "heredoc"
 	#
 	# md5sum <<< 'ddd'
 
-	# 注意: 第二个 _EOF_ 后面不能有空格
+	# 注意: 结束标记 _EOF_ 前后都不能有空白字符（仅在使用 <<- 时允许前导 Tab）
 
 
 snippet note_case "switch case"
-	case "$action" in
+	case "\$action" in
 	a | b)
 		echo for a or b
 		;;
@@ -100,13 +104,13 @@ snippet note_case "switch case"
 snippet note_glob_basic "glob basic"
 	# Bash 是先进行扩展，再执行命令。因此，扩展的结果是由 Bash 负责的，与所要执行的命令无关。命令本身并不存在参数扩展，收到什么参数就原样执行。
 	#
-	# 一共存在 8 中符号扩展
-	# 1. ~ : 当前用户的 $HOME
+	# 一共存在 8 种符号扩展
+	# 1. ~ : 当前用户的 \$HOME
 	# 2. ? : 代表文件路径里面的任意单个字符，不包括空字符。
 	# 3. * : 字符代表文件路径里面的任意数量的任意字符，包括零个字符
 	# 4. [ ] : 括号之中的任意一个字符
 	#   - [start-end] : 方括号扩展有一个简写形式[start-end]
-	# 5. {a, b, c} : 大括号扩展{...}表示分别扩展成大括号里面的所有值，各个值之间使用逗号分隔
+	# 5. {a,b,c} : 大括号扩展{...}表示分别扩展成大括号里面的所有值，各个值之间使用逗号分隔（逗号前后不能有空格）
 	#     -  {start..end}: 大括号扩展有一个简写形式{start..end}，表示扩展成一个连续序列
 	# 6. 变量扩展
 	# 7. 子命令扩展
@@ -119,13 +123,13 @@ snippet note_glob_basic "glob basic"
 
 
 snippet note_glob_quantifier "glob 量词"
-	# 只有打开了 extglob 才可以用如下的量词
+	# 路径通配与参数展开需要打开 extglob（[[ == ]] 右侧在 Bash 4.1+ 默认支持）
 	# glob 量词和 regex 中 ? * + 类似
-	?(pattern-list)：匹配零个或一个模式。
-	*(pattern-list)：匹配零个或多个模式。
-	+(pattern-list)：匹配一个或多个模式。
-	@(pattern-list)：只匹配一个模式。
-	!(pattern-list)：匹配给定模式以外的任何内容。
+	# ?(pattern-list)：匹配零个或一个模式。
+	# *(pattern-list)：匹配零个或多个模式。
+	# +(pattern-list)：匹配一个或多个模式。
+	# @(pattern-list)：只匹配一个模式。
+	# !(pattern-list)：匹配给定模式以外的任何内容。
 
 	if [[ aaa == ?(aa)a ]]; then
 		echo "a"
@@ -135,7 +139,7 @@ snippet note_glob_quantifier "glob 量词"
 		echo "b"
 	fi
 
-	[[ $1 == ?(-)+([0-9]) ]] && echo "$1 is an integer"
+	[[ \$1 == ?(-)+([0-9]) ]] && echo "\$1 is an integer"
 
 	# 例子 2
 	shopt -s extglob
@@ -148,7 +152,7 @@ snippet note_glob "globstar"
 	# dotglob 参数可以让扩展结果包括隐藏文件（即点开头的文件）
 	# nocaseglob 参数可以让通配符扩展不区分大小写。
 	# failglob 参数使得通配符不匹配任何文件名时，Bash 会直接报错，而不是让各个命令去处理。
-	# nullglob 参数可以让通配符不匹配任何文件名时，返回空字符。
+	# nullglob 参数可以让通配符不匹配任何文件名时，展开为空列表（0 个参数）。
 	# globstar参数可以使得**匹配零个或多个子目录。该参数默认是关闭的。
 
 	# 例如可以，使用下面的命令来 匹配当前目录下的所有 sh 文件
@@ -156,10 +160,10 @@ snippet note_glob "globstar"
 	git checkout -- **/*.sh
 
 	# 例如这里，如果没有 nullglob ，那么会输出 rime/*.@(yaml|txt)
-	# 而如果有了，当不没有匹配到的时候，可以什么都不输出
+	# 而如果有了，当没有匹配到的时候，可以什么都不输出
 	shopt -s extglob nullglob
 	for i in rime/*.@(yaml|txt);do
-		echo $i
+		echo "$i"
 	done
 
 
@@ -187,19 +191,19 @@ snippet note_getoption "参数选项"
 
 snippet note_string_issubstr "is substring"
 	string='My long string'
-	if [[ $string == *"My long"* ]]; then
-					echo "It's there!"
+	if [[ \$string == *"My long"* ]]; then
+		echo "It's there!"
 	fi
 
 
 snippet note_string_substr "substring"
-	# 语法: ${str:position:length}，position 从 0 开始计数
+	# 语法: \${str:position:length}，position 从 0 开始计数
 	aa="abc"
-	bb=${aa:1:2} # 得到 bc
+	bb=\${aa:1:2} # 得到 bc
 
 
 
-snippet note_trim_space "substring"
+snippet note_trim_space "trim whitespace"
 	# https://stackoverflow.com/questions/369758/how-to-trim-whitespace-from-a-bash-variable
 	# 难以接受，但是这就是最高点赞的答案
 	echo "   lol  " | xargs
@@ -207,8 +211,8 @@ snippet note_trim_space "substring"
 
 snippet note_string_replace "string replace"
 	# 额外说明:
-	# 1. 这里都是 pattern 是支持 glob
-	# 2. # 和 % 是要求 pattern 正好和开头或者结尾匹配的，类似 regex 中的 $ 和 %
+	# 1. 这里的 pattern 支持 glob
+	# 2. # 和 % 是要求 pattern 正好和开头或者结尾匹配的，类似 regex 中的 ^ 和 $
 	# 3. 而 / 是匹配任意位置的
 
 
@@ -237,16 +241,16 @@ snippet note_string_replace "string replace"
 	${variable//pattern/string}
 
 	# 经典案例
-	# filename=$(basename -- "$fullfile")
-	# extension="${filename#*.}"
-	# filename="${filename%.*}"
-	# dirname "$filename"
+	# filename=$(basename -- "\$fullfile")
+	# extension="${filename##*.}"
+	# name="${filename%.*}"
+	# dirname -- "\$fullfile"
 
 
-snippet note_cmpbool "compare file"
+snippet note_cmpbool "compare bool"
 	the_world_is_flat=true
 	# ...do something interesting...
-	if [[ "$the_world_is_flat" == true ]] ; then
+	if [[ "\$the_world_is_flat" == true ]] ; then
 		echo 'Be careful not to fall off!'
 	fi
 
@@ -254,7 +258,7 @@ snippet note_cmpbool "compare file"
 
 snippet note_cmpfile "compare file"
 	# https://wangdoc.com/bash/condition.html
-	# [[ -a file ]]：如果 file 存在，则为true。
+	# [[ -a file ]]：如果 file 存在，则为true（已废弃，推荐用 -e）。
 	# [[ -b file ]]：如果 file 存在并且是块（设备）文件，则为true。
 	# [[ -c file ]]：如果 file 存在并且是字符（设备）文件，则为true。
 	# [[ -d file ]]：如果 file 存在并且是目录，则为true。
@@ -270,10 +274,10 @@ snippet note_cmpfile "compare file"
 	# [[ -r file ]]：如果 file 存在并且可读（当前用户有可读权限），则为true。
 	# [[ -s file ]]：如果 file 存在且其长度大于零，则为true。
 	# [[ -S file ]]：如果 file 存在且是网络 socket，则为true。
-	# [[ -t fd ]]：如果 fd 是一个文件描述符，并且重定向到终端，则为true。 这可以用来判断是否重定向了标准输入／输出／错误。
+	# [[ -t fd ]]：如果 fd 是一个已打开且关联到终端（TTY）的文件描述符，则为true。这可以用来判断标准输入／输出／错误是否被重定向。
 	# [[ -u file ]]：如果 file 存在并且设置了 setuid 位，则为true。
 	# [[ -w file ]]：如果 file 存在并且可写（当前用户拥有可写权限），则为true。
-	# [[ -f file && -x file ]]：如果 file 存在并且可执行（有效用户有执行／搜索权限），则为true。 -x 对于文件夹总是成立。
+	# [[ -f file && -x file ]]：如果 file 存在并且可执行（有效用户有执行／搜索权限），则为true。对目录而言 -x 检查搜索/进入权限（chmod -x 时为 false）。
 	# [[ file1 -nt file2 ]]：如果 FILE1 比 FILE2 的更新时间最近，或者 FILE1 存在而 FILE2 不存在，则为true。
 	# [[ file1 -ot file2 ]]：如果 FILE1 比 FILE2 的更新时间更旧，或者 FILE2 存在而 FILE1 不存在，则为true。
 	# [[ FILE1 -ef FILE2 ]]：如果 FILE1 和 FILE2 引用相同的设备和 inode 编号，则为true。
@@ -290,38 +294,38 @@ snippet note_cmpstring "compare string"
 	#
 	# 这两个也不相同，第一个是 literally 比较，而第二个才是 regex 比较：
 	#
-	# if [[ $foo =~ "$bar" ]];
-	# if [[ $foo =~ $bar ]];
+	# if [[ \$foo =~ "\$bar" ]];
+	# if [[ \$foo =~ \$bar ]];
 	#
 	# 考虑到 ShellCheck 的警告，使用:
 	# if [[ "$a" == "$b" ]];
-	# if [[ $foo =~ $bar ]];
+	# if [[ \$foo =~ \$bar ]];
 	#
 	# 总结一下
 	# 1. 无论是 glob 还是 regex ，都是等号的右侧来展开，来匹配左侧
-	# 1. == 是 literally compare 所以需要使用 "", 防止出现 glob ，只有完全相等才会 ok
+	# 2. == 是 literally compare 所以需要使用 "", 防止出现 glob ，只有完全相等才会 ok
 	#		- =~ 是 regex ，不要使用 ""，从而体现完整的 regex 功能，只有匹配部分。
 	#		- 换言之，shellcheck 认为比较字符串就该使用 regex 而非 glob 展开
 	#   - 如果是 == ，就简单的比较 constant 的情况就可以了
 	# 如下的输出为 1 5
-	# 只有 1 3 不会被 shellcheck 警告
+	# 只有 1 3 6 不会被 shellcheck 警告
 	#
 	# fff=fa
-	# [[ "fafafa" =~ ^$fff ]] && echo "1"
-	# [[ "fafafa" =~ "^$fff" ]] && echo "2"
-	# [[ "fafafa" == "$fff" ]] && echo "3"
-	# [[ "fafafa" == $fff ]] && echo "4"
-	# [[ "fafafa" =~ "$fff" ]] && echo "5"
-	# [[ $fff == fff ]] && echo "6"
+	# [[ "fafafa" =~ ^\$fff ]] && echo "1"
+	# [[ "fafafa" =~ "^\$fff" ]] && echo "2"
+	# [[ "fafafa" == "\$fff" ]] && echo "3"
+	# [[ "fafafa" == \$fff ]] && echo "4"
+	# [[ "fafafa" =~ "\$fff" ]] && echo "5"
+	# [[ \$fff == fff ]] && echo "6"
 
 	# [[ string ]]：如果string不为空（长度大于0），则判断为真。
 	# [[ -n string ]]：如果字符串string的长度大于零，则判断为真。
 	# [[ -z string ]]：如果字符串string的长度为零，则判断为真。
-	# [[ string1 == string2 ]] 等同于[ string1 = string2 ]。
+	# [[ string1 == string2 ]]：字符串匹配（右侧加引号时为字面量比较，不加引号时按 glob 模式匹配）。
 	# [[ string1 != string2 ]]：如果string1和string2不相同，则判断为真。
-	# [[ string1 '>' string2 ]]：如果按照字典顺序string1排列在string2之后，则判断为真。
-	# [[ string1 '<' string2 ]]：如果按照字典顺序string1排列在string2之前，则判断为真。
-	# [[ string1 =~ string2 ]]：判断 string2 是不是 string1 的 substring。
+	# [[ string1 > string2 ]]：如果按照字典顺序string1排列在string2之后，则判断为真（注意 > 不能加引号）。
+	# [[ string1 < string2 ]]：如果按照字典顺序string1排列在string2之前，则判断为真（注意 < 不能加引号）。
+	# [[ string1 =~ string2 ]]：判断 string1 是否匹配扩展正则表达式（ERE）string2（右侧加引号时才按字面量 substring 匹配）。
 
 
 snippet note_cmpint "compare int"
@@ -333,10 +337,10 @@ snippet note_cmpint "compare int"
 	# [[ integer1 -gt integer2 ]]：如果integer1大于integer2，则为true。
 
 
-snippet note_select "compare int"
+snippet note_select "select menu"
 	select brand in Samsung Sony iphone symphony Walton
 	do
-		echo "You have chosen $brand"
+		echo "You have chosen \$brand"
 	done
 
 
@@ -353,16 +357,16 @@ snippet note_forarrayindex "for every element in array"
 
 
 snippet note_arrayprint "print array"
-	# 默认情况下 echo $arr 是输出 arr 的第一个字符
+	# 默认情况下 echo \$arr 是输出 arr 的第一个元素
 	printf '%s\n' "${array[@]}"
 
 
 snippet note_trim_string "trim string"
 	# Usage: trim_string "   example   string    "
 	function trim_string() {
-					: "${1#"${1%%[![:space:]]*}"}"
-					: "${_%"${_##*[![:space:]]}"}"
-					printf '%s\n' "$_"
+		: "${1#"${1%%[![:space:]]*}"}"
+		: "${_%"${_##*[![:space:]]}"}"
+		printf '%s\n' "$_"
 	}
 
 
@@ -428,20 +432,20 @@ snippet xxx_ext "extended template for any bash script"
 	cd -- "\$PROGDIR" || exit 1
 
 snippet note_split_into_array "split string to array"
-	# readarray 和 mapfile 是一个命令，规定以后只是用 readarray
+	# readarray 和 mapfile 是一个命令，规定以后只使用 readarray
 	# -d 来指定分隔符, -t 删除掉分隔符， 默认分隔符是 break line
-	# 一共三个方法，但是实际上也就是三种重定向的方法而已
+	# 常见用法（本质都是不同形式的重定向）
 
 	# 1. string
-  x="a;b;c"
-	readarray -t -d ; y <<<"$x"
-	printf "%s \n" "${y[@]}"
+	x="a;b;c"
+	readarray -t -d ';' y < <(printf '%s' "$x")
+	printf "%s\n" "${y[@]}"
 
-  x="a
+	x="a
 	b
 	c"
 	readarray -t y <<<"$x"
-	printf "%s \n" "${y[@]}"
+	printf "%s\n" "${y[@]}"
 
 	# 2. 文件
 	readarray -t arr < all.txt
@@ -451,8 +455,8 @@ snippet note_split_into_array "split string to array"
 	printf "%s\n" "${array[@]}"
 
 	# 4. 默认都是换行作为分割，-d 来指定分割
-	readarray -t -d " " parent < <(git show --no-patch --format="%P" f80e8b)
-	printf "%s\n" "${array[@]}"
+	readarray -t -d " " parent < <(printf '%s' "$(git show --no-patch --format="%P" f80e8b)")
+	printf "%s\n" "${parent[@]}"
 	# grep a.sh < <(ls) 等价于 ls | grep a.sh
 
 snippet note_tee "tee"
@@ -466,17 +470,19 @@ snippet note_read "read"
 	echo "\$username"
 
 snippet note_awk "basic"
-	# 读取一行中的第二个，注意，使用小引号
-	awk -F '"' '{print $2}' your_input_file
-	# 读取一行中的第二个和第三个，注意，使用小引号
-	awk -F '"' '{printf "%s %s" , $2 , $3}' your_input_file
+	# 读取一行中的第二个，注意，使用单引号
+	awk -F '"' '{print \$2}' your_input_file
+	# 读取一行中的第二个和第三个，注意，使用单引号
+	awk -F '"' '{printf "%s %s\n", \$2, \$3}' your_input_file
 	# 1. awk 可以使用 printf
 	# 2. awk 的 END 是处理完之后进行一个操作
-	echo "1\n2 " | awk '{sum+=$1}; END  {printf "average is %f",sum/NR}'
-	# 3. awk 支持 associated array
-	echo -e "martins3 12\nmartins4 13" | awk '{ Ip[$1]+=$2; } END{ for (var in Ip) print var, "access", Ip[var], "times" }'
-	# 4. 跳过第一行
+	printf '1\n2\n' | awk '{sum+=\$1} END {printf "average is %f\n", sum/NR}'
+	# 3. awk 支持 associative array
+	printf 'martins3 12\nmartins4 13\n' | awk '{ Ip[\$1]+=\$2 } END { for (var in Ip) print var, "access", Ip[var], "times" }'
+	# 4. 跳过第一列
 	awk '{for (i=2; i<=NF; i++) print $i}' filename
+	# 5. 跳过第一行
+	awk 'NR>1' filename
 
 
 snippet note_awk_nr_nf "awk 中 NR NF"
@@ -485,16 +491,16 @@ snippet note_awk_nr_nf "awk 中 NR NF"
 	echo "one_two_three
 	three_two
 	four_gg_hi
-	this_k" | awk -F'_' '{ print NR " " $1 "  "  NF " " $(NF-1)}'
+	this_k" | awk -F'_' '{ print NR " " \$1 "  "  NF " " $(NF-1)}'
 
 
 snippet note_awk_regex "awk 中的正则"
 	# 基本规则
 	# \$1 ~ /pattern/
 	# \$1 !~ /pattern/
-	awk '/hello/ { print "This line contains hello"  "->" $0}' test.txt
-	awk '\$4~/hello/ { print "This field contains hello", $4}' test.txt
-	awk '\$4 == "hello" { print "This field is hello:", $4}' test.txt
+	awk '/hello/ { print "This line contains hello"  "->" \$0}' test.txt
+	awk '\$4~/hello/ { print "This field contains hello", \$4}' test.txt
+	awk '\$4 == "hello" { print "This field is hello:", \$4}' test.txt
 
 snippet note_basic "bash 基本内容"
 	# 在 set -e 的时候，容忍一个 command 失败:
@@ -505,24 +511,24 @@ snippet note_redirect "重定向"
 	# ls > a.txt
 	# ls 2> a.txt
 	# ls 2>&1     # 将 stderr 重定向到 stdout
-	# ls &> a.txt # 将 stderr 和 stedout 一起重定向到 file
+	# ls &> a.txt # 将 stderr 和 stdout 一起重定向到 file
 
 
 snippet note_function_arg "函数参数"
 	# \$1~\$9：函数的第一个到第9个的参数。
 	# \$0 : 函数所在的脚本名。
 	# $# : 函数的参数总数。
-	# 从 "${@:2}" 从第三个参数开始:
-	# $@ : 是数组
-	# $* : 是单个数值，这导致的参数中的 "a b" 被理解为单个数值
+	# "${@:2}" : 从第二个参数开始
+	# "$@" : 保留每个参数边界（"a b" 仍作为一个参数）
+	# "$*" : 将所有参数以 IFS 首字符拼接为单个字符串；不加引号的 $* / $@ 会按 IFS 拆词（"a b" 会被拆成两个参数）
 
 snippet note_function_array_arg "函数数组参数"
 	# 一般操作
 	print_array() {
-			local arr=("$@")
-			for element in "${arr[@]}"; do
-					echo "$element"
-			done
+		local arr=("$@")
+		for element in "${arr[@]}"; do
+			echo "\$element"
+		done
 	}
 
 	fruits=(apple banana orange)
@@ -547,7 +553,7 @@ snippet note_function_array_arg "函数数组参数"
 		str="${*:1}"
 		arr=("${@:1}")
 		arr2=("${*:1}")
-		# 默认情况下 echo $arr 是输出 arr 的第一个字符
+		# 默认情况下 echo \$arr 是输出 arr 的第一个元素
 		printf '~~ %s ~~\n' "${arr[@]}"
 		printf '** %s **\n' "${str[@]}"
 		printf '** %s **\n' "${arr2[@]}"
@@ -557,9 +563,11 @@ snippet note_function_array_arg "函数数组参数"
 
 
 snippet note_function_return "关于函数返回值"
-	1. bash 的函数不支持函数返回，bash 的函数可以理解为一组命令执行的集合
-	2. 如果 set -e ，如果函数中任何一条命令的范围不为 0，那么整个脚本结束
-	3. if function ; 中，这个函数 set -e 暂时可以忽视掉，也就是 function 中的命令全部可以执行完
+	# 1. bash 函数支持 return [0-255] 返回退出码，不支持直接 return 字符串/对象（数据通常通过 stdout 输出）
+	# 2. 如果 set -e ，如果函数中任何一条命令的返回值不为 0，那么整个脚本结束
+	# 3. if function ; 中，这个函数 set -e 暂时可以忽视掉，也就是 function 中的命令全部可以执行完
+
+	set -e
 
 	this() {
 		ls /no
@@ -574,12 +582,12 @@ snippet note_function_return "关于函数返回值"
 
 	this
 
-	的输出为:
-
-	ls: cannot access '/no': No such file or directory
-	ls: cannot access '/no': No such file or directory
-	bad
-	ls: cannot access '/no': No such file or directory
+	# 的输出为:
+	#
+	# ls: cannot access '/no': No such file or directory
+	# ls: cannot access '/no': No such file or directory
+	# bad
+	# ls: cannot access '/no': No such file or directory
 
 
 snippet note_is_number "is number"
@@ -613,17 +621,18 @@ snippet note_array_basic "array basic"
 	e=(d e f)
 	e+=("${a[@]}")
 	printf '%s\n' "${e[@]}"
-	# 10. 数值复制
 
 
 
 snippet note_trap "使用 trap 来清理工作"
 	# 捕获所有的退出
-	function finish {
-		if [[ $? == 0 ]]; then
+	function finish() {
+		local rc=$?
+		if (( rc != 0 )); then
 			echo "bad"
+		else
+			echo "good"
 		fi
-		echo "good"
 	}
 
 	trap finish EXIT
@@ -656,17 +665,17 @@ snippet note_associative_array "associative array"
 	printf '%s\n' "${a[@]}"
 
 
-snippet note_variable_indirect "" b
+snippet note_variable_indirect "间接变量引用"
 	foo="something"
 	bar="foo"
 	echo "${!bar}"
 
-snippet note_shellcheck "屏蔽 shellcheck" b
+snippet note_shellcheck "屏蔽 shellcheck"
 	# shellcheck disable=code
 	# shellcheck source=path/to/include.sh
 
 
-snippet note_array_contains "测试是否包含一个元素" b
+snippet note_array_contains "测试是否包含一个元素"
 	# 没有内置的方法
 	# https://stackoverflow.com/questions/3685970/check-if-a-bash-array-contains-a-value
 	array_contains() {
@@ -685,36 +694,35 @@ snippet note_array_contains "测试是否包含一个元素" b
 	fi
 
 
-snippet note_tricks "" b
+snippet note_tricks "常用一行命令"
 	# 一行代码合集
 	[[ -d .git ]] && echo "git repo"
 	while true; do echo "good" && sleep 1; done
 	# 将 curl 的文件保存到特定的目录
 	(cd target/path && curl -O URL)
 
-snippet note_gum "gum 的常见使用" b
+snippet note_gum "gum 的常见使用"
 	gum confirm "Continue?" || exit 0
 	gum input --placeholder "scope"
 
-snippet note_fordir "遍历目录" b
+snippet note_fordir "遍历目录"
 	for d in ./*/ ; do
-			[ -L "${d%/}" ] && continue
-			echo "$d"
+		[ -L "${d%/}" ] && continue
+		echo "$d"
 	done
 
-snippet note_fzf "fzf 常见技巧" b
+snippet note_fzf "fzf 常见技巧"
 	word=$(printf "%s\n" "${items[@]}" | fzf)
 
-snippet note_rg "rg 常见技巧" b
-	word=$(printf "%s\n" "${items[@]}" | fzf)
+snippet note_rg "rg 常见技巧"
 	# 不去搜索一个目录，一类文件
-	rg apple -g '!path/to/dir' -g '!*.md' -g "!unitest.sh"
+	rg apple -g '!path/to/dir' -g '!*.md' -g '!unittest.sh'
 	# 只是去搜索一个目录和文件
-	rg apple -g 'path/to/dir' -g '*.md'
+	rg apple -g '*.md' path/to/dir
 	## 显示匹配的文件
 	rg -l blk_update_request
 
-snippet note_xargs "rg 常见技巧" b
+snippet note_xargs "xargs 常见技巧"
 	# -t : 将要执行的命令打印出来
 	# -I {} : 设置参数占位符为 {}
 	# 注意: 以下 sed -i / stat -c 为 GNU 语法，不兼容 BSD (macOS)
@@ -729,7 +737,7 @@ snippet note_xargs "rg 常见技巧" b
 	find ./foo -type f -name "*.txt" -print0 | xargs -0 rm --
 	find . -type f -print0 | xargs -0 stat -c '%a %n'
 
-snippet note_cut "cut 常用" b
+snippet note_cut "cut 常用"
 	echo "apple,banana,orange" | cut -d',' -f2
 	echo "apple,banana,orange" | cut -d',' -f1,3
 	echo "apple,banana,orange,grape" | cut -d',' -f2-4
