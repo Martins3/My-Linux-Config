@@ -27,14 +27,20 @@ require("lazy").setup({
     -- core.lua:403 Invalid 'start_row'. Keep the preceding revision for now.
     -- https://github.com/hrsh7th/nvim-cmp/pull/2219
     commit = "7d850f3daf38462c4760adae9cfdbd3417bbc01c",
+    event = { "InsertEnter", "CmdlineEnter" },
+    dependencies = {
+      "hrsh7th/cmp-buffer", -- buffer completions
+      "hrsh7th/cmp-path", -- path completions
+      "saadparwaiz1/cmp_luasnip", -- snippet completions
+      "hrsh7th/cmp-nvim-lsp",
+      "hrsh7th/cmp-nvim-lua",
+      "hrsh7th/cmp-cmdline",
+      "octaltree/cmp-look", -- 利用 nvim/10k.txt 来补全输入
+    },
+    config = function()
+      require("usr.cmp")
+    end,
   },
-  { "hrsh7th/cmp-buffer" }, -- buffer completions
-  { "hrsh7th/cmp-path" }, -- path completions
-  { "saadparwaiz1/cmp_luasnip" }, -- snippet completions
-  { "hrsh7th/cmp-nvim-lsp" },
-  { "hrsh7th/cmp-nvim-lua" },
-  { "hrsh7th/cmp-cmdline" },
-  { "octaltree/cmp-look" }, -- 利用 nvim/10k.txt 来补全输入
 
   -- AI 行内补全 (本地 vLLM / OpenAI-compatible)
   -- 服务不在线时仅请求超时，不会报 Lua 错误
@@ -100,7 +106,7 @@ require("lazy").setup({
   {
     "j-hui/fidget.nvim",
     version = "1.6.1",
-    lazy = false,
+    event = "LspAttach",
     opts = {
       notification = {
         override_vim_notify = false,
@@ -109,6 +115,8 @@ require("lazy").setup({
   }, -- 右下角展示索引状态
   {
     "nvimdev/lspsaga.nvim",
+    event = "LspAttach",
+    cmd = "Lspsaga",
     config = function()
       require("lspsaga").setup({
         lightbulb = {
@@ -387,6 +395,7 @@ require("lazy").setup({
   -- cppman
   {
     "madskjeldgaard/cppman.nvim",
+    keys = { "<leader>cm", "<leader>cc" },
     config = function()
       local cppman = require("cppman")
       cppman.setup()
@@ -411,7 +420,7 @@ require("lazy").setup({
   },
   {
     "chomosuke/typst-preview.nvim",
-    lazy = false, -- or ft = 'typst'
+    ft = "typst",
     version = "1.*",
     opts = {
       -- host = "172.17.127.73", -- 这个总是需要修改，就有点烦
