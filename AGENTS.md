@@ -22,3 +22,8 @@
 4. 不要覆盖用户已有未提交修改；修改前先看 `git status --short`。
 5. 配置变更后尽量用非交互命令验证，例如 `nvim --headless`、`zsh -n`、`tmux -f ... start-server`、`nix-instantiate --parse`。
 6. 输出中不要使用 emoji。
+
+## Neovim 测试注意
+
+- persisted.nvim 开着 `autostart`：在有 session 的目录里无参数启动 nvim（包括 `--headless`），退出时会覆盖 `~/.local/share/nvim/sessions/` 里对应的 session。测试脚本要在退出前调用 `require("persisted").stop()`，或者传文件参数启动。
+- 启动耗时用 `nvim --headless --startuptime` 多轮交替对比取中位数；本机单次测量噪声很大（P/E 核调度、Defender 扫描）。

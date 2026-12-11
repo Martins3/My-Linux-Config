@@ -512,6 +512,11 @@ https://github.com/inhesrom/remote-ssh.nvim
 是计划在 1.3 实现，不过似乎是有点难度了:
 https://neovim.io/roadmap
 
+https://neovim.io/doc/user/gui/#remote-ssh
+没有办法解决延迟问题，而是
+
+不理解，继续围观吧。
+
 这里的细节到时候可以继续调查下。
 
 https://code.visualstudio.com/docs/remote/tunnels
