@@ -137,7 +137,7 @@ nvim --clean --headless `
 
 ### Tree-sitter 尝试执行 cl.exe
 
-当前 pinned `nvim-treesitter` 调用 `tree-sitter build` 编译 parser。Windows 默认生成
+当前 `nvim-treesitter`（`main` 分支）调用 `tree-sitter build` 编译 parser。Windows 默认生成
 `cl.exe` 命令，但普通 Scoop 环境没有 Visual Studio Build Tools，因此报告：
 
 ```text

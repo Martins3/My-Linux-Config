@@ -64,17 +64,9 @@ nvim 用 priority 125 画在 treesitter (100) 之上。
 这个和时序有关，小文件上很难复现。
 
 上游的修复是 [neovim#42356](https://github.com/neovim/neovim/pull/42356)（`fix(lsp): semantic token request/response races`），
-只合入了 master，没有 backport 到 release-0.12，v0.12.6 中依然存在。
+未 backport 到 release-0.12（v0.12.6 中依然存在），已随 **Neovim 0.13.0** 正式发布。
 
-解决方法是使用 nightly，在 `nixpkgs/home/tools.nix` 中通过 [neovim-nightly-overlay](https://github.com/nix-community/neovim-nightly-overlay) 安装：
-
-```nix
-neovim-nightly = (builtins.getFlake "github:nix-community/neovim-nightly-overlay").packages.${pkgs.stdenv.hostPlatform.system}.default;
-# ...
-(wrapNeovim neovim-nightly { })
-```
-
-如果不想用 nightly，也可以在 `on_init` 中关闭 delta 请求绕过：
+解决方法是直接升级到 Neovim 0.13+（或在 0.12 环境下改用 nightly / 在 `on_init` 中关闭 delta 请求绕过）：
 
 ```lua
 on_init = function(client)

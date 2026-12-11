@@ -111,7 +111,7 @@ AI 真的让工具配置变的简单了很多，我最开始折腾 vim 的时候
 2. 软件版本 : 有的 Linux Distribution 为了稳定性，是锁版本的，例如 Ubuntu，一旦推出 22.04 之后，其上的软件版本几乎都是不变的，这意味着有的软件没有被 apt 收录进去，有的版本太低，这导致有的几个软件需要手动编译。
    当然滚动更新的 Linux Distribution，类似 Arch 或者 Fedora 一般不会存在这些问题。
 
-整个环境的安装主要是 neovim ccls，下面说明一下安装主要步骤以及其需要注意的一些小问题。对于新手，安装过程并不简单，遇到问题多 Google，或者 issue 直接和我讨论。
+整个环境的安装主要是 neovim 和 clice，下面说明一下安装主要步骤以及其需要注意的一些小问题。对于新手，安装过程并不简单，遇到问题多 Google，或者 issue 直接和我讨论。
 虽然我自己不用 Ubuntu，考虑到大多数新手使用的是 Ubuntu ，这里给出一个基于 Ubuntu 的安装介绍。
 
 ### 终端代理
@@ -163,15 +163,15 @@ index.html              0  --.-KB/s        index.html         19.39K  --.-KB/s  
 
 ### 安装 nvim
 
-- 当前配置需要 neovim 0.10 以上的版本，手动安装[参考这里](https://github.com/neovim/neovim/wiki/Installing-Neovim)
+- 当前配置需要 neovim 0.12 以上的版本（推荐 0.13.0 及以上，已包含 markdown treesitter 内存泄漏和 clice semantic tokens 高亮错位修复），手动安装[参考这里](https://github.com/neovim/neovim/wiki/Installing-Neovim)
 
-其实也就是下面几条命令:
+可以直接从 GitHub Releases 下载预编译包，或者源码编译：
 
 获取到源码，并且 checkout 到最新的 release :
 ```sh
 git clone https://github.com/neovim/neovim && cd neovim
 git branch -a
-git checkout release-0.10 # 2025-01-06 的最新 release 是 2025
+git checkout release-0.13
 ```
 
 编译并且安装:
@@ -194,7 +194,7 @@ fc-cache -fv
 
 ### 安装 bear
 
-clangd/ccls 需要通过 [bear](https://github.com/rizsotto/Bear) 生成的 `compile_commands.json` 来构建索引数据。
+clice（以及 clangd/ccls）需要通过 [bear](https://github.com/rizsotto/Bear) 生成的 `compile_commands.json` 来构建索引数据。
 
 ```sh
 sudo apt install bear
@@ -218,11 +218,12 @@ export http_proxy=
 ### 安装各种 lsp
 
 推荐使用 [mason](https://github.com/williamboman/mason.nvim) 
-mason 可以 可以自动的安装各种 lsp，
+mason 可以自动安装各种 lsp，
 在 neovim 中执行 `:Mason` 可以检查各种插件的执行状态。
 
-对于 mason 不支持的 lsp，就需要手动安装了，目前只有 ccls ，例如 `sudo apt install ccls`
-- [ccls](https://github.com/MaskRay/ccls/wiki/Install)
+对于 mason 不支持的 lsp，就需要手动安装了：
+- C/C++ 目前统一使用 [clice](https://github.com/clice-project/clice)（不再启用 ccls / clangd），详见 [2026 年 clice](./clice.md)
+- Nix 语言使用 `nixd`
 
 ### 安装本配置
 
@@ -711,8 +712,8 @@ index d7ad28d583cf..4c46c2f7f32c 100644
   - 支持 Windows ，但是需要少量的调整，主要是安装方面。
   - 对于 x86 Linux / Mac 完整的支持。
   - [龙芯架构 Linux](https://martins3.github.io/loongarch/neovim.html) 基本支持。
-- 使用 clangd 还是 ccls
-  - 两个都用过，但是我推荐 ccls，具体原因看[这里](./ccls-vs-clangd.md)
+- 使用 clangd、ccls 还是 clice
+  - 2026 年起统一使用 [clice](./clice.md)，不再启用 ccls 和 clangd；历史上 ccls 与 clangd 的对比见[这里](./ccls-vs-clangd.md)
 
 ## vim 的小技巧
 

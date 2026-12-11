@@ -77,7 +77,7 @@ markdown 有上千个 markdown_inline 注入子树，每个旧 highlighter 拽�
 
 [上游 #43012](https://github.com/neovim/neovim/pull/43012)
 （fix(treesitter): parser callbacks outlive highlighter/fold state）修复了这个问题，
-已进 master，release-0.12 分支尚未回合。
+release-0.12 分支未回合，已随 **Neovim 0.13.0** 正式发布。
 
 当前的 workaround：
 
@@ -86,4 +86,12 @@ markdown 有上千个 markdown_inline 注入子树，每个旧 highlighter 拽�
   在 `nvim/lua/usr/init.lua` 中紧跟 `usr.options` 加载，`nvim-0.13` 及以上自动跳过。
 - `nvim/lua/usr/nvim-treesitter.lua` 的 FileType pattern 去掉 `markdown`，交给自带 ftplugin 启动。
 
-换到包含 #43012 的版本后，用上面的 reload 步骤确认不再增长，再删除 `ts_highlighter_leak.lua` 和它的 require。
+已在 Neovim 0.13.0 上验证连续 reload 不再残留回调；待所有机器都升级到 0.13+ 后，可删除 `ts_highlighter_leak.lua` 和它的 require。
+
+## Neovim 0.13 升级适配记录
+
+- **内置 `diff` parser 与旧版 `nvim-treesitter` 冲突**：Neovim 0.13 内置了 `diff` parser 和 `runtime/queries/diff/highlights.scm`（包含 `(change) @diff.delta`）。
+  此前为兼容 0.11 将 `nvim-treesitter` 锁在 `f8bbc3177d92` 并安装了旧版 `site/parser/diff.so`，升级 0.13 后会覆盖内置 parser 导致 query 报错，且旧 commit 的 health 检查误报 `is not in runtimepath`。
+  解决：在 `nvim/lua/usr/lazy.lua` 中改为跟踪 `nvim-treesitter` `main` 分支（要求 Neovim >= 0.12），并在 `nvim/lua/usr/nvim-treesitter.lua` 中仅对 `< 0.13` 安装 `diff`；升级后删除残留的 `~/.local/share/nvim/site/parser/diff.so` 并更新 parser。
+- **诊断跳转 API 弃用警告**：`vim.diagnostic.goto_next()` / `goto_prev()` 在 0.13 每次调用都会输出弃用警告，已在 `nvim/lua/usr/which-key.lua` 中迁移为 `vim.diagnostic.jump({ count = 1 })` / `vim.diagnostic.jump({ count = -1 })`。
+- **其余清理**：`vim.loop.fs_stat` 改为 `vim.uv.fs_stat`；`nvim/lsp/efm.lua` 的 `command` 修正为 `cmd`；`nvim/lua/usr/version.lua` 下限更新为 `0.12.0`。
