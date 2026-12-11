@@ -1,5 +1,5 @@
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
   vim.fn.system({
     "git",
     "clone",
@@ -163,7 +163,7 @@ require("lazy").setup({
   --treesitter
   {
     "nvim-treesitter/nvim-treesitter",
-    commit = "f8bbc3177d929dc86e272c41cc15219f0a7aa1ac", -- newer main drops Nvim 0.11 support
+    branch = "main",
     lazy = false,
     build = ":TSUpdate",
   },

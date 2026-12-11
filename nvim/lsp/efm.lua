@@ -1,4 +1,4 @@
 return {
   filetypes = { "sh" },
-  command = "efm-langserver",
+  cmd = { "efm-langserver" },
 }

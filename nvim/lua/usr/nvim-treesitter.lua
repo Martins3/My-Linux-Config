@@ -13,14 +13,13 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
-require("nvim-treesitter").install({
+local parsers = {
   "lua",
   "java",
   "rust",
   "nix",
   "bash",
   "go",
-  "diff",
   "scala",
   "awk",
   "python",
@@ -38,7 +37,11 @@ require("nvim-treesitter").install({
   "kconfig",
   "toml",
   "cuda",
-})
+}
+if vim.fn.has("nvim-0.13") == 0 then
+  table.insert(parsers, "diff")
+end
+require("nvim-treesitter").install(parsers)
 
 -- configuration
 require("nvim-treesitter-textobjects").setup({
