@@ -69,6 +69,8 @@ fi
 
 export NIXPKGS_ALLOW_INSECURE=1
 export EDITOR=nvim
+# 禁用 Neovim 0.13 启动早期的 DSR 背景色查询，避免在 zellij / tmux / SSH 下超时卡顿并报 E1568（主题已显式固定，无需自动探测）
+export NVIM_NOTTYFAST=1
 
 # if [[ $OSTYPE == darwin* && -t 0 ]]; then
 #   # macOS/BSD reserves Ctrl-T for the terminal driver's status (SIGINFO)

@@ -38,6 +38,49 @@ if vim.fn.has("win32") == 1 then
   vim.opt.shellpipe = "out+err> %s"
   vim.opt.shellquote = ""
   vim.opt.shellxquote = ""
+else
+  -- remote-ssh（:connect ssh://...）和部分 GUI 入口通过非登录 shell 启动 nvim，
+  -- 不会加载 .zshrc 等配置，导致 PATH 缺少用户自装工具和按架构隔离的集群工具目录
+  -- （如 clice、zsh、rg、fd、tree-sitter 等）。usr.options 最先加载，提前把存在的目录
+  -- 补进 PATH，确保后续 mason / lsp / telescope / treesitter 都能正常命中。
+  local arch = vim.uv.os_uname().machine
+  local path = vim.env.PATH or ""
+  local existing = {}
+  for _, dir in ipairs(vim.split(path, ":", { plain = true })) do
+    existing[dir] = true
+  end
+  local candidates = {
+    "go/bin",
+    ".local/bin",
+    ".cargo/bin",
+    ".npm-packages/bin",
+    ".local." .. arch .. "/bin",
+    ".cpkg." .. arch .. "/bin",
+    ".pixi." .. arch .. "/bin",
+    ".uv." .. arch .. "/bin",
+    ".npm." .. arch .. "/bin",
+  }
+  local extra = {}
+  for _, rel in ipairs(candidates) do
+    local dir = vim.fn.expand("~/" .. rel)
+    if not existing[dir] and vim.uv.fs_stat(dir) then
+      table.insert(extra, dir)
+    end
+  end
+  if #extra > 0 then
+    vim.env.PATH = table.concat(extra, ":") .. (path ~= "" and (":" .. path) or "")
+  end
+  -- 部分集群默认登录 shell 是 csh/tcsh，在非登录启动下会被继承给 vim.o.shell，
+  -- 导致 :! / toggleterm / code_runner 里的 POSIX 语法报错；有 zsh/bash 时自动切过去。
+  if vim.o.shell:match("csh$") then
+    for _, sh in ipairs({ "zsh", "bash" }) do
+      local resolved = vim.fn.exepath(sh)
+      if resolved ~= "" then
+        vim.o.shell = resolved
+        break
+      end
+    end
+  end
 end
 
 -- vim.opt.shortmess = "ilmnrx"                        -- flags to shorten vim messages, see :help 'shortmess'
